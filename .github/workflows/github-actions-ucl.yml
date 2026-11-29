@@ -46,6 +46,7 @@ jobs:
         # has been hit» — كلا الريبوين يعرضان total_count=0؛ الحد على مستوى الحساب).
         # عدم الإخفاق يُبقي البوابة الحقيقية (build/tests) حاكمة؛ الدليل متاح في السجل أعلاه.
         continue-on-error: true
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: test-report
@@ -93,6 +94,7 @@ jobs:
           python3 tools/uboot/uboot.py --jobs "$(nproc)" --renderer "$GITHUB_WORKSPACE/my-web-renderer" build hello_ultra
           ./build/hello_ultra/hello_ultra --out-dir out --renderer "$GITHUB_WORKSPACE/my-web-renderer"
       - name: Upload end-to-end artifacts
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: hello-ultra-out
@@ -109,7 +111,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Generate compatibility report
         run: python3 tools/generate_compat_report.py compatibility-test-matrix.csv compatibility-report.json
-      - uses: actions/upload-artifact@v4
+      - continue-on-error: true
+        uses: actions/upload-artifact@v4
         with:
           name: compatibility-report
           path: compatibility-report.json

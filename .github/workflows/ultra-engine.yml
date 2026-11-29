@@ -80,7 +80,7 @@ jobs:
       - name: System packages (بلا GN من apt — لا يوجد) + ccache
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends git ninja-build python3 python3-venv xz-utils curl ca-certificates ccache clang
+          sudo apt-get install -y --no-install-recommends git ninja-build python3 python3-venv xz-utils curl ca-certificates ccache clang pkg-config libglib2.0-dev
 
       - name: Disk + memory report (قبل أي شيء)
         run: |
@@ -169,6 +169,7 @@ jobs:
 
       - name: Archive engine SDK (tarball + sha256 + MANIFEST)
         if: github.event_name == 'push' || inputs.build_sdk == 'true'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: ultra-engine-sdk-linux-x64
@@ -179,6 +180,7 @@ jobs:
 
       - name: Archive engine artifacts + logs
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: ultra-engine-v8-linux-x64
@@ -246,7 +248,7 @@ jobs:
       - name: System packages + depot_tools (على الـ runner فقط)
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends git ninja-build python3 python3-venv xz-utils curl ca-certificates lsb-release file gperf bison flex ccache clang
+          sudo apt-get install -y --no-install-recommends git ninja-build python3 python3-venv xz-utils curl ca-certificates lsb-release file gperf bison flex ccache clang pkg-config libglib2.0-dev
           # depot_tools مثبتة على الـ runner مسبقًا في /opt/depot_tools (متطلب توثيقي) — أو تُستنسخ هنا:
           if [ ! -d /opt/depot_tools ]; then
             sudo git clone https://chromium.googlesource.com/chromium/tools/depot_tools.git /opt/depot_tools
@@ -319,6 +321,7 @@ jobs:
 
       - name: Archive engine artifacts + logs + manifests
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: ultra-engine-blink-linux-x64
