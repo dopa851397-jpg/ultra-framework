@@ -466,8 +466,7 @@ class WaylandWindow final : public Window {
   static void PointerAxisDiscrete(void*, wl_pointer*, uint32_t, int32_t) {}
   static constexpr wl_pointer_listener kPointerListener = {
       PointerEnter, PointerLeave, PointerMotion, PointerButton,
-      PointerAxis,  PointerFrame, PointerAxisSource, PointerAxisStop, PointerAxisDiscrete,
-      nullptr, nullptr};
+      PointerAxis,  PointerFrame, PointerAxisSource, PointerAxisStop, PointerAxisDiscrete};
 
   static void BufferRelease(void* data, wl_buffer* buffer) {
     auto* self = static_cast<WaylandWindow*>(data);
