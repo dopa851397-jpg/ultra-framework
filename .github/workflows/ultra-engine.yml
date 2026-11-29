@@ -155,7 +155,7 @@ jobs:
           export V8_ROOT="$RUNNER_TEMP/engine/v8" ULTRA_ICU_DATA_DIR="$RUNNER_TEMP/engine/v8/out/Release"
           python3 tools/uboot/uboot.py test v8_js_tests
           tools/engine/build_l1_audit.sh "$V8_ROOT" build/l1_audit
-          ./build/l1_audit | tee "$RUNNER_TEMP/engine/l1-audit.log"
+          ./build/l1_audit 2>&1 | tee "$RUNNER_TEMP/engine/l1-audit.log"
           grep -F "=== L1-AUDIT-SUMMARY passed=24 failed=0 ===" "$RUNNER_TEMP/engine/l1-audit.log"
 
       - name: Pack + verify Ultra Web Engine SDK (build_sdk=true)
