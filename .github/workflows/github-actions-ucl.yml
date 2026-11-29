@@ -46,7 +46,6 @@ jobs:
         # has been hit» — كلا الريبوين يعرضان total_count=0؛ الحد على مستوى الحساب).
         # عدم الإخفاق يُبقي البوابة الحقيقية (build/tests) حاكمة؛ الدليل متاح في السجل أعلاه.
         continue-on-error: true
-        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: test-report
