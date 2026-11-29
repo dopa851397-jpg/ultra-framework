@@ -1,0 +1,37 @@
+# UBuild outputs
+build/
+out/
+*.o
+*.a
+*.stamp
+
+# my-web-renderer checkout is external and huge — never commit
+my-web-renderer/
+
+# editor/OS
+.DS_Store
+*.swp
+
+# Ultra Web Engine SDK bundles + caches (rebuildable artifacts)
+sdk-dist/
+.ccache*/
+.cache/
+
+# secrets / local env — NEVER commit
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+.netrc
+secrets/
+
+# machine-generated demo/headless outputs (regenerable — keep out of git)
+/ultra-frame.ppm
+/ultra-report.json
+/ultra-ucl-report.json
+/ultra-app-demo-ucl.json
+
+# content-addressed SDK blobs — binary, regenerable via tools/sdk/pack_sdk.py + tools/registry/registry.py add
+/registry/blobs/

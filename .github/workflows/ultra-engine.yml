@@ -1,0 +1,334 @@
+# Ultra Web Engine — بناء V8/Blink في CI (منفصل تمامًا عن بناء تطبيقات Ultra)
+# -------------------------------------------------------------------------
+# هذا الـ workflow هو **بيئة بناء المحرك** (Phase 1). تطبيقات Ultra العادية
+# لا تحتاجه ولا تستورده. لا GN/Ninja/depot_tools في أي مكان آخر غير هنا.
+#
+# ملاحظات صدق:
+#  * هذا الملف هو المكان الوحيد الذي يراه GitHub Actions (ci/** لا تُجمّع).
+#    جرى تشغيل مثيل بناء V8 فعليًا على مضيف التطوير (انظر docs/ENGINE-MANIFEST.md).
+#    لم يُشغَّل هذا الـ workflow على GitHub بعد (لا يوجد push مصرّح). أول تشغيل حقيقي يجب أن يُراقَب
+#    وتُسجَّل نتائجه في docs/REPORT-ULTRA-BLINK-NATIVE-INTEGRATION.md.
+#  * V8 يُثبَّت على 3cf8db6c (V8 16.0.137) — **نفس بين Chromium @44de5024** (انظر tools/engine/blink-build-lock.json).
+#  * build-blink: وظيفة كاملة لكنها **يدوية** — تتطلب self-hosted runner باسم engine-linux-x64
+#    بموارد موثقة (≥8 CPU/≥30 GB RAM/≥110 GB قرص). لا تُفعَّل افتراضيًا ولا تُشغَّل على runner عام.
+#  * build_v8/build_sdk/run_tests/build_blink تُضبط من workflow_dispatch؛ على push تعمل
+#    سلسلة V8→SDK/اختبارات كاملة فقط (بلا Blink). كل الوظائف تبدأ بـ preflight (tools/engine/preflight.sh).
+#  * الكاش (ccache) مفتاحه: بين Chromium + بين V8 + GN args (عبر blink-build-lock.json) + arch + compiler.
+#    الكاش **تسريع فقط** — إثبات الصحة هو git rev-parse + d8 --version + sha256 بعد البناء.
+#    الكاش لا تُثبت fresh build؛ وإذا اختلف أي مدخل تنهار المفاتيح وتُبنى من الصفر تلقائيًا.
+#  * لا يُشتق أي طلب Blink من headless-only — L2 يتطلب نافذة مرئية (انظر blink_ultra/VERIFICATION-GATES.md).
+name: ultra-engine
+on:
+  push:
+    branches: [main]
+    paths: ["tools/engine/**", "tools/sdk/**", "v8_ultra/**", ".github/workflows/ultra-engine.yml", ".github/workflows/github-actions-ucl.yml", "docs/ENGINE-MANIFEST.md"]
+  workflow_dispatch:
+    inputs:
+      build_v8:
+        description: "بناء V8 من المصدر المثبَّت (pinned) + d8 + smoke"
+        required: true
+        default: "true"
+        type: choice
+        options: ["false", "true"]
+      build_sdk:
+        description: "حزم + تحقق من Ultra Web Engine SDK (tarball + sha256 + MANIFEST) بعد بناء V8"
+        required: true
+        default: "true"
+        type: choice
+        options: ["false", "true"]
+      run_tests:
+        description: "بناء وتشغيل اختبارات المحرك (v8_js_tests عبر UBuild + l1_audit)"
+        required: true
+        default: "true"
+        type: choice
+        options: ["false", "true"]
+      build_blink:
+        description: "بناء Blink كامل (يتطلب runner engine-linux-x64 بموارد موثقة — لا يُشغَّل افتراضيًا)"
+        required: false
+        default: "false"
+        type: choice
+        options: ["false", "true"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ultra-engine-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # بين V8 = بين Chromium الجذر (لا يجوز اختلافهما — انظر tools/engine/blink-build-lock.json)
+  V8_COMMIT: 3cf8db6cd03fa5bc0333ce701c2c23cd86efb09c
+  GN_COMMIT: 5471d5170db5af2d4254ee982a969a06a460aedb
+  CHROMIUM_COMMIT: 44de502460558dfb607c2a8054500cdc0e4607ad
+
+jobs:
+  build-v8-linux-x64:
+    # يُوصى بشدة بـ ≥8 vCPU / ≥16 GB RAM. القرص المطلوب: ≥12 GB حر للبناء (preflight يتحقق).
+    if: github.event_name == 'push' || inputs.build_v8 == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 3G
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preflight — abort early if resources are insufficient (لا بناء مُdoomed)
+        run: tools/engine/preflight.sh --v8
+
+      - name: System packages (بلا GN من apt — لا يوجد) + ccache
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends git ninja-build python3 python3-venv xz-utils curl ca-certificates ccache clang
+
+      - name: Disk + memory report (قبل أي شيء)
+        run: |
+          df -h /
+          free -m || true
+          nproc
+
+      - name: ccache cache (key = Chromium/V8 pin + lock hash + x64 + Linux — تسريع فقط لا إثبات)
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: ultra-v8-ccache-linux-x64-${{ env.V8_COMMIT }}-${{ hashFiles('tools/engine/blink-build-lock.json') }}
+          restore-keys: |
+            ultra-v8-ccache-linux-x64-${{ env.V8_COMMIT }}-
+            ultra-v8-ccache-linux-x64-
+
+      - name: Fetch V8 at pinned commit
+        id: v8src
+        run: |
+          mkdir -p "$RUNNER_TEMP/engine" && cd "$RUNNER_TEMP/engine"
+          git init v8 && cd v8
+          git remote add origin https://chromium.googlesource.com/v8/v8
+          git fetch --depth 1 origin "$V8_COMMIT"
+          git checkout --detach FETCH_HEAD
+          git rev-parse HEAD | grep -Fx "$V8_COMMIT"
+
+      - name: Sync V8 DEPS (pinned, sha256-verified GCS + rev-parse-checked git)
+        run: |
+          python3 tools/engine/sync_v8_deps.py --v8-dir "$RUNNER_TEMP/engine/v8" --report "$RUNNER_TEMP/engine/v8-deps-report.json"
+
+      - name: Build GN from pinned source (بديل موثق عن CIPD — gn غير موجود في apt)
+        run: |
+          cd "$RUNNER_TEMP/engine"
+          git clone https://gn.googlesource.com/gn gn-src
+          cd gn-src
+          git checkout --detach "$GN_COMMIT"
+          git fetch --depth 1 origin tag initial-commit || true
+          CXX=clang++ python3 build/gen.py --no-last-commit-position
+          ninja -C out gn
+          echo "$RUNNER_TEMP/engine/gn-src/out" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/engine/v8/buildtools/linux64"
+          cp out/gn "$RUNNER_TEMP/engine/v8/buildtools/linux64/gn"   # tools/metagen يبحث هنا أولًا
+
+      - name: Prepare gclient_args.gni + python (انحرافات موثقة في ENGINE-MANIFEST §3/§6)
+        run: |
+          cd "$RUNNER_TEMP/engine/v8"
+          printf 'checkout_boringssl = false\ncheckout_src_internal = false\nandroid_ndk_version = "2@30.0.16248370"\n' > build/config/gclient_args.gni
+          mkdir -p third_party/cpython3/host/bin
+          ln -sfn "$(command -v python3)" third_party/cpython3/host/bin/python3
+
+      - name: gn gen (args موثقة في ENGINE-MANIFEST §4)
+        run: |
+          cd "$RUNNER_TEMP/engine/v8"
+          gn gen out/Release --args='is_debug=false is_component_build=false v8_monolithic=true symbol_level=0 target_cpu="x64" target_os="linux" use_sysroot=false use_siso=false v8_enable_i18n_support=true use_lld=true cc_wrapper="ccache" treat_warnings_as_errors=false enable_rust=false v8_enable_temporal_support=false v8_enable_fuzztest=false v8_use_external_startup_data=false'
+
+      - name: ninja (v8_monolith + d8)
+        run: |
+          /usr/bin/time -v ninja -C "$RUNNER_TEMP/engine/v8/out/Release" -j"$(nproc)" v8_monolith d8 2>&1 | tee "$RUNNER_TEMP/engine/v8-build.log"
+          test -f "$RUNNER_TEMP/engine/v8/out/Release/libv8_monolith.a"
+          "$RUNNER_TEMP/engine/v8/out/Release/d8" --version
+          printf 'print("d8 smoke: ok", 1+1)\n' > "$RUNNER_TEMP/engine/smoke.js"
+          "$RUNNER_TEMP/engine/v8/out/Release/d8" "$RUNNER_TEMP/engine/smoke.js" | grep -Fx "d8 smoke: ok 2"
+
+      - name: Build Ultra V8 core (libultra_v8core.a) — النواة فوق الـ monolith
+        run: |
+          tools/engine/build_v8core.sh "$RUNNER_TEMP/engine/v8"
+          test -f v8_ultra/core/build/libultra_v8core.a
+
+      - name: Run engine checks (run_tests=true) — v8_js_tests + l1_audit
+        if: github.event_name == 'push' || inputs.run_tests == 'true'
+        run: |
+          export V8_ROOT="$RUNNER_TEMP/engine/v8" ULTRA_ICU_DATA_DIR="$RUNNER_TEMP/engine/v8/out/Release"
+          python3 tools/uboot/uboot.py test v8_js_tests
+          tools/engine/build_l1_audit.sh "$V8_ROOT" build/l1_audit
+          ./build/l1_audit | tee "$RUNNER_TEMP/engine/l1-audit.log"
+          grep -F "=== L1-AUDIT-SUMMARY passed=24 failed=0 ===" "$RUNNER_TEMP/engine/l1-audit.log"
+
+      - name: Pack + verify Ultra Web Engine SDK (build_sdk=true)
+        if: github.event_name == 'push' || inputs.build_sdk == 'true'
+        run: |
+          mkdir -p dist/engine-sdk
+          python3 tools/sdk/pack_engine_sdk.py --v8-root "$RUNNER_TEMP/engine/v8" --out-dir dist/engine-sdk
+          python3 tools/sdk/verify_sdk_artifact.py --artifact dist/engine-sdk/ultra-engine-sdk-*.tar.gz | tee "$RUNNER_TEMP/engine/engine-sdk-verify.log"
+          grep -F "VERIFY-ENGINE-SDK-RESULT=PASS" "$RUNNER_TEMP/engine/engine-sdk-verify.log"
+          sha256sum dist/engine-sdk/*.tar.gz | tee "$RUNNER_TEMP/engine/engine-sdk-sha256.txt"
+
+      - name: Archive engine SDK (tarball + sha256 + MANIFEST)
+        if: github.event_name == 'push' || inputs.build_sdk == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultra-engine-sdk-linux-x64
+          path: |
+            dist/engine-sdk/*.tar.gz
+            dist/engine-sdk/*.sha256
+          retention-days: 14
+
+      - name: Archive engine artifacts + logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultra-engine-v8-linux-x64
+          path: |
+            ${{ runner.temp }}/engine/v8/out/Release/libv8_monolith.a
+            ${{ runner.temp }}/engine/v8/out/Release/d8
+            ${{ runner.temp }}/engine/v8/out/Release/icudtl.dat
+            ${{ runner.temp }}/engine/v8/out/Release/args.gn
+            ${{ runner.temp }}/engine/v8-build.log
+            ${{ runner.temp }}/engine/v8-deps-report.json
+            ${{ runner.temp }}/engine/l1-audit.log
+            ${{ runner.temp }}/engine/engine-sdk-verify.log
+            ${{ runner.temp }}/engine/engine-sdk-sha256.txt
+          retention-days: 14
+
+  blink-prepare-audit:
+    # تدقيق إعداد Blink فقط — لا بناء. يتأكد أن الـ pin وقرصنة الفحص سليمان.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sparse checkout of Blink sources at pinned Chromium commit
+        run: |
+          export CHROMIUM_COMMIT=44de502460558dfb607c2a8054500cdc0e4607ad
+          mkdir -p "$RUNNER_TEMP/engine" && cd "$RUNNER_TEMP/engine"
+          git init chromium && cd chromium
+          git remote add origin https://chromium.googlesource.com/chromium/src
+          git sparse-checkout init --cone
+          git sparse-checkout set third_party/blink/renderer
+          git fetch --depth 1 origin "$CHROMIUM_COMMIT"
+          git checkout --detach FETCH_HEAD
+          git rev-parse HEAD | grep -Fx "$CHROMIUM_COMMIT"
+          du -sh .
+      - name: Report requirements (لا بناء Blink بدون موارد موثقة)
+        run: |
+          echo "Blink/Chromium كامل يتطلب عمليًا: ≥16 CPU, ≥32 GB RAM, ≥120 GB قرص، وDEPS كامل (~435 مدخل محلول — انظر tools/engine/blink-build-lock.json)."
+          echo "بين V8 المُعتمد: 3cf8db6c (V8 16.0.137 — بين Chromium @44de5024). الـ runner العام غير كافٍ."
+
+  build-blink:
+    # معطّل افتراضيًا: يتطلب self-hosted runner باسم engine-linux-x64 بموارد ≥8 CPU/≥30 GB RAM/≥110 GB قرص.
+    # يُرفع التفعيل فقط يدويًا من workflow_dispatch مع build_blink=true. لا يُشغَّل على GitHub-hosted.
+    # المصدر: tools/engine/blink-build-lock.json (قفل موحّد) + DEPS الجذر لChromium — لا يُشتق يدويًا.
+    if: github.event_name == 'workflow_dispatch' && inputs.build_blink == 'true'
+    runs-on: [self-hosted, engine-linux-x64]
+    timeout-minutes: 720
+    # ترتیب إلزامي: بلا V8/L1 أخضرَين لا يبدأ Blink (fail-fast؛ مع build_v8=false يُتخطى build-blink عمدًا)
+    needs: build-v8-linux-x64
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache-blink
+      CCACHE_MAXSIZE: 5G
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preflight — الموارد كافية؟ (FAIL = إيقاف حاسم قبل أي مزامنة/بناء)
+        run: tools/engine/preflight.sh --blink
+
+      - name: ccache cache (key = Chromium + V8 pin + lock hash — تسريع فقط لا إثبات)
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.ccache-blink
+          key: ultra-blink-ccache-linux-x64-${{ env.CHROMIUM_COMMIT }}-${{ env.V8_COMMIT }}-${{ hashFiles('tools/engine/blink-build-lock.json') }}
+          restore-keys: |
+            ultra-blink-ccache-linux-x64-${{ env.CHROMIUM_COMMIT }}-${{ env.V8_COMMIT }}-
+            ultra-blink-ccache-linux-x64-
+
+      - name: System packages + depot_tools (على الـ runner فقط)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends git ninja-build python3 python3-venv xz-utils curl ca-certificates lsb-release file gperf bison flex ccache clang
+          # depot_tools مثبتة على الـ runner مسبقًا في /opt/depot_tools (متطلب توثيقي) — أو تُستنسخ هنا:
+          if [ ! -d /opt/depot_tools ]; then
+            sudo git clone https://chromium.googlesource.com/chromium/tools/depot_tools.git /opt/depot_tools
+          fi
+          echo "/opt/depot_tools" >> "$GITHUB_PATH"
+
+      - name: Sync chromium @ pinned commit (gclient، بلا hooks أولًا)
+        run: |
+          mkdir -p "$RUNNER_TEMP/engine" && cd "$RUNNER_TEMP/engine"
+          mkdir chromium && cd chromium
+          # الفرع الكامل يُدار عبر gclient فقط (لا git clone مستقل — يتجنّب نسخة ثانية من الشجرة)
+          gclient config --unmanaged --name=src --spec="solutions = [
+            { 'name': 'src',
+              'url': 'https://chromium.googlesource.com/chromium/src.git',
+              'managed': False, 'custom_deps': {}, 'custom_vars': {
+                'checkout_boringssl': False,
+                'checkout_src_internal': False,
+                'checkout_nacl': False,
+                'checkout_openxr': False,
+                'checkout_aemu': False,
+              }, },
+          ]"
+          gclient sync --nohooks --no-history -r src@"$CHROMIUM_COMMIT"
+          # تحقق: بين الشجرة = البين المعتمد؛ v8 يجب أن يكون هو نفسه بين البينّين
+          git -C src rev-parse HEAD | grep -Fx "$CHROMIUM_COMMIT"
+          git -C src/v8 rev-parse HEAD | grep -Fx "$V8_COMMIT"
+          du -sh .
+
+      - name: Apply documented deviations (نفس انحرافات بناء V8 — ENGINE-MANIFEST §3/§6)
+        run: |
+          cd "$RUNNER_TEMP/engine/chromium"
+          printf 'checkout_boringssl = false\ncheckout_src_internal = false\ncheckout_nacl = false\nandroid_ndk_version = "2@30.0.16248370"\n' > src/build/config/gclient_args.gni
+          mkdir -p src/third_party/cpython3/host/bin
+          ln -sfn "$(command -v python3)" src/third_party/cpython3/host/bin/python3
+
+      - name: Build GN from pinned source (لا GN من apt)
+        run: |
+          cd "$RUNNER_TEMP/engine"
+          git clone https://gn.googlesource.com/gn gn-src
+          cd gn-src
+          git checkout --detach "$GN_COMMIT"
+          CXX=clang++ python3 build/gen.py --no-last-commit-position
+          ninja -C out gn
+          mkdir -p "$RUNNER_TEMP/engine/chromium/src/buildtools/linux64"
+          cp out/gn "$RUNNER_TEMP/engine/chromium/src/buildtools/linux64/gn"
+
+      - name: gn gen (args مسودة موثقة في blink-build-lock.json — تُثبَت مع أول بناء)
+        run: |
+          cd "$RUNNER_TEMP/engine/chromium/src"
+          ./buildtools/linux64/gn gen out/Release --args='is_debug=false is_component_build=false is_official_build=true symbol_level=0 blink_symbol_level=0 target_cpu="x64" target_os="linux" use_sysroot=false use_lld=true use_siso=false cc_wrapper="ccache" treat_warnings_as_errors=false v8_monolithic=true enable_nacl=false enable_rust=false v8_enable_temporal_support=false use_cups=false'
+
+      - name: Build — V8 monolith أولًا (إثبات البين داخل الشجرة) ثم مكوّنات Blink
+        run: |
+          cd "$RUNNER_TEMP/engine/chromium/src"
+          ninja -C out/Release -j"$(nproc)" v8_monolith d8
+          ./out/Release/d8 --version | grep -F "16.0.137"
+          ninja -C out/Release -j"$(nproc)" blink_platform blink_bindings blink_core 2>&1 | tee "$RUNNER_TEMP/engine/blink-build.log"
+          echo "=== blink targets (إن اختلفت الأسماء في هذا الـ revision) ==="
+          ninja -C out/Release -t targets all 2>/dev/null | grep -E "(blink_core|blink_platform|blink_bindings|blink_renderer)" | head -20 || true
+
+      - name: Verify artifacts + sha256 manifest + build manifest
+        run: |
+          cd "$RUNNER_TEMP/engine"
+          test -f chromium/src/out/Release/libv8_monolith.a
+          ls -la chromium/src/out/Release/obj/third_party/blink/renderer/core/libblink_core.a || ls chromium/src/out/Release/obj/third_party/blink/renderer/*/lib*.a
+          sha256sum chromium/src/out/Release/libv8_monolith.a > artifacts-sha256.txt
+          find chromium/src/out/Release/obj/third_party/blink -name 'libblink_*.a' -exec sha256sum {} \; >> artifacts-sha256.txt
+          printf '{\n  "chromium": "%s",\n  "v8": "%s",\n  "built_at": "%s",\n  "lock": "tools/engine/blink-build-lock.json"\n}\n' "$CHROMIUM_COMMIT" "$V8_COMMIT" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > blink-build-manifest.json
+          cat artifacts-sha256.txt blink-build-manifest.json
+
+      - name: Archive engine artifacts + logs + manifests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultra-engine-blink-linux-x64
+          path: |
+            ${{ runner.temp }}/engine/chromium/src/out/Release/libv8_monolith.a
+            ${{ runner.temp }}/engine/chromium/src/out/Release/d8
+            ${{ runner.temp }}/engine/chromium/src/out/Release/icudtl.dat
+            ${{ runner.temp }}/engine/chromium/src/out/Release/args.gn
+            ${{ runner.temp }}/engine/chromium/src/out/Release/obj/third_party/blink/**/libblink_*.a
+            ${{ runner.temp }}/engine/blink-build.log
+            ${{ runner.temp }}/engine/artifacts-sha256.txt
+            ${{ runner.temp }}/engine/blink-build-manifest.json
+          retention-days: 14

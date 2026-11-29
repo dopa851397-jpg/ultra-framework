@@ -1,0 +1,79 @@
+{
+  "format": 2,
+  "note": "مثبّتات بناء المحرك — لا تُحدَّث إلا بتوثيق صريح. V8 @3cf8db6c (16.0.137): **BUILT+TESTED** 2026-11-28؛ 2026-11-29: أُضيفت حزمة Ultra Web Engine SDK الحقيقية (blink.status=NOT_BUILT) — انظر ENGINE-MANIFEST.md §12 وREPORT §27. QuickJS هو المحرك الافتراضي. Blink: PREPARED/BLOCKED (الموارد).",
+  "engine": {
+    "v8": {
+      "repo": "https://chromium.googlesource.com/v8/v8",
+      "commit": "3cf8db6cd03fa5bc0333ce701c2c23cd86efb09c",
+      "version": "16.0.137.0",
+      "license": "BSD-3-Clause (انظر LICENSE في الشجرة)",
+      "role": "JavaScript engine (planned backend for js_ultra — js::Engine interface stays stable)",
+      "status": "BUILT+TESTED 2026-11-28: v8_monolith.a 131,106,466 B (sha256 9b2baa14…66b86) + d8 76,536,512 B (V8 version 16.0.137) + icudtl.dat 10,686,384 B; UBuild 9/9 PASS; l1_audit 24/24 PASS; bench QuickJS↔V8 re-measured. Last green baseline before re-pin: 16.0.0 @554b79fc (archived out/Release-v8-16.0.0-554b79fc/). Blink still BLOCKED (resources). QuickJS remains the default engine. 2026-11-29: أُعيد تشغيل v8_js_tests + l1_audit (24/24) عبر tools/engine/build_l1_audit.sh؛ حُزمت Ultra Web Engine SDK (build/engine-sdk-dist/…, blink.status=NOT_BUILT).",
+      "deps_sync": "tools/engine/sync_v8_deps.py (بلا gclient/depot_tools؛ GCS يتحقق بـ sha256 من DEPS؛ git deps يتحقق بـ rev-parse)",
+      "deps_report": "v8-deps-report-3cf8db6c.json (24 git deps + 2 GCS, same pins as Chromium DEPS root where applicable)"
+    },
+    "blink": {
+      "repo": "https://chromium.googlesource.com/chromium/src",
+      "commit": "44de502460558dfb607c2a8054500cdc0e4607ad",
+      "src_date": "2026-11-28",
+      "path": "third_party/blink/renderer",
+      "license": "BSD-3-Clause",
+      "role": "Web rendering engine (DOM/CSS/Layout/Paint) — consumed only via Blink Adapter (L1/L2), never linked into the app build path directly",
+      "status": "PREPARED (sparse checkout للفحص) / BUILD BLOCKED على مضيف التطوير (2 CPU/~1.9 GB/~6 GB قرص) — يتطلب runner موثّق `engine-linux-x64` بموارد موثقة أو إذن بrunner أكبر؛ my-web-renderer (Chromium 158.0.8127.89/V8 15.8.62.31، بلا نظام بناء) غير صالح كقاعدة بناء — REPORT §27.1"
+    },
+    "gn": {
+      "repo": "https://gn.googlesource.com/gn",
+      "commit": "5471d5170db5af2d4254ee982a969a06a460aedb",
+      "bootstrap": "python3 build/gen.py --no-last-commit-position مع git tag initial-commit؛ الناتج يطبع 0 (UNKNOWN) لكنه يعمل (ذُكر في البيان)",
+      "status": "مبني من المصدر — لا يوجد gn في apt ولا CIPD يعمل على هذا المضيف"
+    },
+    "clang_hermetic": {
+      "source": "GCS chromium-browser-clang / Linux_x64/clang-llvmorg-24-init-22088-g7ba4f04e-3.tar.xz",
+      "version": "24.0.0git (7ba4f04e)",
+      "sha256": "65708ffb274d0666fbbdca62d16ed17e3e089cd617557807e03f2b31cdb14fa0",
+      "size_bytes": 59684908,
+      "status": "يُتحقق بـ sha256 عند كل مزامنة عبر sync_v8_deps.py"
+    },
+    "llvm_libclang": {
+      "source": "GCS chromium-browser-clang / Linux_x64/rust-libclang-277240238554297f93fa9ee3c7643dfa03ccbbb4-3-llvmorg-24-init-22088-g7ba4f04e.tar.xz",
+      "sha256": "86eeec674a2f94ae376abe1679a457740784dc12bf558ad4fc06813d06e42142",
+      "size_bytes": 23168352,
+      "role": "tools/metagen في V8 (توليد رؤوس JS/IDL — ليس اختياريًا)",
+      "status": "قيد الاستخدام في بناء v8_monolith"
+    },
+    "depot_tools": {
+      "repo": "https://chromium.googlesource.com/chromium/tools/depot_tools",
+      "commit": null,
+      "status": "BLOCKED bootstrap on linux-amd64 (CIPD unsupported) — والمسار البديل (sync_v8_deps.py + gn من المصدر + clang GCS) هو المستخدم والمُثبت"
+    },
+    "ultra_engine_sdk": {
+      "pack_tool": "tools/sdk/pack_engine_sdk.py",
+      "verify_tool": "tools/sdk/verify_sdk_artifact.py",
+      "artifact": "build/engine-sdk-dist/ultra-engine-sdk-linux-x64-16.0.137+3cf8db6.tar.gz",
+      "size_bytes": 48094917,
+      "sha256": "d8daca6e552f3fb0273e3f959fda8a6c9881226c5cb949122c206ade4172496a",
+      "blink_status": "NOT_BUILT",
+      "status": "BUILT+VERIFIED على مضيف التطوير (2026-11-29)؛ لم تُنشر بعد كـ GitHub Release"
+    }
+  },
+  "build_args": {
+    "v8": "is_debug=false is_component_build=false v8_monolithic=true symbol_level=0 target_cpu=\"x64\" target_os=\"linux\" use_sysroot=false use_siso=false v8_enable_i18n_support=true use_lld=true treat_warnings_as_errors=false enable_rust=false v8_enable_temporal_support=false v8_enable_fuzztest=false v8_use_external_startup_data=false",
+    "deviations": [
+      "use_sysroot=false (glibc النظام 2.41 بدل bullseye sysroot) — المنتج يتطلب glibc ≥ 2.41 أو يُعاد بناؤه في CI",
+      "cpython3 عبر symlink لمفسّر النظام (3.13.18) بدل CIPD hermetic",
+      "GN مبني من المصدر (لا CIPD)",
+      "enable_rust/temporal/fuzztest=false",
+      "gn version string dummy (0 UNKNOWN) — تجميلي فقط"
+    ]
+  },
+  "requirements": {
+    "min_ram_gb": 2,
+    "recommended_ram_gb": 16,
+    "v8_only_note": "V8 نجح على 2 GB RAM + 8 GB swap وببطء شديد (~ساعات). للإنتاج: ≥8 vCPU/≥16 GB.",
+    "blink_recommended_ram_gb": 32,
+    "min_disk_gb": 100,
+    "v8_disk_note": "v8 build out/Release ≈ عدد قليل من GB؛ Chromium/Blink الكامل ≥100 GB",
+    "python": ">=3.11",
+    "os": "linux"
+  }
+}

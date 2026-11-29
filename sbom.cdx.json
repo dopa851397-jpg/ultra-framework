@@ -1,0 +1,669 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:ultra-framework-sbom-1",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-28T20:45:00Z",
+    "tools": [
+      {
+        "vendor": "ultra-framework",
+        "name": "uboot sbom",
+        "version": "1.0"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "bom-ref": "ultra:ultra-framework",
+      "group": "ultra-framework",
+      "name": "ultra-framework",
+      "version": "0.1.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "ultra:core_tests",
+      "group": "ultra-framework",
+      "name": "core_tests",
+      "version": "0.1.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "test"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:gfx_tests",
+      "group": "ultra-framework",
+      "name": "gfx_tests",
+      "version": "0.1.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "test"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:gfx_ultra",
+      "group": "ultra-framework",
+      "name": "gfx_ultra",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "static_lib"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:gfxvulkan_tests",
+      "group": "ultra-framework",
+      "name": "gfxvulkan_tests",
+      "version": "0.1.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "test"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:gfxvulkan_ultra",
+      "group": "ultra-framework",
+      "name": "gfxvulkan_ultra",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "static_lib"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:hello_ultra",
+      "group": "ultra-framework",
+      "name": "hello_ultra",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "executable"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:icu_ultra",
+      "group": "ultra-framework",
+      "name": "icu_ultra",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "static_lib"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:js_tests",
+      "group": "ultra-framework",
+      "name": "js_tests",
+      "version": "0.1.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "test"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:js_ultra",
+      "group": "ultra-framework",
+      "name": "js_ultra",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "static_lib"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:quickjs",
+      "group": "ultra-framework",
+      "name": "quickjs",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "static_lib"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:ucl",
+      "group": "ultra-framework",
+      "name": "ucl",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "static_lib"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:ucl_tests",
+      "group": "ultra-framework",
+      "name": "ucl_tests",
+      "version": "0.1.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "test"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:ultra_app_demo",
+      "group": "ultra-framework",
+      "name": "ultra_app_demo",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "executable"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:ultra_bench",
+      "group": "ultra-framework",
+      "name": "ultra_bench",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "executable"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:ultra_core",
+      "group": "ultra-framework",
+      "name": "ultra_core",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "static_lib"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:ultra_window",
+      "group": "ultra-framework",
+      "name": "ultra_window",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "executable"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:upal_tests",
+      "group": "ultra-framework",
+      "name": "upal_tests",
+      "version": "0.1.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "test"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:upal_ultra",
+      "group": "ultra-framework",
+      "name": "upal_ultra",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "static_lib"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:vulkan_demo",
+      "group": "ultra-framework",
+      "name": "vulkan_demo",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "executable"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:webrt_tests",
+      "group": "ultra-framework",
+      "name": "webrt_tests",
+      "version": "0.1.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "test"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:webrt_ultra",
+      "group": "ultra-framework",
+      "name": "webrt_ultra",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "static_lib"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "third_party:quickjs",
+      "name": "quickjs",
+      "version": "2024-01-13",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://bellard.org/quickjs/quickjs-2024-01-13.tar.xz"
+        }
+      ],
+      "description": "QuickJS JavaScript engine 2024-01-13"
+    },
+    {
+      "type": "library",
+      "bom-ref": "icu:icu4c",
+      "name": "icu4c",
+      "version": "78.2",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "UNICODE LICENSE V3"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://icu.unicode.org/"
+        }
+      ],
+      "description": "ICU — static-linked from my-web-renderer checkout (icu/), data via icudtl.dat",
+      "properties": [
+        {
+          "name": "ultra:source",
+          "value": "/home/user/my-web-renderer/icu"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "system:libX11",
+      "name": "libX11",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT/X11"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://gitlab.freedesktop.org/xorg/lib/libx11"
+        }
+      ],
+      "description": "Provided by the host OS/driver — not redistributed by Ultra"
+    },
+    {
+      "type": "library",
+      "bom-ref": "system:libxcb",
+      "name": "libxcb",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT/X11"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://gitlab.freedesktop.org/xorg/lib/libxcb"
+        }
+      ],
+      "description": "Provided by the host OS/driver — not redistributed by Ultra"
+    },
+    {
+      "type": "library",
+      "bom-ref": "system:libvulkan + lavapipe (lvp)",
+      "name": "libvulkan + lavapipe (lvp)",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://gitlab.freedesktop.org/mesa/mesa"
+        }
+      ],
+      "description": "Provided by the host OS/driver — not redistributed by Ultra"
+    },
+    {
+      "type": "library",
+      "bom-ref": "third_party:v8",
+      "group": "googlesource.com/chromium/v8",
+      "name": "v8",
+      "version": "16.0.137",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://chromium.googlesource.com/v8/v8/+/3cf8db6cd03fa5bc0333ce701c2c23cd86efb09c"
+        },
+        {
+          "type": "website",
+          "url": "https://v8.dev/"
+        }
+      ],
+      "description": "V8 JavaScript engine @3cf8db6c — same revision pinned by Chromium/Blink source (tools/engine/blink-build-lock.json). Static-linked monolith (v8_monolith). NOTE: pinned for integration; monolith rebuild in progress at SBOM update; Ultra runs QuickJS by default regardless.",
+      "properties": [
+        {
+          "name": "ultra:v8-revision",
+          "value": "3cf8db6cd03fa5bc0333ce701c2c23cd86efb09c"
+        },
+        {
+          "name": "ultra:integration-stage",
+          "value": "LINKED+TESTED (v8_js_tests PASS, UBuild 9/9, l1_audit 24/24 on 16.0.137) — see docs/REPORT-ULTRA-BLINK-NATIVE-INTEGRATION.md"
+        },
+        {
+          "name": "ultra:built-via",
+          "value": "tools/engine/build_v8core.sh (hermetic clang/lld + GN/Ninja from source)"
+        }
+      ]
+    },
+    {
+      "bom-ref": "third_party:ultra-web-engine-sdk",
+      "type": "library",
+      "name": "ultra-web-engine-sdk",
+      "version": "16.0.137+3cf8db6",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        },
+        {
+          "license": {
+            "id": "Unicode-3.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://chromium.googlesource.com/v8/v8/+/3cf8db6cd03fa5bc0333ce701c2c23cd86efb09c"
+        }
+      ],
+      "description": "Ultra Web Engine SDK — prebuilt engine bundle for Ultra Framework (V8 16.0.137 static monolith + libultra_v8core.a + ultra_v8_c.h + icudtl.dat + d8 + LICENSES). blink.status=NOT_BUILT (declared honestly in MANIFEST.json). Artifact: build/engine-sdk-dist/ultra-engine-sdk-linux-x64-16.0.137+3cf8db6.tar.gz (48,094,917 B; sha256 d8daca6e552f3fb0273e3f959fda8a6c9881226c5cb949122c206ade4172496a). Verified 2026-11-29 via tools/sdk/verify_sdk_artifact.py (VERIFY-ENGINE-SDK-RESULT=PASS; corruption-negative fails as required).",
+      "properties": [
+        {
+          "name": "ultra:engine-sdk-sha256",
+          "value": "d8daca6e552f3fb0273e3f959fda8a6c9881226c5cb949122c206ade4172496a"
+        },
+        {
+          "name": "ultra:engine-sdk-size-bytes",
+          "value": "48094917"
+        },
+        {
+          "name": "ultra:blink-status",
+          "value": "NOT_BUILT"
+        },
+        {
+          "name": "ultra:built-via",
+          "value": "tools/sdk/pack_engine_sdk.py from v8 tree @3cf8db6c (use_sysroot=false; glibc>=2.41)"
+        },
+        {
+          "name": "ultra:not-published-yet",
+          "value": "built+verified locally on dev host 2026-11-29; not yet a GitHub Release"
+        }
+      ]
+    }
+  ]
+}

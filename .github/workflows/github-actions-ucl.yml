@@ -1,0 +1,115 @@
+# Ultra Framework — Ultra Compatibility Layer + Ultra Native Core CI
+# Builds with UBuild (tools/uboot/uboot.py) — NO GN, NO Ninja, NO CMake required.
+# Runs on PRs + nightly MSV gate. The Linux MSV gate uses a ubuntu:20.04 container
+# (GitHub-hosted ubuntu-20.04 runners are retired; the image is pinned instead).
+name: ultra-compat
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 3 * * *"   # nightly: MSV gate + report
+
+jobs:
+  build-and-test-linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify toolchain (UBuild)
+        run: python3 tools/uboot/uboot.py verify-env
+      - name: Install X11 runtime + Xvfb (native window tests) and lavapipe (Vulkan)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb x11-utils libvulkan-dev mesa-vulkan-drivers libx11-xcb-dev
+      - name: Build (self-contained modules)
+        # icu_ultra/hello_ultra require the external my-web-renderer checkout;
+        # they run only in the dedicated job below when the variable is set.
+        run: python3 tools/uboot/uboot.py --jobs "$(nproc)" build ucl ultra_core gfx_ultra quickjs js_ultra webrt_ultra upal_ultra gfxvulkan_ultra
+      - name: Unit tests
+        # upal_tests تُعيد تنفيذ نفسها تحت Xvfb لو لم توجد جلسة X (لا PASS صامت)
+        # gfxvulkan_tests ترسم offscreen على lavapipe — لا تحتاج X
+        run: python3 tools/uboot/uboot.py --jobs "$(nproc)" test core_tests gfx_tests js_tests ucl_tests webrt_tests upal_tests gfxvulkan_tests
+      - name: Pack distributable (SBOM-backed)
+        run: |
+          python3 tools/uboot/uboot.py sbom
+          python3 tools/uboot/uboot.py pack hello_ultra || true  # hello_ultra غير مبنية هنا (تحتاج my-web-renderer) — لا تُفشل الـ CI لذلك
+          python3 tools/uboot/uboot.py pack ultra_window
+      - name: Upload test report + SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: |
+            build/test-report.json
+            sbom.cdx.json
+            build/dist/*.tar.gz
+
+  msv-symbol-gate-ubuntu2004:
+    # MSV enforcement: nothing newer than glibc 2.31 / GLIBCXX 3.4.28 / CXXABI 1.3.12.
+    # If this fails, the artifact cannot ship in the stable channel (see 01-ucl-overview §MSV).
+    runs-on: ubuntu-22.04
+    container: ubuntu:20.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3 g++ g++-10 gcc-10-multilib binutils ca-certificates
+      - name: Build with GCC 10 (C++20 mode) on the MSV sysroot itself
+        run: |
+          python3 tools/uboot/uboot.py --jobs "$(nproc)" build ucl ultra_core gfx_ultra quickjs js_ultra
+      - name: MSV symbol footprint audit
+        run: |
+          tools/audit-glibc-symbols.sh build/ultra_core/libultra_core.a 2.31 3.4.28 1.3.12
+          tools/audit-glibc-symbols.sh build/ucl/libucl.a 2.31 3.4.28 1.3.12
+          tools/audit-glibc-symbols.sh build/quickjs/libquickjs.a 2.31 3.4.28 1.3.12
+          tools/audit-glibc-symbols.sh build/js_ultra/libjs_ultra.a 2.31 3.4.28 1.3.12
+          tools/audit-glibc-symbols.sh build/gfx_ultra/libgfx_ultra.a 2.31 3.4.28 1.3.12
+
+  hello-ultra-end-to-end:
+    # Real end-to-end gate: only when the private my-web-renderer mirror is available.
+    # Enable by setting repository variable ULTRA_ENABLE_HELLO_ULTRA=true and secret
+    # with the git URL of the mirror. Without it, the job SKIPS (green), by design.
+    if: vars.ULTRA_ENABLE_HELLO_ULTRA == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout my-web-renderer (read-only mirror)
+        run: git clone --depth 1 file:///srv/mirror/my-web-renderer "$GITHUB_WORKSPACE/my-web-renderer" || git clone --depth 1 "${{ secrets.MY_WEB_RENDERER_URL }}" "$GITHUB_WORKSPACE/my-web-renderer"
+      - name: Build + run hello-ultra
+        run: |
+          python3 tools/uboot/uboot.py --jobs "$(nproc)" --renderer "$GITHUB_WORKSPACE/my-web-renderer" build hello_ultra
+          ./build/hello_ultra/hello_ultra --out-dir out --renderer "$GITHUB_WORKSPACE/my-web-renderer"
+      - name: Upload end-to-end artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hello-ultra-out
+          path: |
+            out/ultra-report.json
+            out/ultra-ucl-report.json
+            out/ultra-frame.ppm
+
+  compat-report:
+    needs: [build-and-test-linux]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate compatibility report
+        run: python3 tools/generate_compat_report.py compatibility-test-matrix.csv compatibility-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compatibility-report
+          path: compatibility-report.json
+
+  nightly-physical-lab:
+    # Physical Android + older-device coverage — requires self-hosted runner pool
+    # (Firebase Test Lab for API 26/29/30/33/35). See docs/blockers/blockers-2026-11-27.md B5.
+    if: github.event_name == 'schedule' && vars.ULTRA_LAB_ENABLED == 'true'
+    runs-on: [self-hosted, ultra-compat-lab]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Run Firebase Test Lab matrix; harvest results into compatibility-test-matrix.csv (NOT TESTED until harvested)"
