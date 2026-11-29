@@ -303,3 +303,53 @@
 4. بعد أخضر الـ build: نشر `ultra-engine-sdk-linux-x64` كـ GitHub Release (أو artifact) — مستهلكوه لا يحتاجون GN/Ninja/depot_tools.
 
 حتى يحدث ذلك حرفيًا، التقرير **لا** يقرّ بوجود Blink خارج الشجرة، وL0–L7 تبقى كما في §25.
+
+---
+
+## ملحق 2026-11-29 — إطلاق Ultra Framework على GitHub (الجولة السابعة)
+
+### ما أُنجز
+- **مستودع خاص** أُنشئ ودُفع: `https://github.com/dopa851397-jpg/ultra-framework` (branch `main`؛ آخر commit حتى هذه اللحظة `80ec28d`). الالتزامات الـ 12 موضحة في سجل git؛ كلها بأدلة مراجعة قبل الدفع.
+- **`ultra-compat` أخضر بالكامل** (run `46285080622` وسابقه `46264275736`): بناء كل الوحدات الذاتية + ultra_window + 7 مجموعات اختبار + **بوابة MSV على ubuntu:20.04/GCC 10 خضراء** (بعد إصلاحات time.hpp، AppContext aggregate braces، `-std=c++2a` لـ gcc<11، exec bits لسكربتات التدقيق).
+- **`ultra-engine` يعمل حقيقيًا على GitHub لأول مرة**:
+  - GN صُحّح: كان `5471d517…` (انحراف غير موثق يستلزم `<expected>` ويفشل مع clang الصورة) → الآن **`e533b5925fb64725220b7fcb25f226733ce2424f` = `gn_version` في DEPS الجذر بالضبط**، ويُبنى بمترجم `llvm-build` المثبَّت عبر DEPS (clang 24).
+  - `libglib2.0-dev` + `pkg-config` أُضيفا (gn gen يتطلب `glib-2.0` عبر `//build/config/linux:compiler`).
+  - clang الصورة (18) لا يجمع الإصدار المطلوب — لهذا يُبنى GN بمترجم pin DEPS.
+  - إصلاح مسار: `out/Release/obj/libv8_monolith.a` (كان يفحص الجذر — V8 بُني كاملًا `[2307/2307]` ينجح ثم أفشلته علة المسار في run `46264034119`؛ `V8 version 16.0.137` مطبوعة).
+  - l1_audit: `[module-eval]` استخدم `/home/user` حرفيًا — استُبدل بـ `std::filesystem::current_path()` (`80ec28d`). قبل الإصلاح: 23/24 PASS على CI الحقيقي؛ محليًا 24/24 (المجلد موجود هنا).
+- **SDK**: لم تُعَد حزمتها — artifact الحالي (sha256 `d8daca6e…`) سليم بنقطة زمنية سابقة؛ **blink.status=NOT_BUILT** كما يجب. لا repack بـ `--require-blink` الآن.
+- **fail-fast مثبت**: run `46264449308` (`build_v8=false`, `build_blink=true`) → build-v8 skipped، build-blink skipped، blink-prepare-audit success — Blink لا يبدأ بدون V8 أخضر في نفس الـ run.
+
+### الأدلة الرقمية
+| Run | الحدث | النتيجة |
+|---|---|---|
+| 46262351250 | push 184ae1c | فشل GN (clang 18 + pin خاطئ) |
+| 46262351266 | push 184ae1c | ultra-compat فشل (time.hpp + MSV c++20) |
+| 46262524687 | push 2d7177d | ultra-compat: MSV + AppContext |
+| 46262764985 | push 1d6977c | ultra-compat: audit exit 126 / wayland |
+| 46263117771/72 | push a2897a4 | MSV جُمّعت البناء ✅ / ultra-engine فشل gn gen (glib) |
+| 46263281052/71 | push 3ce2dbb | ultra-compat: wayland ptr listener أعِيد بناؤه ثم Pack/SBOM فشل (ultra_window لم تُبنَ) / ultra-engine: gn gen فشل |
+| 46263469376 | push 4b8526d | ultra-compat: Pack — quota artifacts (build/test/MSV كلها نجحت قبل الفشل) |
+| 46263631129 | push a90e09c | ultra-compat: compat-report فشل (quota) — build/tests ✅ |
+| 46263827436 | push 406f9d2 | build/tests ✅، MSV ✅، compat-report فشل (quota) → أُعيدت الحصص المتبقية بصمت وبقيت البوابة خضراء. |
+| 46263827474 | push 406f9d2 | ultra-engine: فشل gn gen (بلا glib fix) |
+| 46264032958 | push 7c618b7 | ultra-compat: «workflow file issue» (مفتاح continue-on-error مكرر) → أُزيل في 304ad2f |
+| 46264034119 | push 7c618b7 | **V8 [2307/2307] بُني بنجاح**؛ فشل فحص obj/؛ d8 smoke لم تُنفذ في ذلك التشغيل |
+| 46264275736 | push 304ad2f | **ultra-compat أخضر بالكامل** ✅ |
+| 46264449308 | workflow_dispatch (v8=false, blink=true) | success — blink skipped (fail-fast) ✅ |
+| 46271356747 | push ace039e | كل المراحل حتى engine checks خضراء؛ l1_audit 23/24 (FAIL module-eval) |
+| 46271356782 | push ace039e | ultra-compat أخضر ✅ |
+| 46285080622 | push 80ec28d | **ultra-compat أخضر بالكامل** ✅ |
+| 46285080612 | push 80ec28d | ultra-engine — يعيد بناء المحرك (انظر السجل عند الاكتمال) |
+
+### ما لم يتغير (ممنوع الادعاء)
+- **Blink BLOCKED**: لا runner `engine-linux-x64` (API: `total_count=0`)، ومضيف التطوير غير كافٍ.
+- **L2–L7 كلها BLOCKED**؛ لا DOM/CSS/Readback مُثبت حتى الآن؛ **لا React ولا Vue** — أي ادعاء بدعمهما باطل.
+- l1_audit لم تصل إلى 24/24 على GitHub بعد (23/24 ثم الإصلاح)؛ محليًا 24/24.
+- hello-ultra لم تُشغَّل على CI (لا مرآة my-web-renderer هناك — job يبقى skipped بتصميم).
+- Windows/macOS ما زالا B9؛ T3 ما زال B5؛ GPU/Tauri غير مقاسة.
+
+### الحصص والمُنشآت الخارجية
+- حصة **artifacts/cache على مستوى الحساب مستنفدة** (API: 0 artifacts في الريبوين؛ كل الرفع `continue-on-error` والدليل يُطبع في السجل). ccache بارد عمليًا على CI → كل إعادة بناء ~2–2.5 ساعة. الإجراء: انتظار 6–12 ساعة أو حذف artifacts قديمة (المالك فقط) أو ترقية الخطة (إذن صريح فقط).
+- `my-web-renderer` لم يُمسّ: 4,795 ملفًا معتّلًا قبل وبعد (4,792 حذف + 3 معدّل) — تحقق مكرر.
+- الـ PAT كامل الصلاحيات الذي شاركه المالك: **يُبطل فور انتهاء المهام** (المالك يفعل ذلك؛ أنا لا أستطيع ولا يجب أن أفعل).

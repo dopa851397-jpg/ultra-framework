@@ -137,3 +137,13 @@ docs/SDK-AUDIT-2026-11-28.md تدقيق خط الأساس
 | الحالة | يعمل ومختبر (27/0 في sdk_flow_test) | BUILT+VERIFIED (artifact 48,094,917 B, sha256 `d8daca6e…172496a`, blink.status=NOT_BUILT)؛ غير منشور كـ Release بعد |
 
 قاعدة غير قابلة للكسر: **التطبيقات لا تُعيد بناء المحرك**. أي حاجة لإعادة الترجمة تعني أن SDK منشور ناقصًا — تُصلح في خط بناء الـ SDK لا في خط التطبيق.
+
+---
+
+## ملحق 2026-11-29 — حالة SDK بعد الإطلاق على GitHub
+
+- artifact الوسمي الحقيقي: `ultra-engine-sdk-linux-x64-16.0.137+3cf8db6.tar.gz` · 48,094,917 B · sha256 `d8daca6e552f3fb0273e3f959fda8a6c9881226c5cb949122c206ade4172496a` · `verify_sdk_artifact.py` = **VERIFY=PASS** · `blink.status=**NOT_BUILT**`.
+- **لم تُعَد الحزمة على CI بعد**: وظيفة `Pack + verify` تعمل فقط بعد نجاح `build-v8-linux-x64` كاملًا؛ تشغيل `46271356747` وصل إلى `Run engine checks` كآخر خطوة (l1_audit)، ولم يبلغ `Pack + verify`.
+- لا يُطبَّق `--require-blink` حتى أول `build-blink` أخضر موثق؛ الفشل هناك هو السلوك الصحيح (وليس خطأ في الأداة).
+- بعد نجاح `build-blink`: `pack_engine_sdk.py --v8-root <root> --blink-libs <dir> --require-blink` ثم `verify_sdk_artifact.py`؛ ثم تحديث `engine-lock.json`/`sbom.cdx.json` بالتجزئات و`blink.status=LINKED`؛ ثم L2–L7.
+- الحصة (artifacts) على مستوى الحساب مستنفدة حاليًا — أي حزم مستقبلية قد تفشل الرفع (أدوات الحزم والأدلة تعمل؛ الرفع عبر `continue-on-error`).

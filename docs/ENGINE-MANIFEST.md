@@ -168,3 +168,14 @@ V8: BSD-ish (`LICENSE`؛ انظر "externally maintained libraries") · Blink/Ch
 | ما ليس فيها | QuickJS (محرّك افتراضي Ultra — عبر `js_ultra` لا حزمة المحرك)؛ React/Vue؛ Blink (يُضاف بعد أول `build-blink` أخضر بنسخ المكتبات إلى `lib/blink/` وتحديث `blink.status` إلى `LINKED`) |
 
 **تحذير توزيع جاد:** الثنائي مبني بـ`use_sysroot=false` على glibc 2.41؛ للتوزيع العام يُعاد البناء في CI على sysroot قياسي (أو تُوثَّق glibc≥2.41 كحد أدنى) — موثّق في MANIFEST (`glibc_min`).
+
+---
+
+## ملحق 2026-11-29 — بعد أول تشغيل حقيقي على GitHub
+
+- **GN = `e533b5925fb64725220b7fcb25f226733ce2424f`** مؤكد في CI: استُنسخ وبُني بنجاح بواسطة `llvm-build` المثبَّت عبر DEPS (clang 24.0.0git `7ba4f04e`). الـ pin السابق `5471d517…` كان انحرافًا غير موثق — حُذف من كل الوثائق والأقفال (engine-lock / blink-build-lock / workflow env).
+- `gn gen` يتطلب `libglib2.0-dev` + `pkg-config` على Ubuntu 24.04 (pkg-config("glib"/"gmodule"/"gobject"/"gthread") في `//build/config/linux/BUILD.gn`) — أُضيفا لتثبيت حزم CI.
+- **`libv8_monolith.a` يُستهلك من `out/Release/obj/`** — كل أدوات المستودع تتعامل مع هذا المسار؛ فحص الجذر علة فادحة أُصلحت في `ace039e`.
+- بناء GN بهذا المسار (pin) متوافق مع `gn gen` الناجح في CI — نسخة GN الناتجة تعمل كاملة.
+- تشغيل الـ engine كامل على GitHub يتطلب ~2–2.5 ساعة؛ ccache موقوفة حتى حل حصة التخزين على مستوى الحساب.
+- للحالة التفصيلية وRun IDs: `docs/blockers.md` (ملحق الجولة السابعة) و`docs/REPORT-ULTRA-BLINK-NATIVE-INTEGRATION.md` (الملحق نفسه).

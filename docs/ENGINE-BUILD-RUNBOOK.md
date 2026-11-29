@@ -80,3 +80,22 @@ hello-html عربي/RTL؛ القبول يشمل تشكيل HarfBuzz وBiDi وأ�
 3. لا تُضع أي PAT في ملفات المستودع أو في workflow — القوالب هنا تستخدم `GITHUB_TOKEN` المدمج بـ `contents: read` فقط، والأسرار (إن لزم الأمر مستقبلًا) تُضبط في Settings → Secrets ولا تُمرّر عبر logs.
 
 **حالة git للمستودع (وقت كتابة هذا الملحق):** `ultra-framework` **ليس مستودع git** بعد — انظر `docs/ENGINE-CI-PREP-2026-11-29.md` لقائمة الملفات المقترحة للـ commit الأول وأوامر التهيئة الجاهزة للنسخ. لا commit ولا push نُفّذ.
+
+---
+
+## ملحق 2026-11-29 — الإطلاق على GitHub (أدلة تشغيل حقيقية)
+
+- المستودع: `https://github.com/dopa851397-jpg/ultra-framework` — **PRIVATE** · الفرع `main` · آخر ما دُفع حتى وقت هذا الملحق: `80ec28d` (l1_audit base_dir محمول).
+- workflows النشطة: **ultra-compat** · **ultra-engine**.
+- **ultra-compat — أخضر بالكامل**: run `46285080622` (success) — `build-and-test-linux` ✅ (UBuild: 8 وحدات + 7 اختبارات + ultra_window) · `msv-symbol-gate-ubuntu2004` ✅ (GCC 10 + glibc 2.31 / GLIBCXX 3.4.28 / CXXABI 1.3.12 + symbol audit) · `compat-report` ✅. التشغيل السابق `46264275736` صدر قبل push اللقطة الأخيرة وكانت النتيجة نفسها.
+- **ultra-engine**: `blink-prepare-audit` ✅ success في كل تشغيل (sparse checkout عند `44de5024…`). `build-v8-linux-x64`:
+  - تشغيل `46262351250` → فشل ترجمة GN (clang 18 لا يجمع `<expected>` + انحراف pin GN غير موثق `5471d517`).
+  - تشغيل `46263281071` → GN بُني بنجاح (pin `e533b592` مطابق DEPS + مترجم llvm-build المثبَّت) → فشل `gn gen` (لا glib-2.0).
+  - تشغيل `46264034119` → **V8 بُني كاملًا `[2307/2307]`، `V8 version 16.0.137`، `d8 smoke: ok 2`** ثم فشل عند `test -f …/out/Release/libv8_monolith.a` — **علة مسار من حرف واحد**: الصحيح `out/Release/obj/libv8_monolith.a`.
+  - تشغيل `46271356747` (بعد التصحيح) → كل المراحل حتى `Run engine checks` خضراء: ninja كاملة · `libv8_monolith.a` عُثر عليها في obj/ · `V8 version 16.0.137` ✅ · d8 smoke ✅ · `libultra_v8core.a` بُنيت ✅ · `v8_js_tests` PASS ✅ · ثم `l1_audit`: 23/24 PASS — الفشل الوحيد `[module-eval] base_dir does not exist: /home/user` (مسار جهاز التطوير مضمّن حرفيًا).
+  - `80ec28d`: base_dir أصبح `std::filesystem::current_path()` → تشغيل `46285080612` يعيد بناء المحرك مرة أخرى (انظر Run النهائي في سجل التزامن).
+- إعادة بناء V8 كاملة على GitHub-hosted runners تستهلك **~2–2.5 ساعة**؛ ccache موقوفة عمليًا حتى تُحل حصة التخزين على مستوى الحساب (كل تشغيل يرى ذاكرة كاش باردة/مرفوضة).
+- artifacts: الحصة مستنفدة على مستوى الحساب (تحقق API: `total_count=0` في الريبوين) — كل `upload-artifact` أصبح `continue-on-error` والدليل يُطبع في السجل (`Print test report + SBOM to log`).
+- `workflow_dispatch` مع `build_v8=false, build_blink=true` (run `46264449308`) = **نجح وتخطّى Blink بالكامل** — fail-fast للترتيب `build-blink needs build-v8-linux-x64` مثبت.
+- لا runner ذاتي `engine-linux-x64` (`total_count: 0`) → **Blink BLOCKED**؛ التعليمات في `docs/SELF-HOSTED-RUNNER-ENGINE.md`. لا تطلق `build_blink=true` بدون الجهاز الموثق.
+- hello-ultra-end-to-end: skipped بتصميم (لا مرآة my-web-renderer). nightly-physical-lab: skipped بتصميم (لا ULTRA_LAB_ENABLED).

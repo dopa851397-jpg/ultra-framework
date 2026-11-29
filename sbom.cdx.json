@@ -4,7 +4,7 @@
   "serialNumber": "urn:uuid:ultra-framework-sbom-1",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-28T20:45:00Z",
+    "timestamp": "2026-11-29T16:38:55Z",
     "tools": [
       {
         "vendor": "ultra-framework",
@@ -219,6 +219,48 @@
     },
     {
       "type": "library",
+      "bom-ref": "ultra:net_tests",
+      "group": "ultra-framework",
+      "name": "net_tests",
+      "version": "0.1.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "test"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:net_ultra",
+      "group": "ultra-framework",
+      "name": "net_ultra",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "static_lib"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "ultra:quickjs",
       "group": "ultra-framework",
       "name": "quickjs",
@@ -408,6 +450,48 @@
     },
     {
       "type": "library",
+      "bom-ref": "ultra:v8_js_tests",
+      "group": "ultra-framework",
+      "name": "v8_js_tests",
+      "version": "0.1.0",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "test"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "ultra:v8_ultra",
+      "group": "ultra-framework",
+      "name": "v8_ultra",
+      "version": "0.1.0",
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION (Ultra Framework — in-repo, license not selected)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "uboot:kind",
+          "value": "static_lib"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "ultra:vulkan_demo",
       "group": "ultra-framework",
       "name": "vulkan_demo",
@@ -576,94 +660,6 @@
         }
       ],
       "description": "Provided by the host OS/driver — not redistributed by Ultra"
-    },
-    {
-      "type": "library",
-      "bom-ref": "third_party:v8",
-      "group": "googlesource.com/chromium/v8",
-      "name": "v8",
-      "version": "16.0.137",
-      "scope": "required",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://chromium.googlesource.com/v8/v8/+/3cf8db6cd03fa5bc0333ce701c2c23cd86efb09c"
-        },
-        {
-          "type": "website",
-          "url": "https://v8.dev/"
-        }
-      ],
-      "description": "V8 JavaScript engine @3cf8db6c — same revision pinned by Chromium/Blink source (tools/engine/blink-build-lock.json). Static-linked monolith (v8_monolith). NOTE: pinned for integration; monolith rebuild in progress at SBOM update; Ultra runs QuickJS by default regardless.",
-      "properties": [
-        {
-          "name": "ultra:v8-revision",
-          "value": "3cf8db6cd03fa5bc0333ce701c2c23cd86efb09c"
-        },
-        {
-          "name": "ultra:integration-stage",
-          "value": "LINKED+TESTED (v8_js_tests PASS, UBuild 9/9, l1_audit 24/24 on 16.0.137) — see docs/REPORT-ULTRA-BLINK-NATIVE-INTEGRATION.md"
-        },
-        {
-          "name": "ultra:built-via",
-          "value": "tools/engine/build_v8core.sh (hermetic clang/lld + GN/Ninja from source)"
-        }
-      ]
-    },
-    {
-      "bom-ref": "third_party:ultra-web-engine-sdk",
-      "type": "library",
-      "name": "ultra-web-engine-sdk",
-      "version": "16.0.137+3cf8db6",
-      "scope": "required",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
-        },
-        {
-          "license": {
-            "id": "Unicode-3.0"
-          }
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://chromium.googlesource.com/v8/v8/+/3cf8db6cd03fa5bc0333ce701c2c23cd86efb09c"
-        }
-      ],
-      "description": "Ultra Web Engine SDK — prebuilt engine bundle for Ultra Framework (V8 16.0.137 static monolith + libultra_v8core.a + ultra_v8_c.h + icudtl.dat + d8 + LICENSES). blink.status=NOT_BUILT (declared honestly in MANIFEST.json). Artifact: build/engine-sdk-dist/ultra-engine-sdk-linux-x64-16.0.137+3cf8db6.tar.gz (48,094,917 B; sha256 d8daca6e552f3fb0273e3f959fda8a6c9881226c5cb949122c206ade4172496a). Verified 2026-11-29 via tools/sdk/verify_sdk_artifact.py (VERIFY-ENGINE-SDK-RESULT=PASS; corruption-negative fails as required).",
-      "properties": [
-        {
-          "name": "ultra:engine-sdk-sha256",
-          "value": "d8daca6e552f3fb0273e3f959fda8a6c9881226c5cb949122c206ade4172496a"
-        },
-        {
-          "name": "ultra:engine-sdk-size-bytes",
-          "value": "48094917"
-        },
-        {
-          "name": "ultra:blink-status",
-          "value": "NOT_BUILT"
-        },
-        {
-          "name": "ultra:built-via",
-          "value": "tools/sdk/pack_engine_sdk.py from v8 tree @3cf8db6c (use_sysroot=false; glibc>=2.41)"
-        },
-        {
-          "name": "ultra:not-published-yet",
-          "value": "built+verified locally on dev host 2026-11-29; not yet a GitHub Release"
-        }
-      ]
     }
   ]
 }

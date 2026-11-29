@@ -1,6 +1,6 @@
 {
   "format": 2,
-  "note": "مثبّتات بناء المحرك — لا تُحدَّث إلا بتوثيق صريح. V8 @3cf8db6c (16.0.137): **BUILT+TESTED** 2026-11-28؛ 2026-11-29: أُضيفت حزمة Ultra Web Engine SDK الحقيقية (blink.status=NOT_BUILT) — انظر ENGINE-MANIFEST.md §12 وREPORT §27. QuickJS هو المحرك الافتراضي. Blink: PREPARED/BLOCKED (الموارد).",
+  "note": "مثبّتات بناء المحرك — لا تُحدَّث إلا بتوثيق صريح. V8 @3cf8db6c (16.0.137): **BUILT+TESTED** 2026-11-28؛ 2026-11-29: أُضيفت حزمة Ultra Web Engine SDK الحقيقية (blink.status=NOT_BUILT) — انظر ENGINE-MANIFEST.md §12 وREPORT §27. QuickJS هو المحرك الافتراضي. Blink: PREPARED/BLOCKED (الموارد). | 2026-11-29: أُطلق المستودع (dopa851397-jpg/ultra-framework، PRIVATE) وworkflows ultra-compat خضراء وultra-engine تعمل؛ Blink ما زال BLOCKED بلا runner engine-linux-x64 (total_count=0).",
   "engine": {
     "v8": {
       "repo": "https://chromium.googlesource.com/v8/v8",
@@ -25,7 +25,7 @@
       "repo": "https://gn.googlesource.com/gn",
       "commit": "e533b5925fb64725220b7fcb25f226733ce2424f",
       "bootstrap": "python3 build/gen.py --no-last-commit-position مع git tag initial-commit؛ الناتج يطبع 0 (UNKNOWN) لكنه يعمل (ذُكر في البيان)",
-      "status": "مبني من المصدر — لا يوجد gn في apt ولا CIPD يعمل على هذا المضيف"
+      "status": "✅ مبني في CI (46263281071 وما بعده) بـ llvm-build المثبَّت عبر DEPS (clang 24) — pin مُطابق DEPS gn_version"
     },
     "clang_hermetic": {
       "source": "GCS chromium-browser-clang / Linux_x64/clang-llvmorg-24-init-22088-g7ba4f04e-3.tar.xz",
@@ -53,7 +53,7 @@
       "size_bytes": 48094917,
       "sha256": "d8daca6e552f3fb0273e3f959fda8a6c9881226c5cb949122c206ade4172496a",
       "blink_status": "NOT_BUILT",
-      "status": "BUILT+VERIFIED على مضيف التطوير (2026-11-29)؛ لم تُنشر بعد كـ GitHub Release"
+      "status": "BUILT+VERIFIED محليًا (2026-11-29)؛ لم تُعَد الحزمة على CI بعد؛ blink.status=NOT_BUILT؛ انظر ENGINE-BUILD-RUNBOOK.md (ملحق 2026-11-29)"
     }
   },
   "build_args": {
@@ -63,7 +63,7 @@
       "cpython3 عبر symlink لمفسّر النظام (3.13.18) بدل CIPD hermetic",
       "GN مبني من المصدر (لا CIPD)",
       "enable_rust/temporal/fuzztest=false",
-      "gn version string dummy (0 UNKNOWN) — تجميلي فقط"
+      "gn version string dummy (0 UNKNOWN) — تجميلي فقط؛ GN pin = e533b592 (DEPS) مبني بـ llvm-build على hosted CI"
     ]
   },
   "requirements": {
