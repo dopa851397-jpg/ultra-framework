@@ -23,7 +23,7 @@
     },
     "gn": {
       "repo": "https://gn.googlesource.com/gn",
-      "commit": "5471d5170db5af2d4254ee982a969a06a460aedb",
+      "commit": "e533b5925fb64725220b7fcb25f226733ce2424f",
       "bootstrap": "python3 build/gen.py --no-last-commit-position مع git tag initial-commit؛ الناتج يطبع 0 (UNKNOWN) لكنه يعمل (ذُكر في البيان)",
       "status": "مبني من المصدر — لا يوجد gn في apt ولا CIPD يعمل على هذا المضيف"
     },

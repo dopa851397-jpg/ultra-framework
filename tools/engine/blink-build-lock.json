@@ -261,7 +261,7 @@
   "toolchain": {
     "gn": {
       "repo": "https://gn.googlesource.com/gn",
-      "commit": "5471d5170db5af2d4254ee982a969a06a460aedb",
+      "commit": "e533b5925fb64725220b7fcb25f226733ce2424f",
       "note": "مبني من المصدر (build/gen.py) — لا GN في apt ولا CIPD يعمل على مضيف التطوير"
     },
     "python": "python 3.13.18 (system; symlinked into third_party/cpython3/host/bin/python3 — نفس انحراف V8 الموثق)",

@@ -102,7 +102,7 @@
 
 ## 6) متطلبات البناء الفعلية (من القياس والتسجيلات)
 
-انظر `.github/workflows/ultra-engine.yml` (JOB: build-blink) — الخطوات المثبتة نصًا: DEPS كاملة (~435 مدخل محلول في `chromium-deps-resolved.json`)، `gclient sync --nohooks --no-history -r src@<pin>`، gclient_args.gni الانحرافات نفسها، GN من المصدر @5471d517، sysroot=false (glibc النظام — انحراف موثق)، python 3.13.18 عبر symlink موثق، ثم gn gen (args مسودة في `blink-build-lock.json §gn_args_blink_draft` — تُثبَت بعد أول بناء) ثم `ninja v8_monolith d8 blink_platform blink_bindings blink_core`.
+انظر `.github/workflows/ultra-engine.yml` (JOB: build-blink) — الخطوات المثبتة نصًا: DEPS كاملة (~435 مدخل محلول في `chromium-deps-resolved.json`)، `gclient sync --nohooks --no-history -r src@<pin>`، gclient_args.gni الانحرافات نفسها، GN من المصدر @e533b592، sysroot=false (glibc النظام — انحراف موثق)، python 3.13.18 عبر symlink موثق، ثم gn gen (args مسودة في `blink-build-lock.json §gn_args_blink_draft` — تُثبَت بعد أول بناء) ثم `ninja v8_monolith d8 blink_platform blink_bindings blink_core`.
 القرص المتوقع للشجرة كاملة: ~90–110 GB (checkout + out). الزمن المتوقع: 3–8 ساعات على 16 نواة (تقديري من معدل بناء v8_monolith هنا × حجم blink_core — **ليس قياسًا**؛ يُسجَّل القياس الفعلي عند أول تشغيل).
 
 ## 7) مكوّنات Blink المستهدفة للدمج

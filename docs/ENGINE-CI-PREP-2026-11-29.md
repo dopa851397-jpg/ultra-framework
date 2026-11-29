@@ -13,7 +13,7 @@
 | ملفات >10 MB في الشجرة | `build/*` (ثنائيّات مبنية — يتجاهلها git) · `sdk-dist/*` (مولّد — أُضيف للتجاهل) · **`registry/blobs/cf89…8200.tar.gz` (12 MB — حُسم: مستبعدة من git، تُبقى محليًا، §4)** |
 | ملفات حساسة/أسرار | **لا شيء على القرص**: لا `ghp_`/`github_pat_`/`AKIA…`/`BEGIN PRIVATE KEY`/`.env`/`*.pem`/`*.key`/`id_rsa` في أي من الشجرتين |
 | فحص YAML | كلا الـ workflows صالحان (jobs والأدوار أدناه) |
-| تطابق الأربطة | Chromium `44de5024…` ⇐ engine-lock = blink-build-lock = workflow env؛ V8 `3cf8db6c…` (16.0.137) ⇐ الثلاثة نفسها؛ GN `5471d517…` = lock = workflow؛ ICU `d3c612f4` = DEPS الجذر؛ SBOM يحوي V8 16.0.137 |
+| تطابق الأربطة | Chromium `44de5024…` ⇐ engine-lock = blink-build-lock = workflow env؛ V8 `3cf8db6c…` (16.0.137) ⇐ الثلاثة نفسها؛ GN `e533b592…` = lock = workflow؛ ICU `d3c612f4` = DEPS الجذر؛ SBOM يحوي V8 16.0.137 |
 | ما الذي سيُضاف لو شُغّل `git add .` | **309 ملف · ≈17.6 MB** (تفصيل §4) — بعد تحديث `.gitignore` هذه الجولة (أُضيف `sdk-dist/`, `.ccache*/`, `.env*`, مفاتيح، `.netrc`, `secrets/`, والمخرجات الآلية `/ultra-frame.ppm`, `/ultra-report.json`, `/ultra-ucl-report.json`, `/ultra-app-demo-ucl.json`) |
 
 ## 2) ما تغيّر هذه الجولة (كله محلي، بلا commit/push)

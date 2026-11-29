@@ -59,7 +59,7 @@ concurrency:
 env:
   # بين V8 = بين Chromium الجذر (لا يجوز اختلافهما — انظر tools/engine/blink-build-lock.json)
   V8_COMMIT: 3cf8db6cd03fa5bc0333ce701c2c23cd86efb09c
-  GN_COMMIT: 5471d5170db5af2d4254ee982a969a06a460aedb
+  GN_COMMIT: e533b5925fb64725220b7fcb25f226733ce2424f
   CHROMIUM_COMMIT: 44de502460558dfb607c2a8054500cdc0e4607ad
 
 jobs:
@@ -118,7 +118,7 @@ jobs:
           cd gn-src
           git checkout --detach "$GN_COMMIT"
           git fetch --depth 1 origin tag initial-commit || true
-          CXX=clang++ python3 build/gen.py --no-last-commit-position
+          CXX="$RUNNER_TEMP/engine/v8/third_party/llvm-build/Release+Asserts/bin/clang++" python3 build/gen.py --no-last-commit-position
           ninja -C out gn
           echo "$RUNNER_TEMP/engine/gn-src/out" >> "$GITHUB_PATH"
           mkdir -p "$RUNNER_TEMP/engine/v8/buildtools/linux64"
@@ -288,7 +288,7 @@ jobs:
           git clone https://gn.googlesource.com/gn gn-src
           cd gn-src
           git checkout --detach "$GN_COMMIT"
-          CXX=clang++ python3 build/gen.py --no-last-commit-position
+          CXX="$RUNNER_TEMP/engine/v8/third_party/llvm-build/Release+Asserts/bin/clang++" python3 build/gen.py --no-last-commit-position
           ninja -C out gn
           mkdir -p "$RUNNER_TEMP/engine/chromium/src/buildtools/linux64"
           cp out/gn "$RUNNER_TEMP/engine/chromium/src/buildtools/linux64/gn"

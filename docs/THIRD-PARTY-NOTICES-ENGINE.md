@@ -23,7 +23,7 @@
 | fadec | third_party/fadec/src @c9f78f53 | BSD-3 |
 | disarm | third_party/disarm/src @8770f6d6 | BSD |
 | googletest | third_party/googletest/src @a46a6012 | BSD-3-Clause |
-| GN (بناء فقط) | gn.googlesource.com/gn @5471d517 | BSD-3-Clause |
+| GN (بناء فقط) | gn.googlesource.com/gn @e533b592 | BSD-3-Clause |
 
 **ملاحظات إلزامية عند التغليف:**
 1. التحقق من LICENSE/NOTICE داخل كل حزمة قبل النشر (الموضع والصيغة الدقيقة — لا يكفي عمود "الرخصة" أعلاه).

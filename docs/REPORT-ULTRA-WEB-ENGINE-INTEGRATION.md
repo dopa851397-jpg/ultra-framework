@@ -30,7 +30,7 @@
 | V8 | `554b79fced5abf54f8b41c9fd6f569edc0692f2d` (V8 16.0.0) | include/v8-version.h + git rev-parse |
 | Chromium/Blink | `44de502460558dfb607c2a8054500cdc0e4607ad` | sparse-checkout `third_party/blink/renderer` (فحص فقط) |
 | ICU (V8 dep) | `d3c612f4414600bd06a68db89944df130b5bc248` | DEPS pin + sha256 للتضمينات |
-| GN | `5471d5170db5af2d4254ee982a969a06a460aedb` | مبني من المصدر (لا يوجد في apt/CIPD هنا) |
+| GN | `e533b5925fb64725220b7fcb25f226733ce2424f` | مبني من المصدر (لا يوجد في apt/CIPD هنا) |
 | clang | hermetic `llvmorg-24-init-22088-g7ba4f04e-3` | sha256 `65708ffb…b31cdb14fa0` يتحقق عند التنزيل |
 
 المرجع الكامل القابل لإعادة الإنتاج: `docs/ENGINE-MANIFEST.md` + `tools/engine/engine-lock.json` + `tools/engine/sync_v8_deps.py`.
