@@ -1,0 +1,22 @@
+{
+  "kind": "library-mode",
+  "shared_library": "/home/user/ultra-framework/build/pkg/libultra_runtime/libultra_runtime.so",
+  "size": 9188432,
+  "soname": "libultra_runtime.so",
+  "headers": "/home/user/ultra-framework/build/pkg/libultra_runtime/include/ultra",
+  "pkg_config": "/home/user/ultra-framework/build/pkg/libultra_runtime/libultra_runtime.pc",
+  "embed_demo": "/home/user/ultra-framework/build/pkg/libultra_runtime/embed_demo",
+  "embed_demo_exit": 0,
+  "embed_demo_output": "ultra library mode — version 0.1.0\nResourceManager load ok — 10824576 bytes\nembedded resources visible from this .so: 0",
+  "linked_system_libs": [
+    "dl",
+    "pthread",
+    "vulkan",
+    "m",
+    "ssl",
+    "crypto",
+    "X11",
+    "wayland-client",
+    "xkbcommon"
+  ]
+}

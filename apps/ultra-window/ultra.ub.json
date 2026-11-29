@@ -1,0 +1,28 @@
+{
+  "name": "ultra_window",
+  "kind": "executable",
+  "std": "c++20",
+  "sources": [
+    "main.cpp"
+  ],
+  "include_dirs": [
+    "../../core/include",
+    "../../gfx/include",
+    "../../upal/include",
+    "../../ucl/include"
+  ],
+  "defines": [],
+  "cxxflags": [],
+  "link": [
+    "X11",
+    "m",
+    "wayland-client",
+    "xkbcommon"
+  ],
+  "deps": [
+    "ultra_core",
+    "gfx_ultra",
+    "upal_ultra",
+    "ucl"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "vulkan_demo",
+  "kind": "executable",
+  "std": "c++20",
+  "sources": [
+    "main.cpp"
+  ],
+  "include_dirs": [
+    "../../core/include",
+    "../../upal/include",
+    "../../gfxvulkan/include",
+    "../../ucl/include"
+  ],
+  "defines": [],
+  "cxxflags": [
+    "-DVK_USE_PLATFORM_XCB_KHR"
+  ],
+  "link": [
+    "vulkan",
+    "X11",
+    "X11-xcb",
+    "wayland-client",
+    "xkbcommon"
+  ],
+  "deps": [
+    "ultra_core",
+    "upal_ultra",
+    "gfxvulkan_ultra",
+    "ucl"
+  ]
+}

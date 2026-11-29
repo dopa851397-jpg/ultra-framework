@@ -1,0 +1,629 @@
+{
+  "generated": "2026-11-27T17:25:03+00:00",
+  "ucl_version": "1.0.0",
+  "totals": {
+    "matrix_rows": 49,
+    "tested": 0,
+    "not_tested": 49,
+    "blocked": 4
+  },
+  "platforms": {
+    "Windows": {
+      "rows": 11,
+      "pass": 0,
+      "fail": 0,
+      "not_tested": 10,
+      "blocked": 1,
+      "msv_rows": 1,
+      "msv_pass": 0
+    },
+    "macOS": {
+      "rows": 6,
+      "pass": 0,
+      "fail": 0,
+      "not_tested": 5,
+      "blocked": 1,
+      "msv_rows": 1,
+      "msv_pass": 0
+    },
+    "Linux": {
+      "rows": 14,
+      "pass": 0,
+      "fail": 0,
+      "not_tested": 13,
+      "blocked": 1,
+      "msv_rows": 2,
+      "msv_pass": 0
+    },
+    "Android": {
+      "rows": 9,
+      "pass": 0,
+      "fail": 0,
+      "not_tested": 8,
+      "blocked": 1,
+      "msv_rows": 1,
+      "msv_pass": 0
+    },
+    "iOS": {
+      "rows": 4,
+      "pass": 0,
+      "fail": 0,
+      "not_tested": 4,
+      "blocked": 0,
+      "msv_rows": 1,
+      "msv_pass": 0
+    },
+    "iPadOS": {
+      "rows": 3,
+      "pass": 0,
+      "fail": 0,
+      "not_tested": 3,
+      "blocked": 0,
+      "msv_rows": 2,
+      "msv_pass": 0
+    },
+    "Cross-platform": {
+      "rows": 1,
+      "pass": 0,
+      "fail": 0,
+      "not_tested": 1,
+      "blocked": 0,
+      "msv_rows": 0,
+      "msv_pass": 0
+    },
+    "Special": {
+      "rows": 1,
+      "pass": 0,
+      "fail": 0,
+      "not_tested": 1,
+      "blocked": 0,
+      "msv_rows": 0,
+      "msv_pass": 0
+    }
+  },
+  "policy": {
+    "supported_definition": "A platform is SUPPORTED only when all its matrix rows PASS including the full test category list. Otherwise it is NOT TESTED and must not be marketed as supported.",
+    "msv_gate": "MSV row green is mandatory before an MSV claim ships in release notes."
+  },
+  "rows": [
+    {
+      "id": "W01",
+      "platform": "Windows",
+      "os_version": "10 1809 (MSV)",
+      "arch": "x64",
+      "gpu": "Intel HD 620",
+      "graphics_api": "D3D11 FL11.1",
+      "categories": "boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "Proposed MSV; build evidence required"
+    },
+    {
+      "id": "W02",
+      "platform": "Windows",
+      "os_version": "10 22H2",
+      "arch": "x64",
+      "gpu": "NVIDIA GTX 1050 Ti",
+      "graphics_api": "D3D12",
+      "categories": "boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "Recommended baseline"
+    },
+    {
+      "id": "W03",
+      "platform": "Windows",
+      "os_version": "11 23H2",
+      "arch": "x64",
+      "gpu": "Intel UHD 770",
+      "graphics_api": "D3D12",
+      "categories": "boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": ""
+    },
+    {
+      "id": "W04",
+      "platform": "Windows",
+      "os_version": "11 24H2",
+      "arch": "x64",
+      "gpu": "AMD RX 6600 XT",
+      "graphics_api": "Vulkan",
+      "categories": "boot,html_css,js,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "Vulkan backend via Dawn"
+    },
+    {
+      "id": "W05",
+      "platform": "Windows",
+      "os_version": "11 24H2",
+      "arch": "ARM64",
+      "gpu": "Snapdragon X Elite",
+      "graphics_api": "D3D12",
+      "categories": "boot,html_css,js,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "Native ARM64 build required"
+    },
+    {
+      "id": "W06",
+      "platform": "Windows",
+      "os_version": "10 22H2",
+      "arch": "x64",
+      "gpu": "Intel GMA 4500 (very old)",
+      "graphics_api": "WARP/SkiaCPU",
+      "categories": "boot,html_css,js,webgl1,storage,lifecycle",
+      "result_status": "NOT TESTED",
+      "notes": "Degraded mode; WebGL1 only"
+    },
+    {
+      "id": "W07",
+      "platform": "Windows",
+      "os_version": "Server 2016",
+      "arch": "x64",
+      "gpu": "Hyper-V Basic Render",
+      "graphics_api": "D3D11 FL10/WARP",
+      "categories": "boot,html_css,js,webgl1,storage,lifecycle,security",
+      "result_status": "NOT TESTED",
+      "notes": "Server target"
+    },
+    {
+      "id": "W08",
+      "platform": "Windows",
+      "os_version": "7 SP1 (legacy branch only)",
+      "arch": "x64",
+      "gpu": "any",
+      "graphics_api": "D3D9/WARP",
+      "categories": "boot,html_css,storage",
+      "result_status": "BLOCKED",
+      "notes": "Pending ADR-002; SECURITY-LIMITED; no WebGPU"
+    },
+    {
+      "id": "M01",
+      "platform": "macOS",
+      "os_version": "13.0 Ventura (MSV)",
+      "arch": "x86_64 Intel 2018 MBP",
+      "gpu": "Intel UHD 630",
+      "graphics_api": "Metal 2",
+      "categories": "boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "Proposed MSV"
+    },
+    {
+      "id": "M02",
+      "platform": "macOS",
+      "os_version": "13.7",
+      "arch": "x86_64",
+      "gpu": "AMD Radeon Pro 5500M",
+      "graphics_api": "Metal 2",
+      "categories": "boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": ""
+    },
+    {
+      "id": "M03",
+      "platform": "macOS",
+      "os_version": "14/15",
+      "arch": "Apple Silicon M1",
+      "gpu": "Apple7",
+      "graphics_api": "Metal 3",
+      "categories": "boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": ""
+    },
+    {
+      "id": "M04",
+      "platform": "macOS",
+      "os_version": "26",
+      "arch": "Apple Silicon M4",
+      "gpu": "Apple9",
+      "graphics_api": "Metal 4",
+      "categories": "boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "Latest stable"
+    },
+    {
+      "id": "M05",
+      "platform": "macOS",
+      "os_version": "12.7 Monterey (legacy study)",
+      "arch": "x86_64",
+      "gpu": "NVIDIA Kepler",
+      "graphics_api": "ANGLE-Metal",
+      "categories": "boot,html_css,storage",
+      "result_status": "BLOCKED",
+      "notes": "Pending ADR-003"
+    },
+    {
+      "id": "L01",
+      "platform": "Linux",
+      "os_version": "Ubuntu 20.04 (MSV)",
+      "arch": "x86_64",
+      "gpu": "Intel UHD 620 (Mesa 21)",
+      "graphics_api": "Vulkan 1.2",
+      "categories": "boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "Proposed MSV stable flavor; glibc 2.31"
+    },
+    {
+      "id": "L02",
+      "platform": "Linux",
+      "os_version": "Ubuntu 22.04",
+      "arch": "x86_64",
+      "gpu": "AMD Radeon RX 580 (Mesa)",
+      "graphics_api": "Vulkan 1.3",
+      "categories": "boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": ""
+    },
+    {
+      "id": "L03",
+      "platform": "Linux",
+      "os_version": "Ubuntu 24.04 Wayland",
+      "arch": "x86_64",
+      "gpu": "Intel Iris Xe (Mesa)",
+      "graphics_api": "Vulkan",
+      "categories": "boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "Wayland session mandatory"
+    },
+    {
+      "id": "L04",
+      "platform": "Linux",
+      "os_version": "Debian 11 (MSV)",
+      "arch": "x86_64",
+      "gpu": "llvmpipe (lavapipe SW Vulkan)",
+      "graphics_api": "Vulkan/GL",
+      "categories": "boot,html_css,js,webgl1,storage,lifecycle",
+      "result_status": "NOT TESTED",
+      "notes": "No GPU hardware; CI software path"
+    },
+    {
+      "id": "L05",
+      "platform": "Linux",
+      "os_version": "Debian 12",
+      "arch": "x86_64",
+      "gpu": "NVIDIA proprietary 550",
+      "graphics_api": "OpenGL 4.6",
+      "categories": "boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": ""
+    },
+    {
+      "id": "L06",
+      "platform": "Linux",
+      "os_version": "Fedora 39",
+      "arch": "x86_64",
+      "gpu": "AMD (Mesa)",
+      "graphics_api": "Vulkan",
+      "categories": "boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "X11 session"
+    },
+    {
+      "id": "L07",
+      "platform": "Linux",
+      "os_version": "Fedora 42 Wayland",
+      "arch": "x86_64",
+      "gpu": "Intel Arc (Mesa)",
+      "graphics_api": "Vulkan",
+      "categories": "boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "Wayland session"
+    },
+    {
+      "id": "L08",
+      "platform": "Linux",
+      "os_version": "Arch (latest)",
+      "arch": "x86_64",
+      "gpu": "NVIDIA open kernel modules",
+      "graphics_api": "Vulkan",
+      "categories": "boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "Rolling release canary"
+    },
+    {
+      "id": "L09",
+      "platform": "Linux",
+      "os_version": "openSUSE 15.5",
+      "arch": "x86_64",
+      "gpu": "Intel HD 530 (Mesa)",
+      "graphics_api": "OpenGL 4.5",
+      "categories": "boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": ""
+    },
+    {
+      "id": "L10",
+      "platform": "Linux",
+      "os_version": "Rocky/RHEL 8 (legacy flavor)",
+      "arch": "x86_64",
+      "gpu": "Mesa (old)",
+      "graphics_api": "OpenGL 4.3/llvmpipe",
+      "categories": "boot,html_css,js,webgl1,storage,lifecycle",
+      "result_status": "BLOCKED",
+      "notes": "Pending ADR-005; glibc 2.28"
+    },
+    {
+      "id": "L11",
+      "platform": "Linux",
+      "os_version": "Ubuntu 20.04",
+      "arch": "arm64",
+      "gpu": "Mesa (server ARM)",
+      "graphics_api": "OpenGL ES 3.2",
+      "categories": "boot,html_css,js,webgl,storage,lifecycle",
+      "result_status": "NOT TESTED",
+      "notes": "ARM64 server/CI"
+    },
+    {
+      "id": "A01",
+      "platform": "Android",
+      "os_version": "10 API 29 (MSV)",
+      "arch": "arm64",
+      "gpu": "Adreno 530",
+      "graphics_api": "GLES 3.2",
+      "categories": "boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "Proposed MSV; Vulkan may be absent"
+    },
+    {
+      "id": "A02",
+      "platform": "Android",
+      "os_version": "10 API 29 (no Vulkan)",
+      "arch": "arm64",
+      "gpu": "PowerVR GE8320",
+      "graphics_api": "GLES 2.0",
+      "categories": "boot,html_css,js,webgl1,storage,lifecycle",
+      "result_status": "NOT TESTED",
+      "notes": "UCL must fall back automatically"
+    },
+    {
+      "id": "A03",
+      "platform": "Android",
+      "os_version": "12 API 31",
+      "arch": "arm64",
+      "gpu": "Mali-G78",
+      "graphics_api": "Vulkan 1.1",
+      "categories": "boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": ""
+    },
+    {
+      "id": "A04",
+      "platform": "Android",
+      "os_version": "13 API 33",
+      "arch": "arm64",
+      "gpu": "Adreno 650",
+      "graphics_api": "Vulkan 1.3",
+      "categories": "boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": ""
+    },
+    {
+      "id": "A05",
+      "platform": "Android",
+      "os_version": "15 API 35",
+      "arch": "arm64",
+      "gpu": "Tensor G4 / Adreno 750",
+      "graphics_api": "Vulkan 1.3",
+      "categories": "boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "Latest stable target"
+    },
+    {
+      "id": "A06",
+      "platform": "Android",
+      "os_version": "10 API 29",
+      "arch": "x86_64",
+      "gpu": "Emulator (SwiftShader)",
+      "graphics_api": "Vulkan SW",
+      "categories": "boot,html_css,js,webgl,storage,lifecycle",
+      "result_status": "NOT TESTED",
+      "notes": "Emulator/ChromeOS; not a GPU support claim"
+    },
+    {
+      "id": "A07",
+      "platform": "Android",
+      "os_version": "8.0/9 API 26-28 (legacy branch only)",
+      "arch": "arm64",
+      "gpu": "any",
+      "graphics_api": "GLES 3.x",
+      "categories": "boot,html_css,storage",
+      "result_status": "BLOCKED",
+      "notes": "Pending ADR-004; Chromium M138-era; SECURITY-LIMITED"
+    },
+    {
+      "id": "I01",
+      "platform": "iOS",
+      "os_version": "16.0 (MSV)",
+      "arch": "arm64",
+      "gpu": "A13 Bionic (Apple6)",
+      "graphics_api": "Metal 2/3",
+      "categories": "boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "Proposed MSV; pending SDK check"
+    },
+    {
+      "id": "I02",
+      "platform": "iOS",
+      "os_version": "17.x",
+      "arch": "arm64",
+      "gpu": "A15 Bionic (Apple8)",
+      "graphics_api": "Metal 3",
+      "categories": "boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": ""
+    },
+    {
+      "id": "I03",
+      "platform": "iOS",
+      "os_version": "26",
+      "arch": "arm64",
+      "gpu": "A18 (Apple9)",
+      "graphics_api": "Metal 4",
+      "categories": "boot,html_css,js,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "Latest stable"
+    },
+    {
+      "id": "I04",
+      "platform": "iPadOS",
+      "os_version": "16.0 (MSV)",
+      "arch": "arm64",
+      "gpu": "M1 (Apple7)",
+      "graphics_api": "Metal 3",
+      "categories": "boot,html_css,js,webgl,input(pencil,trackpad),audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "iPad UX coverage"
+    },
+    {
+      "id": "I05",
+      "platform": "iPadOS",
+      "os_version": "26",
+      "arch": "arm64",
+      "gpu": "M4 (Apple9)",
+      "graphics_api": "Metal 4",
+      "categories": "boot,html_css,js,webgpu,input(pencil,trackpad,stagemanager),audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": ""
+    },
+    {
+      "id": "W09",
+      "platform": "Windows",
+      "os_version": "10 1607 (below MSV)",
+      "arch": "x64",
+      "gpu": "any",
+      "graphics_api": "unsupported",
+      "categories": "boot(expected graceful-refusal),storage",
+      "result_status": "NOT TESTED",
+      "notes": "Negative test: UCL must refuse with clear message, not crash"
+    },
+    {
+      "id": "W10",
+      "platform": "Windows",
+      "os_version": "Server 2019",
+      "arch": "x64",
+      "gpu": "Hyper-V Basic Render",
+      "graphics_api": "D3D11 FL11_1",
+      "categories": "boot,html_css,js,webgl,storage,lifecycle,security",
+      "result_status": "NOT TESTED",
+      "notes": "Server supported tier"
+    },
+    {
+      "id": "W11",
+      "platform": "Windows",
+      "os_version": "Server 2022",
+      "arch": "x64",
+      "gpu": "Hyper-V Basic Render",
+      "graphics_api": "D3D12",
+      "categories": "boot,html_css,js,webgl,security",
+      "result_status": "NOT TESTED",
+      "notes": "Latest server"
+    },
+    {
+      "id": "M06",
+      "platform": "macOS",
+      "os_version": "12.7 Monterey (below MSV)",
+      "arch": "x86_64",
+      "gpu": "Intel Iris Plus",
+      "graphics_api": "Metal 2",
+      "categories": "boot(expected graceful-refusal)",
+      "result_status": "NOT TESTED",
+      "notes": "Negative test: below-MSV refusal path"
+    },
+    {
+      "id": "L12",
+      "platform": "Linux",
+      "os_version": "Ubuntu 18.04 (below MSV, glibc 2.27)",
+      "arch": "x64",
+      "gpu": "Mesa (old)",
+      "graphics_api": "OpenGL 4.5/llvmpipe",
+      "categories": "boot(expected graceful-refusal or auto-legacy)",
+      "result_status": "NOT TESTED",
+      "notes": "Negative test: must detect glibc<2.31 at startup"
+    },
+    {
+      "id": "L13",
+      "platform": "Linux",
+      "os_version": "Debian 13 trixie",
+      "arch": "x64",
+      "gpu": "Intel Arc A380 (Mesa)",
+      "graphics_api": "Vulkan 1.3",
+      "categories": "boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",
+      "result_status": "NOT TESTED",
+      "notes": "Latest Debian"
+    },
+    {
+      "id": "L14",
+      "platform": "Linux",
+      "os_version": "Wayland-only embedded (no X11 libs)",
+      "arch": "x64",
+      "gpu": "llvmpipe",
+      "graphics_api": "Vulkan SW",
+      "categories": "boot,html_css,js,storage,lifecycle",
+      "result_status": "NOT TESTED",
+      "notes": "Zero-X11 build path validation"
+    },
+    {
+      "id": "A08",
+      "platform": "Android",
+      "os_version": "11 API 30 (broken Vulkan driver)",
+      "arch": "arm64",
+      "gpu": "old Mali-G51 w/ buggy driver",
+      "graphics_api": "Vulkan 1.1(blocked) -> ANGLE-GLES",
+      "categories": "boot,html_css,js,webgl,storage,lifecycle",
+      "result_status": "NOT TESTED",
+      "notes": "UCL must auto-demote to ANGLE-GLES on health-check failure"
+    },
+    {
+      "id": "A09",
+      "platform": "Android",
+      "os_version": "8.1 API 27 (below MSV)",
+      "arch": "arm64",
+      "gpu": "any",
+      "graphics_api": "GLES 3.x",
+      "categories": "boot(expected graceful-refusal)",
+      "result_status": "NOT TESTED",
+      "notes": "Negative test"
+    },
+    {
+      "id": "I06",
+      "platform": "iOS",
+      "os_version": "15.8 (below MSV)",
+      "arch": "arm64",
+      "gpu": "A12",
+      "graphics_api": "Metal 2/3",
+      "categories": "boot(expected graceful-refusal)",
+      "result_status": "NOT TESTED",
+      "notes": "Negative test: below-MSV refusal"
+    },
+    {
+      "id": "I07",
+      "platform": "iPadOS",
+      "os_version": "16.x (MSV) on A12 iPad mini",
+      "arch": "arm64",
+      "gpu": "Apple5 GPU family",
+      "graphics_api": "Metal 2 (NO Metal 3)",
+      "categories": "boot,html_css,js,webgl,storage,lifecycle,memory",
+      "result_status": "NOT TESTED",
+      "notes": "Metal-2-only device; WebGPU must be unavailable (family gate)"
+    },
+    {
+      "id": "C01",
+      "platform": "Cross-platform",
+      "os_version": "Ultra upgrade path: 2026.05 -> current",
+      "arch": "all",
+      "gpu": "all",
+      "graphics_api": "all",
+      "categories": "upgrade,storage,lifecycle,memory",
+      "result_status": "NOT TESTED",
+      "notes": "Data migration across versions on MSV devices"
+    },
+    {
+      "id": "S01",
+      "platform": "Special",
+      "os_version": "72h soak on MSV low-RAM device (4GB)",
+      "arch": "x64/arm64",
+      "gpu": "Intel HD 620 / Android MSV device",
+      "graphics_api": "all supported APIs",
+      "categories": "memory,lifecycle",
+      "result_status": "NOT TESTED",
+      "notes": "Leak/stability soak; required for MSV green"
+    }
+  ]
+}

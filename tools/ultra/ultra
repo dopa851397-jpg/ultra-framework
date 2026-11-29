@@ -1,0 +1,620 @@
+#!/usr/bin/env python3
+# Ultra CLI — تجربة تطوير وبناء Ultra بأسلوب Flutter (بناء المحرك مرة واحدة).
+# UBuild هو نظام بناء Ultra؛ gn/ninja/depot_tools **فقط** داخل مسار بناء المحرك المعزول.
+# كل أمر هنا يعمل فعليًا ويُختبر؛ ما لا يتوفر هذا الأسبوع يُعلن BLOCKED مع السبب.
+#
+# ULTRA_HOME: ~/.ultra (أو متغير البيئة) — يحوي: sdk/ (التثبيتات)، cache/ (مخزن الكائنات)، config.json
+import argparse, hashlib, json, os, platform, re, shutil, subprocess, sys, time
+from pathlib import Path
+import resource
+
+REAL_FILE = Path(os.path.realpath(__file__))
+REPO_ROOT = REAL_FILE.parents[2]
+REGISTRY_PY = REPO_ROOT / "tools" / "registry" / "registry.py"
+TEMPLATE_ROOT = REPO_ROOT / "sdk" / "templates"
+
+def ultra_home():
+    return Path(os.environ.get("ULTRA_HOME", os.path.expanduser("~/.ultra")))
+
+def log(msg): print(f"[ultra] {msg}")
+def warn(msg): print(f"[ultra] WARNING: {msg}", file=sys.stderr)
+def die(msg, code=2): print(f"[ultra] ERROR: {msg}", file=sys.stderr); sys.exit(code)
+
+# ---------------------------------------------------------------- helpers
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""): h.update(chunk)
+    return h.hexdigest()
+
+def sdk_dir():
+    override = os.environ.get("ULTRA_SDK")
+    if override: return Path(override).resolve()
+    current = ultra_home() / "sdk" / "current"
+    if current.is_symlink() or current.is_dir():
+        target = Path(os.path.realpath(current))
+        if target.is_dir(): return target
+    return None
+
+def sdk_manifest(sdk):
+    p = sdk / "sdk.json"
+    if not p.is_file(): die(f"invalid SDK at {sdk}: missing sdk.json")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+def sdk_pkg_id(sdk_json):
+    return f"ultra-sdk-{sdk_json['sdk_version']}-{sdk_json['platform']}-{sdk_json['arch']}"
+
+def read_meminfo():
+    info = {}
+    try:
+        for line in open("/proc/meminfo"):
+            k, v = line.split(":", 1)
+            info[k.strip()] = int(v.strip().split()[0]) * 1024
+    except OSError:
+        pass
+    return info
+
+def compiler_id(config):
+    try:
+        out = subprocess.run(["g++", "--version"], capture_output=True, text=True).stdout.splitlines()[0]
+    except Exception:
+        out = "g++-unknown"
+    return hashlib.sha256((out + "|" + platform.machine() + "|" + config).encode()).hexdigest()[:16]
+
+# ---------------------------------------------------------------- cache
+def cache_root(): return ultra_home() / "cache"
+def cache_index_path(): return cache_root() / "index.json"
+def cache_load():
+    p = cache_index_path()
+    if p.is_file():
+        try: return json.loads(p.read_text(encoding="utf-8"))
+        except Exception: pass
+    return {"format": 1, "entries": {}, "stats": {"hits": 0, "misses": 0}}
+def cache_save(idx):
+    cache_root().mkdir(parents=True, exist_ok=True)
+    tmp = cache_index_path().with_suffix(".tmp")
+    tmp.write_text(json.dumps(idx), encoding="utf-8")
+    os.replace(tmp, cache_index_path())
+def cache_cap_bytes():
+    return int(os.environ.get("ULTRA_CACHE_CAP_MB", "1024")) * 1024 * 1024
+def cache_lookup(idx, key):
+    e = idx["entries"].get(key)
+    if not e: return None
+    f = cache_root() / "objects" / e["path"]
+    if not f.is_file():
+        idx["entries"].pop(key, None); return None
+    if e.get("size") != f.stat().st_size:
+        idx["entries"].pop(key, None); f.unlink(missing_ok=True); return None
+    e["last_used"] = time.time(); e["hits"] = e.get("hits", 0) + 1
+    return f
+def cache_store(idx, key, src_file):
+    rel = f"{key[:2]}/{key}"
+    dst = cache_root() / "objects" / rel
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src_file, dst)
+    idx["entries"][key] = {"path": rel, "size": dst.stat().st_size,
+                           "created": time.time(), "last_used": time.time(), "hits": 0}
+    # eviction — LRU حتى نسعة الحد (لا يمس SDK أبدًا — الكاش مستقل بالكامل)
+    total = sum(e["size"] for e in idx["entries"].values())
+    cap = cache_cap_bytes()
+    if total > cap:
+        for k, e in sorted(idx["entries"].items(), key=lambda kv: kv[1]["last_used"]):
+            if total <= cap: break
+            (cache_root() / "objects" / e["path"]).unlink(missing_ok=True)
+            total -= e["size"]; idx["entries"].pop(k, None)
+
+# ---------------------------------------------------------------- create
+def app_id_from_name(name):
+    slug = re.sub(r"[^a-z0-9-]", "-", name.lower()).strip("-") or "app"
+    return f"com.example.{slug.replace('-', '')}"
+
+def cmd_create(args):
+    name = args.name
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name):
+        die("invalid app name (letters/digits/._- only)")
+    dest = Path.cwd() / name
+    if dest.exists(): die(f"directory already exists: {dest}")
+    tmpl = TEMPLATE_ROOT / "minimal"
+    if not tmpl.is_dir(): die(f"template not found: {tmpl}")
+    app_id = app_id_from_name(name)
+    for src in tmpl.rglob("*"):
+        if src.is_dir(): continue
+        rel = src.relative_to(tmpl)
+        dst = dest / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        content = src.read_text(encoding="utf-8") if src.suffix in (".json", ".md", ".cpp", ".js", ".txt") else None
+        if content is None:
+            shutil.copy2(src, dst); continue
+        content = content.replace("@APP_NAME@", name).replace("@APP_ID@", app_id).replace("@VERSION@", "0.1.0")
+        dst.write_text(content, encoding="utf-8")
+    log(f"created {dest}")
+    log(f"app_id={app_id} — next: cd {name} && ultra build linux --release && ./build/linux-release/{name}")
+    return 0
+
+# ---------------------------------------------------------------- doctor
+def cmd_doctor(args):
+    report = {}
+    report["os"] = platform.system(); report["arch"] = platform.machine()
+    report["kernel"] = platform.release()
+    try: report["os_pretty"] = open("/etc/os-release").read().split('PRETTY_NAME="')[1].split('"')[0]
+    except Exception: report["os_pretty"] = report["os"]
+    compilers = {}
+    for c in ("g++", "gcc", "clang++", "python3", "node"):
+        try:
+            out = subprocess.run([c, "--version"], capture_output=True, text=True).stdout.splitlines()
+            compilers[c] = out[0] if out else "?"
+        except Exception:
+            compilers[c] = None
+    report["toolchain"] = compilers
+    mem = read_meminfo()
+    report["ram_total_bytes"] = mem.get("MemTotal"); report["ram_available_bytes"] = mem.get("MemAvailable")
+    home = ultra_home()
+    du_path = home if home.exists() else Path.home()
+    du = shutil.disk_usage(str(du_path))
+    report["disk_free_bytes_ultra_home"] = du.free
+    sdk = sdk_dir()
+    problems = []
+    sdk_info = None
+    if sdk:
+        try:
+            sj = sdk_manifest(sdk)
+            sdk_info = {"path": str(sdk), "sdk_version": sj.get("sdk_version"),
+                        "sdk_format": sj.get("sdk_format"), "platform": sj.get("platform"), "arch": sj.get("arch"),
+                        "components": {k: v.get("included", False) for k, v in sj.get("components", {}).items()}}
+            # بقعة تحقق سريعة: بصمة المكتبة — التحقق الكامل عبر `ultra sdk verify`
+            files_map = sj.get("files", {})
+            probe = "lib/libultra_runtime.so"
+            if probe in files_map:
+                got = sha256_file(sdk / probe)
+                sdk_info["lib_sha256_ok"] = (got == files_map[probe]["sha256"])
+                if not sdk_info["lib_sha256_ok"]: problems.append("libultra_runtime.so sha256 mismatch")
+        except Exception as e:
+            problems.append(f"installed SDK unreadable: {e}"); sdk_info = None
+    else:
+        problems.append("no SDK installed (run: ultra sdk install linux --from <registry>)")
+    report["sdk"] = sdk_info
+    idx = cache_load()
+    report["cache"] = {"entries": len(idx["entries"]),
+                       "bytes": sum(e["size"] for e in idx["entries"].values()),
+                       "hits": idx["stats"].get("hits", 0), "misses": idx["stats"].get("misses", 0)}
+    if args.json:
+        print(json.dumps({"report": report, "problems": problems}, indent=2, ensure_ascii=False))
+    else:
+        print(f"OS:        {report['os_pretty']} ({report['os']}/{report['arch']}, kernel {report['kernel']})")
+        for k, v in compilers.items(): print(f"{k:9} {v or 'MISSING'}")
+        if mem: print(f"RAM:       total {mem.get('MemTotal', 0)/2**20:.0f} MB, available {mem.get('MemAvailable', 0)/2**20:.0f} MB")
+        print(f"Disk free: {du.free/2**30:.1f} GB (at {du_path})")
+        if sdk_info:
+            print(f"SDK:       {sdk_info['sdk_version']} ({sdk_info['platform']}/{sdk_info['arch']}) at {sdk_info['path']}")
+            print(f"           lib sha256 ok: {sdk_info.get('lib_sha256_ok')}")
+        else:
+            print("SDK:       NOT INSTALLED")
+        print(f"Cache:     {report['cache']['entries']} objects, {report['cache']['bytes']/2**20:.1f} MB, hits={report['cache']['hits']} misses={report['cache']['misses']}")
+        for p in problems: print(f"[!!] {p}")
+        if not problems: print("doctor: OK")
+    if args.strict and problems: return 1
+    return 0
+
+# ---------------------------------------------------------------- sdk commands
+def default_registry():
+    env = os.environ.get("ULTRA_REGISTRY")
+    if env: return env
+    candidate = REPO_ROOT / "registry"
+    return str(candidate) if (candidate / "index.json").is_file() else None
+
+def cmd_sdk(args):
+    home = ultra_home(); sdk_root = home / "sdk"
+    if args.sdk_cmd == "list":
+        # المثبتة
+        print("installed:")
+        found = False
+        if sdk_root.is_dir():
+            for d in sorted(sdk_root.iterdir()):
+                if d.is_symlink(): continue
+                sj = d / "sdk.json"
+                if d.is_dir() and sj.is_file():
+                    m = json.loads(sj.read_text(encoding="utf-8"))
+                    cur = " (current)" if (sdk_root / "current").is_symlink() and os.path.realpath(sdk_root / "current") == str(d) else ""
+                    print(f"  {d.name:36} format={m.get('sdk_format')} built={m.get('built_utc', '?')}{cur}")
+                    found = True
+        if not found: print("  (none)")
+        src = args.from_ or default_registry()
+        if src:
+            print(f"available in {src}:")
+            r = subprocess.run([sys.executable, str(REGISTRY_PY), "list", src], capture_output=True, text=True)
+            sys.stdout.write(r.stdout)
+        else:
+            print("available: (no registry configured — set ULTRA_REGISTRY or use --from)")
+        return 0
+    if args.sdk_cmd == "install":
+        platform_arg = args.platform or {"linux": "linux"}.get(platform.system().lower())
+        if not platform_arg:
+            die(f"no SDK build for platform '{platform.system()}' — Windows/macOS/Android/iOS SDKs "
+                f"require their toolchains + test labs (BLOCKED). See docs/platforms/PLATFORM-STATUS.md.")
+        # يقبل «linux-x64» كمنصة-arch مدمجة (كما في المواصفة المستهدفة)
+        wanted_arch = args.arch
+        if "-" in platform_arg:
+            platform_arg, arch_part = platform_arg.split("-", 1)
+            wanted_arch = wanted_arch or arch_part
+        src = args.from_ or default_registry()
+        if not src: die("no registry configured — use --from <dir|https-url> (or ULTRA_REGISTRY)")
+        cmd = [sys.executable, str(REGISTRY_PY), "install", platform_arg, "--from", src, "--dest", str(sdk_root)]
+        if args.version: cmd += ["--version", args.version]
+        if wanted_arch: cmd += ["--arch", wanted_arch]
+        r = subprocess.run(cmd)
+        return r.returncode
+    if args.sdk_cmd == "uninstall":
+        r = subprocess.run([sys.executable, str(REGISTRY_PY), "uninstall", args.pkg_id, "--dest", str(sdk_root)])
+        return r.returncode
+    if args.sdk_cmd == "path":
+        sdk = sdk_dir()
+        if not sdk: die("no SDK installed")
+        print(sdk); return 0
+    if args.sdk_cmd == "info":
+        sdk = sdk_dir()
+        if not sdk: die("no SDK installed")
+        print(json.dumps(sdk_manifest(sdk), indent=2, ensure_ascii=False)); return 0
+    if args.sdk_cmd == "verify":
+        sdk = sdk_dir()
+        if not sdk: die("no SDK installed")
+        sj = sdk_manifest(sdk)
+        bad, checked = [], 0
+        for rel, meta in sj.get("files", {}).items():
+            f = sdk / rel
+            checked += 1
+            if not f.is_file(): bad.append((rel, "missing")); continue
+            if sha256_file(f) != meta["sha256"]: bad.append((rel, "sha256 mismatch"))
+        for rel, why in bad: print(f"CORRUPT {rel}: {why}")
+        print(f"sdk verify: {checked - len(bad)}/{checked} files OK ({sdk})")
+        return 1 if bad else 0
+    die(f"unknown sdk subcommand: {args.sdk_cmd}")
+
+# ---------------------------------------------------------------- framework detection
+WEB_FRAMEWORKS = {
+    "react": "React", "react-dom": "React", "next": "Next.js(React)",
+    "vue": "Vue", "nuxt": "Nuxt(Vue)",
+    "svelte": "Svelte", "@sveltejs/kit": "SvelteKit",
+    "@angular/core": "Angular",
+    "solid-js": "Solid", "preact": "Preact", "astro": "Astro",
+}
+def detect_framework(app_dir):
+    pj = app_dir / "package.json"
+    if not pj.is_file(): return None, []
+    try:
+        data = json.loads(pj.read_text(encoding="utf-8"))
+    except Exception:
+        return None, ["package.json غير قابل للتحليل"]
+    deps = {}
+    for k in ("dependencies", "devDependencies", "peerDependencies"):
+        deps.update(data.get(k) or {})
+    found = sorted({WEB_FRAMEWORKS[k] for k in deps if k in WEB_FRAMEWORKS})
+    if found: return found[0], found
+    return None, []
+
+# ---------------------------------------------------------------- build
+def platform_tag():
+    s = platform.system().lower()
+    table = {"linux": "linux"}
+    if s not in table:
+        die(f"'ultra build {s}' is BLOCKED on this host — only linux is buildable/testable here. "
+            f"Windows/macOS/Android/iOS need their toolchains + labs.")
+    return s
+
+def build_flags(config, sdk_includes):
+    base = ["-O2", "-DNDEBUG"] if config == "release" else ["-O0", "-g"]
+    return base + ["-ffunction-sections", "-fdata-sections", "-Wall", "-Wextra",
+                   f"-I{sdk_includes}"]
+
+def cmd_build(args):
+    app_dir = Path.cwd()
+    manifest_path = app_dir / "ultra.app.json"
+    if not manifest_path.is_file():
+        die(f"not an Ultra app directory (missing ultra.app.json): {app_dir}\n       (create one with: ultra create my_app)")
+    plat = platform_tag() if not args.platform else args.platform
+    if plat != "linux":
+        die(f"'ultra build {plat}' is BLOCKED — only linux is implemented/tested on this pipeline.")
+    config = "release" if args.release else "debug"
+    sdk = sdk_dir()
+    if sdk is None:
+        die("no SDK installed — run: ultra sdk install linux --from <registry-or-dir>")
+    sj = sdk_manifest(sdk)
+    pkg_id = sdk_pkg_id(sj)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    name = manifest.get("name") or die("ultra.app.json missing 'name'")
+    app_id = manifest.get("app_id", "com.example.app")
+    entry = manifest.get("entry", "main.js")
+    version = manifest.get("version", "0.1.0")
+    entry_path = app_dir / entry
+    if not entry_path.is_file(): die(f"entry not found: {entry_path}")
+
+    framework, frameworks = detect_framework(app_dir)
+
+    t0 = time.time()
+    build_dir = app_dir / "build" / f"{plat}-{config}"
+    gen_dir = build_dir / "gen"; obj_dir = build_dir / "obj"
+    for d in (gen_dir, obj_dir): d.mkdir(parents=True, exist_ok=True)
+
+    # توليد embed_main.cpp من entry — محتوى مُجزّأ بـ hash ليعمل الكاش بدقة
+    entry_bytes = entry_path.read_bytes()
+    ehash = hashlib.sha256(entry_bytes).hexdigest()
+    embed_cpp = gen_dir / "embed_main.cpp"
+    lines = ["// مولّد بواسطة ultra build — لا تعدّله يدويًا",
+             "extern const unsigned char kEmbeddedMainJs[] = {"]
+    for i in range(0, len(entry_bytes), 16):
+        lines.append("  " + ",".join(str(b) for b in entry_bytes[i:i+16]) + ",")
+    lines += ["};", f"extern const unsigned long kEmbeddedMainJsLen = {len(entry_bytes)};", ""]
+    embed_cpp.write_text("\n".join(lines), encoding="utf-8")
+
+    flags = build_flags(config, sdk / "include")
+    cid = compiler_id(config)
+    link_kind = "shared" if args.shared else "static"
+
+    objects, compile_report = [], []
+    cache_hits = cache_misses = 0
+    jobs = [(app_dir / "native" / "host.cpp", "native/host.cpp"), (embed_cpp, "gen/embed_main.cpp")]
+    idx = cache_load()
+    for src, label in jobs:
+        if not src.is_file(): die(f"missing source: {src}")
+        src_bytes = src.read_bytes()
+        key = hashlib.sha256((cid + "|" + " ".join(flags) + "|" + hashlib.sha256(src_bytes).hexdigest()
+                              + "|" + pkg_id + "|" + link_kind).encode()).hexdigest()
+        cached = cache_lookup(idx, key)
+        if cached is not None:
+            obj = obj_dir / (Path(label).stem + ".o")
+            shutil.copy2(cached, obj)
+            cache_hits += 1; idx["stats"]["hits"] += 1
+            compile_report.append({"src": label, "sha256": hashlib.sha256(src_bytes).hexdigest(), "cache": "hit"})
+        else:
+            obj = obj_dir / (Path(label).stem + ".o")
+            cmd = ["g++", "-std=c++20", *flags, "-c", str(src), "-o", str(obj)]
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            if r.returncode != 0: die(f"compile failed: {label}\n{r.stderr}")
+            cache_store(idx, key, obj)
+            cache_misses += 1; idx["stats"]["misses"] += 1
+            compile_report.append({"src": label, "sha256": hashlib.sha256(src_bytes).hexdigest(), "cache": "miss"})
+        objects.append(obj)
+    cache_save(idx)
+
+    system_deps = sj.get("link", {}).get("system_dependencies", ["dl", "pthread", "m"])
+    output = build_dir / name
+    link_cmd = ["g++"] + [str(o) for o in objects]
+    if link_kind == "static":
+        link_cmd += [str(sdk / "lib" / "libultra_runtime.a")]
+    else:
+        link_cmd += [f"-L{sdk / 'lib'}", "-lultra_runtime", f"-Wl,-rpath,{sdk / 'lib'}"]
+    link_cmd += [f"-l{d}" for d in system_deps] + ["-ldl", "-lpthread", "-lm",
+                  "-Wl,--gc-sections", "-o", str(output)]
+    if config == "release": link_cmd.insert(-2, "-s")
+    t_link = time.time()
+    r = subprocess.run(link_cmd, capture_output=True, text=True)
+    if r.returncode != 0: die(f"link failed:\n{r.stderr}")
+    link_s = time.time() - t_link
+
+    assets = app_dir / manifest.get("assets", "assets")
+    if assets.is_dir():
+        dst = build_dir / "assets"
+        if dst.exists(): shutil.rmtree(dst)
+        shutil.copytree(assets, dst)
+
+    digest = sha256_file(output)
+    duration = time.time() - t0
+    # ذروة RSS للعمليات الأبناء أثناء هذا البناء (تقريبي: max لأن بداية العملية)
+    child_peak_kb = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    child_peak_mb = child_peak_kb / 1024.0
+    report = {
+        "platform": plat, "config": config, "sdk": pkg_id, "link": link_kind,
+        "app": {"name": name, "app_id": app_id, "version": version, "entry": entry, "entry_sha256": ehash},
+        "framework": {"detected": framework, "all_detected": frameworks,
+                      "runtime_support": "BLOCKED (no DOM/CSS/Layout until Blink lands with L1/L2)" if framework else "vanilla-js (logic only)"},
+        "objects": compile_report,
+        "cache": {"hits": cache_hits, "misses": cache_misses,
+                  "objects_dir": str(cache_root())},
+        "output": {"path": str(output), "size_bytes": output.stat().st_size, "sha256": digest,
+                   "link_seconds": round(link_s, 3)},
+        "resources": {"child_peak_rss_mb_approx": round(child_peak_mb, 1),
+                       "note": "ru_maxrss عبر getrusage(RUSAGE_CHILDREN) — حد أقصى تقريبي للعمليات الفرعية (g++/ld) وليس قياس CPU"},
+        "duration_s": round(duration, 3),
+    }
+    (build_dir / "ultra-build-report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    log(f"built {output} ({output.stat().st_size:,} bytes, sha256 {digest[:16]}…) in {duration:.2f}s "
+        f"[objects: {cache_hits} cached, {cache_misses} compiled, child peak RSS ~{child_peak_mb:.0f} MB]")
+    if framework:
+        warn(f"web framework detected: {', '.join(frameworks)} — Ultra CANNOT run web UIs yet "
+             f"(no DOM/CSS/Layout until Blink lands, L1/L2). The binary embeds your bundle and will "
+             f"throw at the first DOM access. Build artifacts are production shell only — NOT SUPPORTED.")
+    return 0
+
+def cmd_dev(args):
+    config_release = args.release
+    def build_and_run():
+        r = subprocess.run([sys.executable, str(REAL_FILE), "build", "linux"] + (["--release"] if config_release else []),
+                           cwd=os.getcwd())
+        if r.returncode != 0: return False
+        out_dir = Path.cwd() / "build" / ("linux-release" if config_release else "linux-debug")
+        app_json = json.loads((Path.cwd() / "ultra.app.json").read_text(encoding="utf-8"))
+        binary = out_dir / app_json["name"]
+        return subprocess.run([str(binary), "--out-dir", str(out_dir)], cwd=str(Path.cwd())).returncode == 0
+    if not args.watch:
+        return 0 if build_and_run() else 1
+    log("dev --watch: polling for changes (Ctrl-C to stop)")
+    def snapshot():
+        snap = {}
+        for p in Path.cwd().rglob("*"):
+            if "build" in p.parts or not p.is_file(): continue
+            snap[str(p)] = p.stat().st_mtime
+        return snap
+    last = None
+    while True:
+        cur = snapshot()
+        if cur != last:
+            log("change detected — rebuilding" if last is not None else "initial build")
+            build_and_run()
+            last = cur
+        time.sleep(0.5)
+
+# ---------------------------------------------------------------- pack
+DEB_DEPENDS_MAP = {
+    "libc.so.6": "libc6", "libstdc++.so.6": "libstdc++6", "libgcc_s.so.1": "libgcc-s1",
+    "libssl.so.3": "libssl3", "libcrypto.so.3": "libcrypto3", "libvulkan.so.1": "libvulkan1",
+    "libX11.so.6": "libx11-6", "libwayland-client.so.0": "libwayland-client0",
+    "libxkbcommon.so.0": "libxkbcommon0", "libz.so.1": "zlib1g", "libm.so.6": "libc6",
+    "libpthread.so.0": "libc6", "libdl.so.2": "libc6",
+}
+def soname_to_package(binary):
+    ldd = subprocess.run(["ldd", str(binary)], capture_output=True, text=True).stdout
+    deps, unknown = [], []
+    for line in ldd.splitlines():
+        m = re.match(r"\s*(\S+)", line)
+        if not m: continue
+        soname = os.path.basename(m.group(1))
+        if soname.startswith("linux-vdso") or soname.startswith("ld-linux"): continue
+        pkg = DEB_DEPENDS_MAP.get(soname)
+        if pkg: deps.append(pkg)
+        else: unknown.append(soname)
+    return sorted(set(deps)), unknown
+
+def cmd_pack(args):
+    app_dir = Path.cwd()
+    manifest_path = app_dir / "ultra.app.json"
+    if not manifest_path.is_file(): die("not an Ultra app directory")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    name = manifest["name"]; version = manifest.get("version", "0.1.0")
+    build_dir = app_dir / "build" / "linux-release"
+    binary = build_dir / name
+    if not binary.is_file():
+        die(f"release binary not found at {binary} — run: ultra build linux --release")
+    out_dir = app_dir / "dist"; out_dir.mkdir(exist_ok=True)
+    stage_root = out_dir / f"{name}-{version}-linux-x64"
+    if stage_root.exists(): shutil.rmtree(stage_root)
+    (stage_root / "bin").mkdir(parents=True)
+    shutil.copy2(binary, stage_root / "bin" / name)
+    if (build_dir / "assets").is_dir(): shutil.copytree(build_dir / "assets", stage_root / "assets")
+    shutil.copy2(manifest_path, stage_root / "ultra.app.json")
+    sdk = sdk_dir()
+    sdk_ver = sdk_manifest(sdk)["sdk_version"] if sdk else "unknown"
+    (stage_root / "README.md").write_text(
+        f"# {name} {version}\nUltra app — see ultra.app.json. Built with Ultra SDK {sdk_ver}.\n",
+        encoding="utf-8")
+    written = []
+    if args.format in ("tar.gz", "all"):
+        import tarfile
+        tar_path = out_dir / f"{name}-{version}-linux-x64.tar.gz"
+        with tarfile.open(tar_path, "w:gz") as tar:
+            tar.add(stage_root, arcname=stage_root.name)
+        written.append(tar_path)
+    if args.format in ("deb", "all"):
+        deb_root = out_dir / f"deb-root-{name}"
+        if deb_root.exists(): shutil.rmtree(deb_root)
+        (deb_root / "DEBIAN").mkdir(parents=True)
+        (deb_root / "usr" / "bin").mkdir(parents=True)
+        shutil.copy2(binary, deb_root / "usr" / "bin" / name)
+        deps, unknown = soname_to_package(binary)
+        control = (f"Package: ultra-{re.sub(r'[^a-z0-9-]', '-', name.lower())}\n"
+                   f"Version: {version}\nSection: misc\nPriority: optional\n"
+                   f"Architecture: amd64\nMaintainer: Ultra App <noreply@example.invalid>\n"
+                   f"Depends: {', '.join(deps) if deps else 'libc6'}\n"
+                   f"Description: {name} — Ultra application (no runtime re-install needed)\n")
+        (deb_root / "DEBIAN" / "control").write_text(control, encoding="utf-8")
+        if unknown: warn(f"unmapped shared libs (verify Depends manually): {', '.join(unknown)}")
+        deb_path = out_dir / f"{name}_{version}_amd64.deb"
+        r = subprocess.run(["dpkg-deb", "--build", str(deb_root), str(deb_path)], capture_output=True, text=True)
+        if r.returncode != 0: die(f"dpkg-deb failed: {r.stderr}")
+        written.append(deb_path)
+        shutil.rmtree(deb_root)
+    shutil.rmtree(stage_root)
+    for p in written:
+        print(f"pack: {p} ({p.stat().st_size:,} bytes, sha256 {sha256_file(p)[:16]}…)")
+    return 0
+
+# ---------------------------------------------------------------- cache/clean
+def cmd_cache(args):
+    if args.cache_cmd == "stats":
+        idx = cache_load()
+        total = sum(e["size"] for e in idx["entries"].values())
+        oldest = min((e["created"] for e in idx["entries"].values()), default=None)
+        print(f"cache dir:     {cache_root()}")
+        print(f"entries:       {len(idx['entries'])}")
+        print(f"bytes:         {total:,} ({total/2**20:.1f} MB) — cap {cache_cap_bytes()/2**20:.0f} MB")
+        print(f"hits/misses:   {idx['stats'].get('hits', 0)}/{idx['stats'].get('misses', 0)}")
+        if oldest: print(f"oldest entry:  {time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(oldest))} UTC")
+        return 0
+    if args.cache_cmd == "clean":
+        freed = 0
+        objs = cache_root() / "objects"
+        if objs.is_dir():
+            for p in objs.rglob("*"):
+                if p.is_file():
+                    freed += p.stat().st_size; p.unlink()
+            for p in sorted(objs.rglob("*"), reverse=True):
+                if p.is_dir():
+                    try: p.rmdir()
+                    except OSError: pass
+        cache_save({"format": 1, "entries": {}, "stats": {"hits": 0, "misses": 0}})
+        log(f"cache cleaned — freed {freed:,} bytes (SDK untouched at {ultra_home()/'sdk'})")
+        return 0
+    die(f"unknown cache subcommand: {args.cache_cmd}")
+
+def cmd_clean(args):
+    app_dir = Path.cwd()
+    removed = 0
+    for d in ("build", "dist"):
+        p = app_dir / d
+        if p.is_dir():
+            shutil.rmtree(p); removed += 1; log(f"removed {p}")
+    if removed == 0: log("nothing to clean")
+    return 0
+
+# ---------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser(prog="ultra", description="Ultra Framework CLI — build apps without rebuilding the engine")
+    ap.add_argument("--version", action="store_true", help="print ultra CLI version")
+    sub = ap.add_subparsers(dest="cmd")
+
+    p = sub.add_parser("version"); p.set_defaults(func=lambda a: (print("ultra cli 0.1.0 (SDK format 1)"), 0)[1])
+
+    p = sub.add_parser("create", help="create a new Ultra app"); p.add_argument("name"); p.set_defaults(func=cmd_create)
+
+    p = sub.add_parser("doctor", help="diagnose environment and SDK")
+    p.add_argument("--json", action="store_true"); p.add_argument("--strict", action="store_true")
+    p.set_defaults(func=cmd_doctor)
+
+    p = sub.add_parser("sdk", help="manage installed SDKs")
+    sub2 = p.add_subparsers(dest="sdk_cmd", required=True)
+    q = sub2.add_parser("list"); q.add_argument("--from", dest="from_", default=None); q.set_defaults(func=cmd_sdk)
+    q = sub2.add_parser("install"); q.add_argument("platform", nargs="?", default=None)
+    q.add_argument("--from", dest="from_", default=None); q.add_argument("--version", default=None); q.add_argument("--arch", default=None)
+    q.set_defaults(func=cmd_sdk)
+    q = sub2.add_parser("uninstall"); q.add_argument("pkg_id"); q.set_defaults(func=cmd_sdk)
+    q = sub2.add_parser("path"); q.set_defaults(func=cmd_sdk)
+    q = sub2.add_parser("info"); q.set_defaults(func=cmd_sdk)
+    q = sub2.add_parser("verify"); q.set_defaults(func=cmd_sdk)
+
+    p = sub.add_parser("build", help="build the current app against the installed SDK")
+    p.add_argument("platform", nargs="?", default="linux")
+    p.add_argument("--release", action="store_true"); p.add_argument("--shared", action="store_true")
+    p.set_defaults(func=cmd_build)
+
+    p = sub.add_parser("dev", help="build (debug) and run; --watch rebuilds on change")
+    p.add_argument("--watch", action="store_true"); p.add_argument("--release", action="store_true")
+    p.set_defaults(func=cmd_dev)
+
+    p = sub.add_parser("pack", help="package the release build (tar.gz / deb)")
+    p.add_argument("--format", default="all", choices=["tar.gz", "deb", "all"])
+    p.set_defaults(func=cmd_pack)
+
+    p = sub.add_parser("clean", help="remove app build/ and dist/ (SDK and cache untouched)"); p.set_defaults(func=cmd_clean)
+
+    p = sub.add_parser("cache", help="inspect/clean the object cache")
+    sub3 = p.add_subparsers(dest="cache_cmd", required=True)
+    q = sub3.add_parser("stats"); q.set_defaults(func=cmd_cache)
+    q = sub3.add_parser("clean"); q.set_defaults(func=cmd_cache)
+
+    args = ap.parse_args()
+    if getattr(args, "version", False):
+        print("ultra cli 0.1.0 (SDK format 1)"); return 0
+    if not getattr(args, "cmd", None):
+        ap.print_help(); return 0
+    return args.func(args)
+
+if __name__ == "__main__":
+    sys.exit(main())

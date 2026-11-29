@@ -1,0 +1,20 @@
+{
+  "module": "hello_ultra",
+  "target": "linux",
+  "formats_built": "all",
+  "artifacts": {
+    "single_exe_stripped": "/home/user/ultra-framework/build/pkg/hello-ultra-single-exe.stripped",
+    "single_exe_stripped_size": 14692776,
+    "portable_tarball": "/home/user/ultra-framework/build/pkg/hello-ultra-0.2.0-linux-x86_64.tar.gz",
+    "portable_tarball_size": 6319253,
+    "deb": "/home/user/ultra-framework/build/pkg/hello-ultra_0.2.0_amd64.deb",
+    "deb_size": 4747492
+  },
+  "not_built": {
+    "windows": "BLOCKED — لا Windows host/toolchain/test machine",
+    "macos": "BLOCKED — لا macOS host/toolchain/test machine",
+    "android": "BLOCKED — لا Android SDK/device test machine",
+    "ios": "BLOCKED — لا macOS/Xcode/signing/test device"
+  },
+  "note": "Windows/macOS/Android/iOS تُعلَن BLOCKED صراحةً — لا SUPPORTED دون بناء+تشغيل+اختبار فعلي"
+}

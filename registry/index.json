@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "packages": [
+    {
+      "pkg_id": "ultra-sdk-0.1.0-linux-x64",
+      "file": "blobs/cf89e0ae1deeef60e97f6569346225e2cf123017fb7bdc3ffd9d5fe906388200.tar.gz",
+      "sha256": "cf89e0ae1deeef60e97f6569346225e2cf123017fb7bdc3ffd9d5fe906388200",
+      "size": 12130331,
+      "sdk_format": 1,
+      "platform": "linux",
+      "arch": "x64",
+      "sdk_version": "0.1.0",
+      "created_utc": "2026-11-28T14:16:42Z",
+      "components": {
+        "ultra_core": {
+          "version": "0.1.0",
+          "included": true
+        },
+        "ucl": {
+          "version": "1.0.0",
+          "included": true
+        },
+        "gfx_ultra": {
+          "version": "0.1.0",
+          "included": true
+        },
+        "js_ultra(engine=quickjs)": {
+          "version": "2024-01-13",
+          "included": true
+        },
+        "webrt_ultra": {
+          "version": "0.1.0",
+          "included": true
+        },
+        "net_ultra": {
+          "version": "0.1.0",
+          "included": true
+        },
+        "upal_ultra": {
+          "version": "0.1.0",
+          "included": true
+        },
+        "gfxvulkan_ultra": {
+          "version": "0.1.0",
+          "included": true
+        },
+        "icu_ultra": {
+          "version": "78.2",
+          "included": true,
+          "icu_dat": "share/ultra/icudtl.dat"
+        },
+        "blink": {
+          "included": false,
+          "reason": "not built on this pipeline yet (B1/B2)"
+        },
+        "v8": {
+          "included": false,
+          "reason": "not built on this pipeline yet (B2)"
+        }
+      }
+    }
+  ]
+}

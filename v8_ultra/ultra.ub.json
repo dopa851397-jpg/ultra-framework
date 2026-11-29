@@ -1,0 +1,5 @@
+{ "name": "v8_ultra", "kind": "static_lib", "std": "c++20",
+  "sources": ["src/v8_backend.cpp"],
+  "include_dirs": ["../js/include", "../core/include", "core/include"],
+  "defines": [], "cxxflags": ["-fPIC"],
+  "deps": ["js_ultra"], "link": ["dl", "pthread", "m"] }

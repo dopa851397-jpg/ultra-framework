@@ -1,0 +1,49 @@
+{
+  "module": "hello_ultra",
+  "generated_at": "2026-11-28T11:18:05+0000",
+  "method": "static source scan + static link closure; conservative superset on any uncertainty — never drop without safe proof",
+  "sources_scanned": [
+    "apps/hello-ultra/main.cpp"
+  ],
+  "used_features": {
+    "icu_i18n": [
+      "apps/hello-ultra/main.cpp"
+    ],
+    "javascript": [
+      "apps/hello-ultra/main.cpp"
+    ],
+    "resources": [
+      "apps/hello-ultra/main.cpp"
+    ],
+    "storage": [
+      "apps/hello-ultra/main.cpp"
+    ]
+  },
+  "dynamic_risks": {
+    "resource_by_var": [
+      "apps/hello-ultra/main.cpp"
+    ]
+  },
+  "linked_components": {
+    "ucl": "Ultra Components Layer",
+    "ultra_core": "Ultra Core (ApplicationContext/ResourceManager/EventLoop/MemoryLedger)",
+    "gfx_ultra": "Graphics Runtime (framebuffer/CPU path)",
+    "quickjs": "QuickJS engine (vendored static)",
+    "js_ultra": "JavaScript Engine Interface (QuickJS backend)",
+    "icu_ultra": "ICU data/runtime (Arabic shaping & numerals)"
+  },
+  "adaptive_keep": [
+    "ucl",
+    "ultra_core",
+    "gfx_ultra",
+    "quickjs",
+    "js_ultra",
+    "icu_ultra"
+  ],
+  "droppable_with_safe_proof": [],
+  "analysis_limits": [
+    "JS assets are not fully statically analyzable (eval/new Function/dynamic import/fetch(var) defeat static proof)",
+    "on proof failure the packaging keeps the conservative superset — nothing is dropped",
+    "size reduction comes from section GC (-ffunction-sections/-fdata-sections + --gc-sections when enabled) and stripping, not from removing modules"
+  ]
+}

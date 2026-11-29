@@ -1,0 +1,104 @@
+{
+  "tests": [
+    {
+      "name": "core_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "[INF app] event loop finished (frames=0)",
+        "[INF app] memory: peak=4096 B live=0 B tracked_now=0 B allocs=1 frees=1 rss=53981184 B",
+        "[INF app] memory audit: no leaks (1 allocations tracked)",
+        "[INF app] shutdown complete after 717 ms (exit=0)",
+        "ALL CORE TESTS PASSED"
+      ],
+      "duration_s": 0.76
+    },
+    {
+      "name": "gfx_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "ALL GFX TESTS PASSED"
+      ],
+      "duration_s": 0.0
+    },
+    {
+      "name": "gfxvulkan_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "[INF gfxvulkan] device: 'llvmpipe (LLVM 19.1.7, 256 bits)' api=1.4.305 vendor=0x10005 type=4 lavapipe=yes queue_family=0",
+        "[t] device='llvmpipe (LLVM 19.1.7, 256 bits)' api=1.4.305 type=4 lavapipe=yes qfamily=0",
+        "[t] triangle pixels (angle=0.35): 760",
+        "[t] differing bytes between angles: 3141",
+        "14 check(s), 0 failure(s)"
+      ],
+      "duration_s": 0.27
+    },
+    {
+      "name": "js_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "[t] TestThreadAffinity",
+        "[ERR js] Context called from a foreign thread \u2014 refused (affinity contract)",
+        "[t] TestBindingsLifecycle",
+        "[js\u00b7log] ultra-conformance-suite",
+        "ALL JS ENGINE TESTS PASSED"
+      ],
+      "duration_s": 0.17
+    },
+    {
+      "name": "net_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "net_tests: 58 check(s), 0 failure(s), 0 skip(s)"
+      ],
+      "duration_s": 1.33
+    },
+    {
+      "name": "ucl_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "[live probe] os=linux gpu_renderer=\"llvmpipe (LLVM 19.1.7, 256 bits)\" chosen_backend=dawn-vulkan probe_ok=true",
+        "ALL UCL TESTS PASSED"
+      ],
+      "duration_s": 0.03
+    },
+    {
+      "name": "upal_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "error: XDG_RUNTIME_DIR is invalid or not set in the environment.",
+        "wayland: SKIP \u2014 no Wayland session (WAYLAND_DISPLAY unset or refused); nothing verified",
+        "SKIP: no X11 session and Xvfb unavailable \u2014 0 checks run, nothing verified",
+        "upal: x11(xvfb child)=0 wayland=0"
+      ],
+      "duration_s": 40.33
+    },
+    {
+      "name": "webrt_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "[t] ledger delta after 100 API rounds + gc: 0",
+        "[ERR webrt] WebSocket connect failed: handshake refused: HTTP 200",
+        "50 check(s), 0 failure(s)"
+      ],
+      "duration_s": 2.15
+    }
+  ],
+  "passed": 8,
+  "failed": 0
+}

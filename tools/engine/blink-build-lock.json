@@ -1,0 +1,298 @@
+{
+  "format": 1,
+  "generated": "2026-11-28",
+  "purpose": "قفل موحّد لبناء Blink/V8 خلف ultra::js::Engine — المرجع الوحيد لإعادة الإنتاج. لا يُحدَّث إلا بتوثيق صريح.",
+  "chromium_src": {
+    "repo": "https://chromium.googlesource.com/chromium/src",
+    "commit": "44de502460558dfb607c2a8054500cdc0e4607ad",
+    "blink_path": "third_party/blink/renderer",
+    "design_docs": "blink/renderer هو المصدر الفعلي؛ Blink ليس مستودعًا منفصلًا.",
+    "sparse_available": "third_party/blink/renderer (195MB, 7,189 ملف .cc) — للفحص فقط، ليس شجرة بناء"
+  },
+  "v8": {
+    "repo": "https://chromium.googlesource.com/v8/v8",
+    "commit": "3cf8db6cd03fa5bc0333ce701c2c23cd86efb09c",
+    "version": "V8 16.0.137 (include/v8-version.h)",
+    "reason": "Chromium @44de5024 يثبّت هذا الـ V8 في DEPS الجذر — لا يُستخدم V8 مختلف دون حل وإثبات التوافق. أُعيد بناء monolith على هذا نفس الـ commit بدل الاكتفاء بـ 16.0.0 (554b79fc).",
+    "icu_pin_matches_chromium": "d3c612f4414600bd06a68db89944df130b5bc248",
+    "deps_at_commit": {
+      "build": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/chromium/src/build.git",
+        "commit": "f0af8264dc8a4444840c3a0658a9c63cecd6709e"
+      },
+      "buildtools": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/chromium/src/buildtools.git",
+        "commit": "9810deffc0b8f7e8b275fe337231faa810b9358c"
+      },
+      "third_party/abseil-cpp": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/chromium/src/third_party/abseil-cpp.git",
+        "commit": "0ae72b8d8f558a4e711d087951c107033ddfcc45"
+      },
+      "third_party/disarm/src": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/external/github.com/aengelke/disarm.git",
+        "commit": "8770f6d6f0c62e7e008f4bf0e04d22197ecb98e3"
+      },
+      "third_party/dragonbox/src": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/external/github.com/jk-jeon/dragonbox.git",
+        "commit": "beeeef91cf6fef89a4d4ba5e95d47ca64ccb3a44"
+      },
+      "third_party/fadec/src": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/external/github.com/aengelke/fadec.git",
+        "commit": "c9f78f532b9004de278489019ab2c6c28ae9746e"
+      },
+      "third_party/fast_float/src": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/external/github.com/fastfloat/fast_float.git",
+        "commit": "517e6b8e008341fc4ebf80cc709d8b51610a888e"
+      },
+      "third_party/fp16/src": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/external/github.com/Maratyszcza/FP16.git",
+        "commit": "782eea126dc5c755827be751a099eb01826175cf"
+      },
+      "third_party/googletest/src": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/external/github.com/google/googletest.git",
+        "commit": "a46a6012a133c7c0929fdae55b321c2fe65f3c5f"
+      },
+      "third_party/highway/src": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/external/github.com/google/highway.git",
+        "commit": "2607d3b5b0113992fe84d3848859eae13b3b52c1"
+      },
+      "third_party/icu": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/chromium/deps/icu.git",
+        "commit": "d3c612f4414600bd06a68db89944df130b5bc248"
+      },
+      "third_party/jinja2": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/chromium/src/third_party/jinja2.git",
+        "commit": "fde3c16799bd5937e4f15aedc9037c89f96236b9"
+      },
+      "third_party/libc++/src": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libcxx.git",
+        "commit": "3630ae896fdab3325484a41118f46672c564d6e9"
+      },
+      "third_party/libc++abi/src": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libcxxabi.git",
+        "commit": "53d9d9a264e0f2526e6dd8f2eba3a0d6cb2c3d2f"
+      },
+      "third_party/libunwind/src": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libunwind.git",
+        "commit": "9e44ea2ff4f53a60c2a3d2b6f511d7bab9ab12f0"
+      },
+      "third_party/llvm-build/Release+Asserts": {
+        "dep_type": "gcs",
+        "bucket": "chromium-browser-clang",
+        "objects": [
+          {
+            "name": null,
+            "sha256": null,
+            "size_bytes": null
+          }
+        ]
+      },
+      "third_party/llvm-libc/src": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libc.git",
+        "commit": "150dd464918cc5a61d509d6ff52fc9edcfc0a195"
+      },
+      "third_party/llvm-libclang": {
+        "dep_type": "gcs",
+        "bucket": "chromium-browser-clang",
+        "objects": [
+          {
+            "name": null,
+            "sha256": null,
+            "size_bytes": null
+          }
+        ]
+      },
+      "third_party/markupsafe": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/chromium/src/third_party/markupsafe.git",
+        "commit": "4256084ae14175d38a3ff7d739dca83ae49ccec6"
+      },
+      "third_party/partition_alloc": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/chromium/src/base/allocator/partition_allocator.git",
+        "commit": "d74c139ba315c5982905f3916d00c89e01eaec11"
+      },
+      "third_party/perfetto": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/external/github.com/google/perfetto.git",
+        "commit": "76ca491635d294515637aa9a7ea84bcbd3c84a5b"
+      },
+      "third_party/simdutf": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/chromium/src/third_party/simdutf",
+        "commit": "f7356eed293f8208c40b3c1b344a50bd70971983"
+      },
+      "third_party/zlib": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/chromium/src/third_party/zlib.git",
+        "commit": "02826dbec8efeccfcd8960142c75fd704f0ddd03"
+      },
+      "tools/clang": {
+        "dep_type": "git",
+        "repo": "https://chromium.googlesource.com/chromium/src/tools/clang.git",
+        "commit": "91016669c5984a4472a2fe24614e54a4fcbf44ec"
+      }
+    }
+  },
+  "chromium_deps_relevant": {
+    "src/v8": {
+      "url": "https://chromium.googlesource.com/v8/v8.git",
+      "commit": "3cf8db6cd03fa5bc0333ce701c2c23cd86efb09c"
+    },
+    "src/third_party/skia": {
+      "url": "https://skia.googlesource.com/skia.git",
+      "commit": "61778decce68b2ffe1da862f16b0c535a6526e3f"
+    },
+    "src/third_party/icu": {
+      "url": "https://chromium.googlesource.com/chromium/deps/icu.git",
+      "commit": "d3c612f4414600bd06a68db89944df130b5bc248"
+    },
+    "src/third_party/angle": {
+      "url": "https://chromium.googlesource.com/angle/angle.git",
+      "commit": "b81797b082d5a001f84654a5294aeaa396773b02"
+    },
+    "src/third_party/dawn": {
+      "url": "https://dawn.googlesource.com/dawn.git",
+      "commit": "b876168cefc71e92cdb3c032647f0dcf51c4b12e"
+    },
+    "src/third_party/swiftshader": {
+      "url": "https://swiftshader.googlesource.com/SwiftShader.git",
+      "commit": "391ec386e00f0918de2aff8841419bda24cdbf71"
+    },
+    "src/third_party/boringssl/src": {
+      "url": "https://boringssl.googlesource.com/boringssl.git",
+      "commit": "a003590712db258f80de823b660ee788589c98cf"
+    },
+    "src/third_party/ffmpeg": {
+      "url": "https://chromium.googlesource.com/chromium/third_party/ffmpeg.git",
+      "commit": "878e4c23c639a9ad862bf57852fbc6bb34f40c50"
+    },
+    "src/third_party/freetype/src": {
+      "url": "https://chromium.googlesource.com/chromium/src/third_party/freetype2.git",
+      "commit": "6065d6a40effdef3d5756642378c2b683dfc51d5"
+    },
+    "src/third_party/harfbuzz/src": {
+      "url": "https://chromium.googlesource.com/external/github.com/harfbuzz/harfbuzz.git",
+      "commit": "c8f3caa93552614c7f2dac71d506671fbe07dacf"
+    },
+    "src/third_party/libjpeg_turbo": {
+      "url": "https://chromium.googlesource.com/chromium/deps/libjpeg_turbo.git",
+      "commit": "640f254ad0fa03f6b1f29f89b7dd9366f2f6e533"
+    },
+    "src/third_party/libwebp/src": {
+      "url": "https://chromium.googlesource.com/webm/libwebp.git",
+      "commit": "68dd1c3040d500f56fe7ffb754b1813fb64b5887"
+    },
+    "src/third_party/libvpx/source/libvpx": {
+      "url": "https://chromium.googlesource.com/webm/libvpx.git",
+      "commit": "0c7afa13cc76906a0895eb8661703373561b37c7"
+    },
+    "src/third_party/libaom/source/libaom": {
+      "url": "https://aomedia.googlesource.com/aom.git",
+      "commit": "93f371ba7baebeb7086aed440996274e6dc020a6"
+    },
+    "src/third_party/dav1d/libdav1d": {
+      "url": "https://chromium.googlesource.com/external/github.com/videolan/dav1d.git",
+      "commit": "918e7a67461da56f9c7b5c20842ea1d81b613945"
+    },
+    "src/third_party/libyuv": {
+      "url": "https://chromium.googlesource.com/libyuv/libyuv.git",
+      "commit": "1e2e3a35993609da1d89ac170b907719d555f4b3"
+    },
+    "src/third_party/webrtc": {
+      "url": "https://webrtc.googlesource.com/src.git",
+      "commit": "ebfaa7178364cb929bab049758d09f223a2c61e1"
+    },
+    "src/third_party/catapult": {
+      "url": "https://chromium.googlesource.com/catapult.git",
+      "commit": "a93a68f704ca422b2c5e8fd2f4fe36397b71c270"
+    },
+    "src/third_party/nasm": {
+      "url": "https://chromium.googlesource.com/chromium/deps/nasm.git",
+      "commit": "54b1dcf7995006337c54f6862fd6f77a01e23e4e"
+    },
+    "src/third_party/libc++/src": {
+      "url": "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libcxx.git",
+      "commit": "94b3fb7cac4a5fbf7353ff26e6f23adf4ea7dbe8"
+    },
+    "src/third_party/libc++abi/src": {
+      "url": "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/libcxxabi.git",
+      "commit": "53d9d9a264e0f2526e6dd8f2eba3a0d6cb2c3d2f"
+    },
+    "src/third_party/perfetto": {
+      "url": "https://chromium.googlesource.com/external/github.com/google/perfetto.git",
+      "commit": "f98fd37411f2096b4eb382922511c485926db6e4"
+    },
+    "src/third_party/googletest/src": {
+      "url": "https://chromium.googlesource.com/external/github.com/google/googletest.git",
+      "commit": "a46a6012a133c7c0929fdae55b321c2fe65f3c5f"
+    },
+    "src/third_party/libgav1/src": {
+      "url": "https://chromium.googlesource.com/codecs/libgav1.git",
+      "commit": "9f78a5b81409f4880ec0c96cd422851aab9d6d74"
+    }
+  },
+  "chromium_deps_total_entries": 435,
+  "in_tree_chromium_components": {
+    "note": "هذه أجزاء من مستودع chromium/src نفسه — ليست git deps منفصلة (لا تظهر في DEPS):",
+    "base_dir": "src/base (+ partition_alloc داخله)",
+    "build": "src/build (إعدادات GN للشجرة كلها)",
+    "buildtools": "src/buildtools (الـ gn/ويystem tools من CIPD عند checkout)",
+    "abseil-cpp": "src/third_party/abseil-cpp",
+    "zlib": "src/third_party/zlib",
+    "partition_alloc": "src/base/allocator/partition_allocator (in-tree)"
+  },
+  "toolchain": {
+    "gn": {
+      "repo": "https://gn.googlesource.com/gn",
+      "commit": "5471d5170db5af2d4254ee982a969a06a460aedb",
+      "note": "مبني من المصدر (build/gen.py) — لا GN في apt ولا CIPD يعمل على مضيف التطوير"
+    },
+    "python": "python 3.13.18 (system; symlinked into third_party/cpython3/host/bin/python3 — نفس انحراف V8 الموثق)",
+    "clang": {
+      "source": "GCS chromium-browser-clang / Linux_x64/clang-llvmorg-24-init-22088-g7ba4f04e-3.tar.xz",
+      "sha256": "65708ffb274d0666fbbdca62d16ed17e3e089cd617557807e03f2b31cdb14fa0",
+      "size_bytes": 59684908
+    },
+    "llvm_libclang": {
+      "source": "GCS chromium-browser-clang / rust-libclang-277240238554297f93fa9ee3c7643dfa03ccbbb4-3-llvmorg-24-init-22088-g7ba4f04e.tar.xz",
+      "sha256": "86eeec674a2f94ae376abe1679a457740784dc12bf558ad4fc06813d06e42142"
+    },
+    "lld": "use_lld=true (binaries linked via llvm-build clang + ld.lld)",
+    "ninja": "ninja 1.12.1 (/usr/bin/ninja)"
+  },
+  "icudtl_dat": {
+    "source": "نسخة V8/Chromium من third_party/icu/common/icudtl.dat",
+    "sha256": "انظر ENGINE-MANIFEST (d3c612f44146 — نفس البين في V8 وChromium)",
+    "note": "لا يُخلط مع ICU التطبيقات (ICU 78.2 في Ultra)؛ لا تزال ULTRA_ICU_DATA_DIR آلية Fallback للنواة"
+  },
+  "gn_args_v8_monolith": "is_debug=false is_component_build=false v8_monolithic=true symbol_level=0 target_cpu=\"x64\" target_os=\"linux\" use_sysroot=false use_siso=false v8_enable_i18n_support=true use_lld=true treat_warnings_as_errors=false enable_rust=false v8_enable_temporal_support=false v8_enable_fuzztest=false v8_use_external_startup_data=false",
+  "gn_args_blink_draft": "is_debug=false is_component_build=false is_official_build=true symbol_level=0 blink_symbol_level=0 target_cpu=\"x64\" target_os=\"linux\" use_sysroot=false use_lld=true use_siso=false treat_warnings_as_errors=false v8_monolithic=true enable_nacl=false enable_rust=false v8_enable_temporal_support=false use_cups=false use_libxcb=false",
+  "gn_args_blink_draft_note": "مسودة للـ CI — تُثبت على أول runner engine-linux-x64: تُشتق من نجاح v8_monolith args + متوافق مع Chromium upstream؛ تُحدَّث بتوثيق صريح بعد أول بناء فعلي.",
+  "build_host_requirements": {
+    "blink_full": "≥16 CPU، ≥32 GB RAM، ≥120 GB قرص (توصية upstream) — مضيف التطوير الحالي (2 CPU/2 GB/7 GB حر) لا يبني Blink",
+    "v8_monolith": "بُني بنجاح هنا (~4.5h، swap يدوي 8 GB) — مقبول كحالة استثنائية موثقة"
+  },
+  "license_summary": "V8/Chromium/Blink: BSD-3-Clause + حزمة lics لكل DEPS (انظر docs/THIRD-PARTY-NOTICES-ENGINE.md — مسودة Phase 12). ICU: Unicode License v3. libc++/libc++abi: Apache-2.0 WITH LLVM-exception.",
+  "license_obligations_before_distribution": [
+    "إرفاق نصوص التراخيص كاملة مع أي توزيعة تحتوي V8/Blink",
+    "تجميع THIRD-PARTY-NOTICES الخاص بـ Chromium (آليًا) قبل أي SDK يتضمن blink_ultra",
+    "SBOM (CycloneDX) للمكونات الدقيقة في blink_ultra قبل أي نشر"
+  ]
+}

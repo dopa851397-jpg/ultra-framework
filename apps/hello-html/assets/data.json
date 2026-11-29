@@ -1,0 +1,7 @@
+{
+  "app": "hello-html",
+  "runtime": "Ultra Web Application Runtime",
+  "engine": "Blink + V8 (بعد اكتمال L2/L3)",
+  "note": "هذه البيانات تُحمّل عبر fetch() للتحقق من مسار الموارد المحلية (file://) — لا شبكة خارجية مطلوبة.",
+  "checks": ["ar-text", "en-text", "flexbox", "grid", "dom-events", "local-fetch"]
+}

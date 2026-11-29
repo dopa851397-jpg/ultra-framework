@@ -1,0 +1,15 @@
+{
+  "app_id": "com.ultra.hello",
+  "product_name": "hello-ultra",
+  "package_name": "hello-ultra",
+  "version": "0.2.0",
+  "description": "Ultra Framework end-to-end packaging test app — ICU numerals, QuickJS, frame render, embedded resources",
+  "resources": [
+    { "name": "icu/icudtl.dat", "path": "${ULTRA_RENDERER_ROOT}/icu/common/icudtl.dat" }
+  ],
+  "desktop": {
+    "Name": "Hello Ultra",
+    "Comment": "Ultra Native Application Architecture test app",
+    "Categories": "Utility;Development;"
+  }
+}

@@ -1,0 +1,31 @@
+component,role,min_os_evidence,min_compiler,blocking_factor,legacy_option,decision
+Blink,HTML/CSS rendering,upstream Chrome: Win10+/macOS13+/Ubuntu18.04+/Android10+/iOS17+ (2026),C++20 (Chromium clang),Chromium upstream itself is the MSV driver,Freeze M138/M139-era branch for legacy channels only (ADR-002/004),MSV follows upstream on stable; legacy = frozen branch
+V8,JavaScript engine,same as Blink,C++20 (C++23 initially supported Jan 2026),same as Blink,same as Blink,same as Blink
+Skia,2D raster + GPU,runnable wherever a C++20 compiler exists; GPU paths vary,C++20; GCC>=11 officially accepted Oct 2025,system libstdc++/libc++ on old distros,freeze pre-C++20 Skia branch (rejected: merge/security cost) OR static libstdc++/libc++ OR CentOS devtoolset-11 (ADR-005),stable: build on 20.04 sysroot; legacy flavor: devtoolset-11
+ANGLE,OpenGL ES -> native API translation,Win7+ (D3D9 ES2.0 only); D3D11 needs FL10.0+ for ES3.0; Metal ES2/3 only; Vulkan needs 1.1 for ES3.2 complete,C++17/20,D3D9 = ES 2.0 only on ancient Windows GPUs,D3D9 backend for ES2-only legacy,ANGLE on all platforms as WebGL path; WARP/llvmpipe software fallback
+Dawn,WebGPU implementation,Vulkan 1.1 + Dawn feature set / D3D12 FL11.0+RBT2 or FL11.1 / Metal (Apple-family verified at runtime),C++17+,HIGHEST graphics bar; would drag MSV up on old hardware,none for old hardware -> WebGPU simply unavailable; WebGL/ANGLE remains,never raise OS MSV because of Dawn; probe & fallback instead
+ICU,i18n / Unicode,any OS with C++11; data payload ~30MB if full,C++11+,"binary size, not OS support",icu_small + curated locales,"internal ICU build, small data, never system ICU"
+FreeType,font rasterization,any OS (C library),C99,none,disable error strings / full config in release,internal build
+harfbuzz,text shaping,any OS with C++11/17,C++11+,none,prior releases fine,internal build
+BoringSSL,TLS / crypto,any OS,C++11/17,none,n/a,internal (Chromium default); NEVER system OpenSSL
+zlib/brotli/zstd,compression,any OS,C,none,n/a,internal builds
+woff2,web fonts,any OS,C++,none,n/a,internal
+libc++ (Apple/Android),STL on Apple & Android,static link always,n/a,n/a,n/a,static link; no runtime dependency
+glibc (Linux runtime),C library,Ultra stable MSV = 2.31 (Ubuntu 20.04/Debian 11),n/a (runtime linker),legacy distros (2.27/2.28) blocked for stable flavor,legacy-glibc228 flavor (ADR-005) for RHEL 8,stable capped at 2.31 by CI gate (tools/audit-glibc-symbols.sh)
+kernel (Linux runtime),OS kernel,Chromium sandbox needs >=3.0; MSV set to 4.19+ (5.4 recommended),n/a,unprivileged userns absent on RHEL8 stock kernel,SUID sandbox fallback + doc warning,"4.19 floor, 5.4 recommended; older = NOT TESTED"
+X11 (libX11/libxcb),Linux display server,available on all target distros,n/a,none for support; XWayland path exists on Wayland,Wayland via Ozone preferred,both supported via Ozone; CI on X11+Wayland
+Wayland (libwayland + wayland-protocols),Linux display server,focal ships libwayland 1.17; fractional-scale-v1 needs wayland-protocols >= 1.27 AND compositor support,n/a,fractional scaling unavailable on focal-era stacks,integer scaling only; UCL feature flag decides,"fractional scaling gated by runtime protocol+compositor query, never assumed"
+PulseAudio/PipeWire,Linux audio stack,"system-level, dlopened",n/a,none,ALSA direct as lowest fallback,"dynamic loading; absence degrades, never crashes"
+"Mesa/lavapipe (runtime, not bundled)",GL/Vulkan software rendering on Linux,Mesa >= 17 for GL; lavapipe for SW Vulkan,n/a,ancient Mesa on old LTS distros,Skia-CPU if nothing else,recommend Mesa >= 22 on docs; probe never assumes
+Vulkan driver (GPU vendor),GPU path on Linux/Android/Win-Vulkan,VK 1.1 for Dawn; 1.0+maintenance1 ok-ish,n/a,buggy mobile drivers (Mali old),device blocklist + auto ANGLE-GLES fallback,hardware blocklist in UCL; never trust version string alone
+D3D11/D3D12 runtime,Windows GPU path,Win10 includes D3D11/12; WARP software D3D11 always present,n/a,WARP only on ancient GPUs = slow,n/a,WARP = last-resort functional floor on Windows
+Metal (macOS/iOS),Apple GPU path,macOS 10.13+ / iOS 11+,n/a,"Intel Mac < Skylake, NVIDIA Kepler on new macOS",Skia-CPU on Metal-less Intel Macs,MSV 13 needs Metal 2; probe Family at runtime
+WKWebView (iOS),web engine on iOS,WebKit shipped with OS; min iOS 16 (proposed),n/a,WebKit lags OS for CSS/JS features,JS feature-detect at runtime; graceful degradation,WKWebView only; NOT Blink (ADR-006)
+Android NDK,native toolchain Android,r27+; static libc++; minSdk 29,clang 17+ in NDK,old device CPUs lacking PMULL/AES? (2013+ ARM64 all have),n/a,arm64-v8a & x86_64 only
+AHardwareBuffer,zero-copy Android GPU buffers,API 26+,n/a,buggy on some OEM ROMs,ANativeWindow direct path,used when present (API 26+ always on MSV 29)
+MediaCodec,HW video decode Android,"API 16+, inconsistent quality",n/a,OEM codec bugs,SW decode via FFmpeg-like path (decision pending T2),probe per-codec; fallback SW
+NSS,never used (BoringSSL instead),n/a,n/a,n/a,n/a,excluded by policy
+system OpenSSL,never used,n/a,n/a,n/a,n/a,excluded by policy
+dbus/portal (Linux),desktop integration (portals for Flatpak),"dlopen, any distro",n/a,none,degrade to no-op integration,dynamic loading
+Cocoa/AppKit/UIKit,Apple UI frameworks,macOS 13 / iOS 16 deployment targets,Xcode current,none at MSV,n/a,MSV = highest-common-denominator deployment target
+DirectX redistributables,Windows extras,none needed; D3D11/12 are OS components,n/a,n/a,n/a,no extra redist; OS provides

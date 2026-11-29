@@ -1,0 +1,7 @@
+{ "name": "quickjs", "kind": "static_lib", "std": "c11",
+  "sources": ["quickjs.c", "libregexp.c", "libunicode.c", "libbf.c", "cutils.c"],
+  "include_dirs": ["."],
+  "defines": ["_GNU_SOURCE", "CONFIG_VERSION=\"2024-01-13\"", "CONFIG_BIGNUM"],
+  "cflags": ["-O2", "-fPIC", "-Wno-unused-parameter"],
+  "deps": [],
+  "link": ["m", "pthread", "dl"] }

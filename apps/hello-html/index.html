@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="أول صفحة Ultra Web Application Runtime — صفحة حقيقية تعمل داخل نافذة Native عبر Blink+V8 بعد اكتمال L2">
+  <title>Ultra — hello-html</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="assets/logo.svg" alt="Ultra logo" width="34" height="34">
+      <span class="brand-name">Ultra<small>Native Web Runtime</small></span>
+    </div>
+    <nav class="nav" aria-label="التنقل الرئيسي">
+      <a href="#features">المميزات</a>
+      <a href="#counter">عدّاد</a>
+      <a href="#notes">ملاحظات</a>
+      <a href="#about">About</a>
+    </nav>
+    <button id="theme-toggle" class="btn btn-ghost" type="button" aria-pressed="false">داكن</button>
+  </header>
+
+  <main>
+    <section class="hero" id="about">
+      <div class="hero-text">
+        <h1>صفحة ويب حقيقية <span class="ltr">·</span> داخل نافذة أصلية</h1>
+        <p class="lead">هذه الصفحة ليست نموذجًا ولا صورة ثابتة: إنها HTML+CSS+JS كاملة — عربية وإنجليزية، Flexbox وGrid، خطوط، صور SVG، نموذج تفاعلي، وقائمة ملاحظات تُبنى دينياميكيًا. بعد اكتمال بوابة L2 ستعمل داخل نافذة Ultra Native عبر Blink حقيقي.</p>
+        <p class="meta"><span class="pill">Blink</span><span class="pill">V8</span><span class="pill">UltraGFX</span><span class="pill">UPAL</span></p>
+        <p class="en-note" lang="en" dir="ltr">This page will be rendered by Blink inside an Ultra native window — no Electron, no WebView, no Node.</p>
+      </div>
+      <figure class="hero-art" aria-hidden="true">
+        <img src="assets/hero.svg" alt="" width="100%" height="220">
+      </figure>
+    </section>
+
+    <section class="grid-section" id="features" aria-labelledby="features-h">
+      <h2 id="features-h">CSS Grid — بطاقات الميزات</h2>
+      <div class="cards">
+        <article class="card"><h3>Flexbox</h3><p>شريط علوي مرن يتمدد ويتقلص ويبقى متوازنًا عند تغيير حجم النافذة.</p></article>
+        <article class="card"><h3>Grid</h3><p>هذا القسم نفسه CSS Grid — يتكيف من 3 أعمدة إلى عمود واحد على الشاشات الضيقة.</p></article>
+        <article class="card"><h3>DOM</h3><p>الأزرار والنماذج والملاحظات أدناه تعمل بـ <code>addEventListener</code> و<code>createElement</code>.</p></article>
+        <article class="card"><h3>Fonts</h3><p>نصوص عربية (Noto Naskh) وإنجليزية (DejaVu Sans) — تشكيل HarfBuzz الحقيقي من Blink.</p></article>
+        <article class="card"><h3>SVG</h3><p>الشعار والرسمة البطلة SVG محليان — لا موارد خارجية.</p></article>
+        <article class="card"><h3>Offline</h3><p><code>file://</code> بالكامل — لا شبكة مطلوبة لهذه الصفحة (L2).</p></article>
+      </div>
+    </section>
+
+    <section class="panel two-col" id="counter" aria-labelledby="counter-h">
+      <h2 id="counter-h">عدّاد تفاعلي (JavaScript + DOM)</h2>
+      <div class="counter-box">
+        <button id="dec" class="btn" type="button" aria-label="إنقاص">−</button>
+        <output id="count" class="count" aria-live="polite">0</output>
+        <button id="inc" class="btn" type="button" aria-label="زيادة">+</button>
+        <button id="reset" class="btn btn-ghost" type="button">تصفير</button>
+      </div>
+      <p class="hint">double-click على الرقم لزيادة مقدار 10.</p>
+      <div class="resize-readout">حجم النافذة الآن: <output id="viewport-size">—</output> (resize حدث مباشرةً)</div>
+    </section>
+
+    <section class="panel two-col" id="notes" aria-labelledby="notes-h">
+      <h2 id="notes-h">قائمة ملاحظات (createElement / appendChild / removeChild)</h2>
+      <form id="note-form" class="note-form">
+        <label for="note-input">ملاحظة جديدة</label>
+        <div class="note-row">
+          <input id="note-input" name="note" type="text" required maxlength="140" placeholder="اكتب ملاحظة…" autocomplete="off">
+          <button class="btn" type="submit">أضف</button>
+        </div>
+        <p class="hint">الأحرف المتبقية: <output id="chars-left">140</output></p>
+      </form>
+      <ul id="note-list" class="note-list" aria-live="polite"></ul>
+
+      <div class="fetch-box">
+        <button id="load-meta" class="btn btn-ghost" type="button">تحميل metadata عبر fetch()</button>
+        <pre id="meta-out" class="meta-out" aria-live="polite">لم يُحمّل بعد.</pre>
+      </div>
+    </section>
+
+    <section class="panel" id="anim" aria-labelledby="anim-h">
+      <h2 id="anim-h">requestAnimationFrame + Canvas</h2>
+      <canvas id="orbit" width="320" height="160" role="img" aria-label="دائرة تدور حول مدار"></canvas>
+      <p class="hint">rAF loop — يُختبر فعليًا بعد L3 (رسم متحرك حي داخل النافذة).</p>
+    </section>
+
+    <div class="scroll-box" tabindex="0" aria-label="منطقة تمرير">
+      <p>منطقة تمرير: مرّر هنا — التمرير يجب أن يعمل داخل نافذة Ultra عبر أحداث العجلة بعد اكتمال L3 (انظر ملاحظة kWheel في blink_ultra/INTEGRATION-UPAL-ULTRAGFX.md).</p>
+      <p>Lorem ipsum — فقرة اختبار التمرير الأولى.</p><p>فقرة ثانية.</p><p>فقرة ثالثة.</p><p>فقرة رابعة.</p><p>فقرة خامسة.</p><p>فقرة سادسة.</p><p>فقرة سابعة.</p><p>فقرة ثامنة.</p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>Ultra Framework — hello-html · لا Electron · لا WebView · لا Node في التطبيق النهائي</span>
+    <time id="clock" lang="en">--:--:--</time>
+  </footer>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>

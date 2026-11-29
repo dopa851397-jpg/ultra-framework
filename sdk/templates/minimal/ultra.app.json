@@ -1,0 +1,7 @@
+{
+  "name": "@APP_NAME@",
+  "app_id": "@APP_ID@",
+  "version": "0.1.0",
+  "entry": "main.js",
+  "assets": "assets"
+}

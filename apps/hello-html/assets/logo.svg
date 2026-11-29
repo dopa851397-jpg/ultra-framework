@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Ultra">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#2f5fd0"/>
+  <path d="M18 20v16a10 10 0 0 0 20 0V20" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M46 22v18" stroke="#2ee0b0" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="46" cy="46" r="4.5" fill="#2ee0b0"/>
+</svg>

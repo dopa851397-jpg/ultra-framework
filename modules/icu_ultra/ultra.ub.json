@@ -1,0 +1,16 @@
+{ "name": "icu_ultra", "kind": "static_lib", "std": "c++17",
+  "sources": [
+    "${ULTRA_RENDERER_ROOT}/icu/source/common/*.cpp",
+    "${ULTRA_RENDERER_ROOT}/icu/source/i18n/*.cpp",
+    "${ULTRA_RENDERER_ROOT}/icu/source/stubdata/stubdata.cpp"
+  ],
+  "include_dirs": [
+    "${ULTRA_RENDERER_ROOT}/icu/source/common",
+    "${ULTRA_RENDERER_ROOT}/icu/source/i18n"
+  ],
+  "defines": [
+    "U_COMMON_IMPLEMENTATION=1", "U_I18N_IMPLEMENTATION=1", "U_STATIC_IMPLEMENTATION=1",
+    "U_USING_ICU_NAMESPACE=0", "U_CHARSET_IS_UTF8=1", "U_ENABLE_DYLOAD=0", "_REENTRANT"
+  ],
+  "cxxflags": ["-O1", "-fvisibility=hidden"],
+  "deps": [], "link": [] }

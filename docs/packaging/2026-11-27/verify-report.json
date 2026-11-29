@@ -1,0 +1,41 @@
+{
+  "binary": "/home/user/ultra-framework/build/pkg/hello-ultra-single-exe",
+  "size_bytes": 15579456,
+  "sha256": "5fbea088b7bce781e83cd62e358c1d01d033548c14d5ebc3fa316718a7623822",
+  "ldd": [
+    "linux-vdso.so.1 (0x00007ffc6bfda000)",
+    "\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f00c2c00000)",
+    "\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f00c3edd000)",
+    "\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f00c3eb0000)",
+    "\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f00c2a0c000)",
+    "\t/lib64/ld-linux-x86-64.so.2 (0x00007f00c3fd8000)"
+  ],
+  "ldd_missing": [],
+  "banned_strings_found": [],
+  "banned_scan_note": "word-boundary regex over `strings` output; heuristic signal, not proof — review samples",
+  "clean_run": {
+    "env": {
+      "PATH": "/usr/bin:/bin",
+      "HOME": "/home/user/ultra-framework/build/pkg/verify/clean-home"
+    },
+    "cwd": "/home/user/ultra-framework/build/pkg/verify/clean-cwd",
+    "renderer_root_arg": "/nonexistent-ultra-renderer (embedded resources must carry the app)",
+    "exit_code": 0,
+    "wall_time_s": 0.053,
+    "stdout_tail": [],
+    "stderr_tail": [
+      "[hello-ultra] ICU data from embedded blob (10824576 bytes)",
+      "[INF hello] ICU 78.2.0 | common data: loaded | ar(1234.5) => '١٬٢٣٤٫٥' => OK",
+      "[js·log] hello from Ultra JS — sum(1..10) = 55",
+      "[INF hello] JS QuickJS 2024-01-13 — marker=ULTRA_JS_OK exceptions=OK",
+      "[INF hello] frame rendered -> /home/user/ultra-framework/build/pkg/verify/clean-cwd/ultra-frame.ppm (691215 bytes) backend=dawn-vulkan",
+      "[INF app] event loop finished (frames=0)",
+      "[INF app] memory: peak=921600 B live=0 B tracked_now=0 B allocs=1733 frees=1733 rss=69083136 B",
+      "[INF app] memory audit: no leaks (1733 allocations tracked)",
+      "[INF app] shutdown complete after 48 ms (exit=0)",
+      "[hello-ultra] RESULT: PASS (loop_rc=0, report=/home/user/ultra-framework/build/pkg/verify/clean-cwd/ultra-report.json)"
+    ],
+    "embedded_blob_marker": true,
+    "result_pass": true
+  }
+}

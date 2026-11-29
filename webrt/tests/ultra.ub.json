@@ -1,0 +1,26 @@
+{
+  "name": "webrt_tests",
+  "kind": "test",
+  "std": "c++20",
+  "sources": [
+    "webrt_tests.cpp"
+  ],
+  "include_dirs": [
+    "../include",
+    "../../core/include",
+    "../../js/include"
+  ],
+  "defines": [],
+  "cxxflags": [],
+  "deps": [
+    "webrt_ultra",
+    "net_ultra"
+  ],
+  "link": [
+    "dl",
+    "pthread",
+    "m",
+    "ssl",
+    "crypto"
+  ]
+}

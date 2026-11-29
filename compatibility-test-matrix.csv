@@ -1,0 +1,50 @@
+id,platform,os_version,arch,gpu,graphics_api,categories,result_status,notes
+W01,Windows,10 1809 (MSV),x64,Intel HD 620,D3D11 FL11.1,"boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,Proposed MSV; build evidence required
+W02,Windows,10 22H2,x64,NVIDIA GTX 1050 Ti,D3D12,"boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,Recommended baseline
+W03,Windows,11 23H2,x64,Intel UHD 770,D3D12,"boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,
+W04,Windows,11 24H2,x64,AMD RX 6600 XT,Vulkan,"boot,html_css,js,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,Vulkan backend via Dawn
+W05,Windows,11 24H2,ARM64,Snapdragon X Elite,D3D12,"boot,html_css,js,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,Native ARM64 build required
+W06,Windows,10 22H2,x64,Intel GMA 4500 (very old),WARP/SkiaCPU,"boot,html_css,js,webgl1,storage,lifecycle",NOT TESTED,Degraded mode; WebGL1 only
+W07,Windows,Server 2016,x64,Hyper-V Basic Render,D3D11 FL10/WARP,"boot,html_css,js,webgl1,storage,lifecycle,security",NOT TESTED,Server target
+W08,Windows,7 SP1 (legacy branch only),x64,any,D3D9/WARP,"boot,html_css,storage",BLOCKED,Pending ADR-002; SECURITY-LIMITED; no WebGPU
+M01,macOS,13.0 Ventura (MSV),x86_64 Intel 2018 MBP,Intel UHD 630,Metal 2,"boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,Proposed MSV
+M02,macOS,13.7,x86_64,AMD Radeon Pro 5500M,Metal 2,"boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,
+M03,macOS,14/15,Apple Silicon M1,Apple7,Metal 3,"boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,
+M04,macOS,26,Apple Silicon M4,Apple9,Metal 4,"boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,Latest stable
+M05,macOS,12.7 Monterey (legacy study),x86_64,NVIDIA Kepler,ANGLE-Metal,"boot,html_css,storage",BLOCKED,Pending ADR-003
+L01,Linux,Ubuntu 20.04 (MSV),x86_64,Intel UHD 620 (Mesa 21),Vulkan 1.2,"boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,Proposed MSV stable flavor; glibc 2.31
+L02,Linux,Ubuntu 22.04,x86_64,AMD Radeon RX 580 (Mesa),Vulkan 1.3,"boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,
+L03,Linux,Ubuntu 24.04 Wayland,x86_64,Intel Iris Xe (Mesa),Vulkan,"boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,Wayland session mandatory
+L04,Linux,Debian 11 (MSV),x86_64,llvmpipe (lavapipe SW Vulkan),Vulkan/GL,"boot,html_css,js,webgl1,storage,lifecycle",NOT TESTED,No GPU hardware; CI software path
+L05,Linux,Debian 12,x86_64,NVIDIA proprietary 550,OpenGL 4.6,"boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,
+L06,Linux,Fedora 39,x86_64,AMD (Mesa),Vulkan,"boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,X11 session
+L07,Linux,Fedora 42 Wayland,x86_64,Intel Arc (Mesa),Vulkan,"boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,Wayland session
+L08,Linux,Arch (latest),x86_64,NVIDIA open kernel modules,Vulkan,"boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,Rolling release canary
+L09,Linux,openSUSE 15.5,x86_64,Intel HD 530 (Mesa),OpenGL 4.5,"boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,
+L10,Linux,Rocky/RHEL 8 (legacy flavor),x86_64,Mesa (old),OpenGL 4.3/llvmpipe,"boot,html_css,js,webgl1,storage,lifecycle",BLOCKED,Pending ADR-005; glibc 2.28
+L11,Linux,Ubuntu 20.04,arm64,Mesa (server ARM),OpenGL ES 3.2,"boot,html_css,js,webgl,storage,lifecycle",NOT TESTED,ARM64 server/CI
+A01,Android,10 API 29 (MSV),arm64,Adreno 530,GLES 3.2,"boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,Proposed MSV; Vulkan may be absent
+A02,Android,10 API 29 (no Vulkan),arm64,PowerVR GE8320,GLES 2.0,"boot,html_css,js,webgl1,storage,lifecycle",NOT TESTED,UCL must fall back automatically
+A03,Android,12 API 31,arm64,Mali-G78,Vulkan 1.1,"boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,
+A04,Android,13 API 33,arm64,Adreno 650,Vulkan 1.3,"boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,
+A05,Android,15 API 35,arm64,Tensor G4 / Adreno 750,Vulkan 1.3,"boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,Latest stable target
+A06,Android,10 API 29,x86_64,Emulator (SwiftShader),Vulkan SW,"boot,html_css,js,webgl,storage,lifecycle",NOT TESTED,Emulator/ChromeOS; not a GPU support claim
+A07,Android,8.0/9 API 26-28 (legacy branch only),arm64,any,GLES 3.x,"boot,html_css,storage",BLOCKED,Pending ADR-004; Chromium M138-era; SECURITY-LIMITED
+I01,iOS,16.0 (MSV),arm64,A13 Bionic (Apple6),Metal 2/3,"boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,Proposed MSV; pending SDK check
+I02,iOS,17.x,arm64,A15 Bionic (Apple8),Metal 3,"boot,html_css,js,webgl,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,
+I03,iOS,26,arm64,A18 (Apple9),Metal 4,"boot,html_css,js,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,Latest stable
+I04,iPadOS,16.0 (MSV),arm64,M1 (Apple7),Metal 3,"boot,html_css,js,webgl,input(pencil,trackpad),audio,net,storage,lifecycle,memory,security",NOT TESTED,iPad UX coverage
+I05,iPadOS,26,arm64,M4 (Apple9),Metal 4,"boot,html_css,js,webgpu,input(pencil,trackpad,stagemanager),audio,net,storage,lifecycle,memory,security",NOT TESTED,
+W09,Windows,10 1607 (below MSV),x64,any,unsupported,"boot(expected graceful-refusal),storage",NOT TESTED,"Negative test: UCL must refuse with clear message, not crash"
+W10,Windows,Server 2019,x64,Hyper-V Basic Render,D3D11 FL11_1,"boot,html_css,js,webgl,storage,lifecycle,security",NOT TESTED,Server supported tier
+W11,Windows,Server 2022,x64,Hyper-V Basic Render,D3D12,"boot,html_css,js,webgl,security",NOT TESTED,Latest server
+M06,macOS,12.7 Monterey (below MSV),x86_64,Intel Iris Plus,Metal 2,boot(expected graceful-refusal),NOT TESTED,Negative test: below-MSV refusal path
+L12,Linux,"Ubuntu 18.04 (below MSV, glibc 2.27)",x64,Mesa (old),OpenGL 4.5/llvmpipe,boot(expected graceful-refusal or auto-legacy),NOT TESTED,Negative test: must detect glibc<2.31 at startup
+L13,Linux,Debian 13 trixie,x64,Intel Arc A380 (Mesa),Vulkan 1.3,"boot,html_css,js,webgl,webgpu,input,audio,net,storage,lifecycle,memory,security",NOT TESTED,Latest Debian
+L14,Linux,Wayland-only embedded (no X11 libs),x64,llvmpipe,Vulkan SW,"boot,html_css,js,storage,lifecycle",NOT TESTED,Zero-X11 build path validation
+A08,Android,11 API 30 (broken Vulkan driver),arm64,old Mali-G51 w/ buggy driver,Vulkan 1.1(blocked) -> ANGLE-GLES,"boot,html_css,js,webgl,storage,lifecycle",NOT TESTED,UCL must auto-demote to ANGLE-GLES on health-check failure
+A09,Android,8.1 API 27 (below MSV),arm64,any,GLES 3.x,boot(expected graceful-refusal),NOT TESTED,Negative test
+I06,iOS,15.8 (below MSV),arm64,A12,Metal 2/3,boot(expected graceful-refusal),NOT TESTED,Negative test: below-MSV refusal
+I07,iPadOS,16.x (MSV) on A12 iPad mini,arm64,Apple5 GPU family,Metal 2 (NO Metal 3),"boot,html_css,js,webgl,storage,lifecycle,memory",NOT TESTED,Metal-2-only device; WebGPU must be unavailable (family gate)
+C01,Cross-platform,Ultra upgrade path: 2026.05 -> current,all,all,all,"upgrade,storage,lifecycle,memory",NOT TESTED,Data migration across versions on MSV devices
+S01,Special,72h soak on MSV low-RAM device (4GB),x64/arm64,Intel HD 620 / Android MSV device,all supported APIs,"memory,lifecycle",NOT TESTED,Leak/stability soak; required for MSV green

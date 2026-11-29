@@ -1,0 +1,5 @@
+{ "name": "gfxvulkan_ultra", "kind": "static_lib", "std": "c++20",
+  "sources": ["src/*.cpp"],
+  "include_dirs": ["include", "../core/include", "../gfx/include"],
+  "defines": [], "cxxflags": [],
+  "deps": ["ultra_core"], "link": ["vulkan"] }

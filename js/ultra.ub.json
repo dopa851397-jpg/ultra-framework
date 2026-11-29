@@ -1,0 +1,5 @@
+{ "name": "js_ultra", "kind": "static_lib", "std": "c++20",
+  "sources": ["src/*.cpp"],
+  "include_dirs": ["include", "../core/include", "../third_party/quickjs"],
+  "defines": [], "cxxflags": [],
+  "deps": ["ultra_core", "quickjs"], "link": ["dl", "pthread", "m"] }

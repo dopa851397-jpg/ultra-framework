@@ -1,0 +1,6 @@
+{
+  "name": "@APP_NAME@",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ultra app — vanilla JS logic (no DOM yet; Blink lands with L1/L2)"
+}

@@ -1,0 +1,12 @@
+ new Debian package, version 2.0.
+ size 4747492 bytes: control archive=444 bytes.
+     315 bytes,     9 lines      control
+ Package: hello-ultra
+ Version: 0.2.0
+ Section: utils
+ Priority: optional
+ Architecture: amd64
+ Maintainer: Ultra Framework <dev@ultra.local>
+ Installed-Size: 14348
+ Depends: libc6, libgcc-s1, libstdc++6
+ Description: Ultra Framework end-to-end packaging test app — ICU numerals, QuickJS, frame render, embedded resources

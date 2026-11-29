@@ -1,0 +1,5 @@
+{ "name": "js_tests", "kind": "test", "std": "c++20",
+  "sources": ["js_tests.cpp"],
+  "include_dirs": ["../../js/include", "../../core/include"],
+  "defines": [], "cxxflags": [],
+  "deps": ["js_ultra"], "link": ["dl", "pthread"] }

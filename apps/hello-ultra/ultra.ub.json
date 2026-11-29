@@ -1,0 +1,10 @@
+{ "name": "hello_ultra", "kind": "executable", "std": "c++20",
+  "sources": ["main.cpp"],
+  "include_dirs": [
+    "../../core/include", "../../gfx/include", "../../js/include", "../../ucl/include",
+    "${ULTRA_RENDERER_ROOT}/icu/source/common",
+    "${ULTRA_RENDERER_ROOT}/icu/source/i18n"
+  ],
+  "defines": ["U_USING_ICU_NAMESPACE=0", "U_STATIC_IMPLEMENTATION=1", "_REENTRANT"],
+  "cxxflags": [], "link": ["dl", "pthread", "m"],
+  "deps": ["ultra_core", "gfx_ultra", "js_ultra", "icu_ultra"] }

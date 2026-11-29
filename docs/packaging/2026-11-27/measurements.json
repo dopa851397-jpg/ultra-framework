@@ -1,0 +1,24 @@
+{
+  "ultra_single_exe": {
+    "runs": 12,
+    "exit_codes": [
+      0
+    ],
+    "wall_s_min": 0.051,
+    "wall_s_median": 0.055,
+    "wall_s_max": 0.126,
+    "tree_rss_kb_max_seen": 84844,
+    "tree_rss_kb_median": 80524
+  },
+  "electron_app": {
+    "runs": 12,
+    "exit_codes": [
+      0
+    ],
+    "wall_s_min": 0.498,
+    "wall_s_median": 0.542,
+    "wall_s_max": 0.62,
+    "tree_rss_kb_max_seen": 675500,
+    "tree_rss_kb_median": 662524
+  }
+}

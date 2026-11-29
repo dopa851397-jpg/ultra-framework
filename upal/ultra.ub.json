@@ -1,0 +1,11 @@
+{
+  "name": "upal_ultra",
+  "kind": "static_lib",
+  "std": "c++20",
+  "sources": ["src/*.cpp", "src/wayland-protocols/xdg-shell-protocol.c"],
+  "include_dirs": ["include", "../core/include", "src"],
+  "defines": [],
+  "cxxflags": ["-fvisibility=hidden"],
+  "deps": ["ultra_core"],
+  "link": ["X11", "wayland-client", "xkbcommon"]
+}
