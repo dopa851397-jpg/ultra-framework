@@ -129,8 +129,10 @@ bool Application::Initialize(const ApplicationOptions& options) {
     }
   }
 
-  impl_->context = std::make_unique<AppContext>(MemoryLedger::Instance(), *impl_->loop, *impl_->pool,
-                                                *impl_->resources, *impl_->capabilities, *impl_->backend);
+  // aggregate braces — لا aggregate-P0960 (gcc-9/10 على sysroot MSV لا تدعمه)
+  impl_->context = std::make_unique<AppContext>(
+      AppContext{MemoryLedger::Instance(), *impl_->loop, *impl_->pool, *impl_->resources,
+                 *impl_->capabilities, *impl_->backend});
   impl_->context->window = impl_->window.get();
 
   // Signal-driven shutdown (store-only, async-signal-safe).
@@ -162,8 +164,9 @@ AppContext& Application::Context() {
     static AppContext* dummy = nullptr;   // unreachable in correct usage; fail loud in debug
     (void)dummy;
     // Build on first use; safe because Initialize() already ran (callers must check Phase()).
-    impl_->context = std::make_unique<AppContext>(MemoryLedger::Instance(), *impl_->loop, *impl_->pool,
-                                                  *impl_->resources, *impl_->capabilities, *impl_->backend);
+    impl_->context = std::make_unique<AppContext>(
+        AppContext{MemoryLedger::Instance(), *impl_->loop, *impl_->pool, *impl_->resources,
+                   *impl_->capabilities, *impl_->backend});
   }
   return *impl_->context;
 }
