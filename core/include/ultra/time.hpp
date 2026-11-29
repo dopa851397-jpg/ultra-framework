@@ -1,6 +1,8 @@
 // Ultra Framework — time helpers
 #pragma once
 #include <chrono>
+#include <cstdint>
+#include <string>
 namespace ultra {
 using Clock = std::chrono::steady_clock;
 using TimePoint = Clock::time_point;

@@ -125,7 +125,16 @@ def topo_order(modules):
 def compiler_for(std):
     return "gcc" if std.startswith("c") and not std.startswith(("c++",)) else "g++"
 
-def std_flag(std):
+def std_flag(std, cc="g++"):
+    # GCC ≤10 لا يعرف '-std=c++20' (يقبل '-std=c++2a' فقط)؛ GCC ≥11 يقبل الاثنين.
+    if std == "c++20":
+        try:
+            out = subprocess.check_output([cc, "-dumpversion"], stderr=subprocess.DEVNULL, text=True).strip()
+            major = int(out.split(".")[0])
+        except Exception:
+            major = 999  # مترجم غير معروف — جرّب الصيغة الحديثة أولًا
+        if major < 11:
+            return "-std=c++2a"
     return f"-std={std}"
 
 def file_sha1(path):
@@ -189,7 +198,7 @@ def build_module(m, modules, root, out_dir, config, jobs, renderer, verbose):
         obj = os.path.join(mod_out, os.path.basename(src) + ".o")
         is_c = src.endswith(".c")
         cc = "gcc" if is_c else "g++"
-        cmd = [cc, std_flag(m.std if not is_c else ("c11" if m.std.startswith("c++") else m.std)), *COMMON_WARNINGS]
+        cmd = [cc, std_flag(m.std if not is_c else ("c11" if m.std.startswith("c++") else m.std), cc), *COMMON_WARNINGS]
         cmd += (m.cflags if is_c else []) + m.cxxflags + base_cxxflags
         cmd += def_flags + inc_flags + ["-c", src, "-o", obj]
         if verbose: log("    " + " ".join(shlex.quote(c) for c in cmd))
