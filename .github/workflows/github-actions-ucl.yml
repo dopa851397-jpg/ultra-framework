@@ -35,7 +35,17 @@ jobs:
           python3 tools/uboot/uboot.py sbom
           python3 tools/uboot/uboot.py pack hello_ultra || true  # hello_ultra غير مبنية هنا (تحتاج my-web-renderer) — لا تُفشل الـ CI لذلك
           python3 tools/uboot/uboot.py pack ultra_window
+      - name: Print test report + SBOM to log (دائمًا — دليل حتى لو فشل الرفع)
+        if: always()
+        run: |
+          echo "== test-report.json =="; cat build/test-report.json || true
+          echo "== sbom.cdx.json (components) =="; python3 -c "import json;d=json.load(open('sbom.cdx.json'));print('components:', len(d.get('components', [])))" || true
+          echo "== dist =="; ls -la build/dist/ 2>/dev/null || true
       - name: Upload test report + SBOM
+        # حساب الحساب بلغ حد حصة تخزين الـ artifacts (2026-11-29: «Artifact storage quota
+        # has been hit» — كلا الريبوين يعرضان total_count=0؛ الحد على مستوى الحساب).
+        # عدم الإخفاق يُبقي البوابة الحقيقية (build/tests) حاكمة؛ الدليل متاح في السجل أعلاه.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: test-report
