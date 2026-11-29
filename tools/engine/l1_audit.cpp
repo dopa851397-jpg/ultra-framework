@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <string>
 #include <thread>
+#include <filesystem>
 using namespace std;
 static int g_pass = 0, g_fail = 0;
 static void ok(bool cond, const char* name, const string& detail = "") {
@@ -204,7 +205,7 @@ int main() {
     okc = -1; r = ""; char* errm = nullptr;
     char* rr = ultra_v8_context_eval_module(ctx, "export const answer = 40 + 2; globalThis.__moduleResult = answer;",
                                             std::strlen("export const answer = 40 + 2; globalThis.__moduleResult = answer;"),
-                                            "l1_audit.mjs", "/home/user", &okc, &errm);
+                                            "l1_audit.mjs", std::filesystem::current_path().c_str(), &okc, &errm);
     if (rr) ultra_v8_string_free(rr);
     if (errm) { r = errm; ultra_v8_string_free(errm); }
     ok(okc == ULTRA_V8_EVAL_OK, "module-eval", r);
