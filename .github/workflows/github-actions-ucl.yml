@@ -21,7 +21,7 @@ jobs:
       - name: Install X11 runtime + Xvfb (native window tests) and lavapipe (Vulkan)
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb x11-utils libvulkan-dev mesa-vulkan-drivers libx11-xcb-dev libwayland-dev
+          sudo apt-get install -y --no-install-recommends xvfb x11-utils libvulkan-dev mesa-vulkan-drivers libx11-xcb-dev libwayland-dev libxkbcommon-dev
       - name: Build (self-contained modules)
         # icu_ultra/hello_ultra require the external my-web-renderer checkout;
         # they run only in the dedicated job below when the variable is set.
