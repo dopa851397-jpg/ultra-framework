@@ -25,7 +25,7 @@ jobs:
       - name: Build (self-contained modules)
         # icu_ultra/hello_ultra require the external my-web-renderer checkout;
         # they run only in the dedicated job below when the variable is set.
-        run: python3 tools/uboot/uboot.py --jobs "$(nproc)" build ucl ultra_core gfx_ultra quickjs js_ultra webrt_ultra upal_ultra gfxvulkan_ultra
+        run: python3 tools/uboot/uboot.py --jobs "$(nproc)" build ucl ultra_core gfx_ultra quickjs js_ultra webrt_ultra upal_ultra gfxvulkan_ultra ultra_window
       - name: Unit tests
         # upal_tests تُعيد تنفيذ نفسها تحت Xvfb لو لم توجد جلسة X (لا PASS صامت)
         # gfxvulkan_tests ترسم offscreen على lavapipe — لا تحتاج X
