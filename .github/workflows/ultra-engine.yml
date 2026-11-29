@@ -139,7 +139,7 @@ jobs:
       - name: ninja (v8_monolith + d8)
         run: |
           /usr/bin/time -v ninja -C "$RUNNER_TEMP/engine/v8/out/Release" -j"$(nproc)" v8_monolith d8 2>&1 | tee "$RUNNER_TEMP/engine/v8-build.log"
-          test -f "$RUNNER_TEMP/engine/v8/out/Release/libv8_monolith.a"
+          test -f "$RUNNER_TEMP/engine/v8/out/Release/obj/libv8_monolith.a"
           "$RUNNER_TEMP/engine/v8/out/Release/d8" --version
           printf 'print("d8 smoke: ok", 1+1)\n' > "$RUNNER_TEMP/engine/smoke.js"
           "$RUNNER_TEMP/engine/v8/out/Release/d8" "$RUNNER_TEMP/engine/smoke.js" | grep -Fx "d8 smoke: ok 2"
@@ -185,7 +185,7 @@ jobs:
         with:
           name: ultra-engine-v8-linux-x64
           path: |
-            ${{ runner.temp }}/engine/v8/out/Release/libv8_monolith.a
+            ${{ runner.temp }}/engine/v8/out/Release/obj/libv8_monolith.a
             ${{ runner.temp }}/engine/v8/out/Release/d8
             ${{ runner.temp }}/engine/v8/out/Release/icudtl.dat
             ${{ runner.temp }}/engine/v8/out/Release/args.gn
@@ -312,9 +312,9 @@ jobs:
       - name: Verify artifacts + sha256 manifest + build manifest
         run: |
           cd "$RUNNER_TEMP/engine"
-          test -f chromium/src/out/Release/libv8_monolith.a
+          test -f chromium/src/out/Release/obj/libv8_monolith.a
           ls -la chromium/src/out/Release/obj/third_party/blink/renderer/core/libblink_core.a || ls chromium/src/out/Release/obj/third_party/blink/renderer/*/lib*.a
-          sha256sum chromium/src/out/Release/libv8_monolith.a > artifacts-sha256.txt
+          sha256sum chromium/src/out/Release/obj/libv8_monolith.a > artifacts-sha256.txt
           find chromium/src/out/Release/obj/third_party/blink -name 'libblink_*.a' -exec sha256sum {} \; >> artifacts-sha256.txt
           printf '{\n  "chromium": "%s",\n  "v8": "%s",\n  "built_at": "%s",\n  "lock": "tools/engine/blink-build-lock.json"\n}\n' "$CHROMIUM_COMMIT" "$V8_COMMIT" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > blink-build-manifest.json
           cat artifacts-sha256.txt blink-build-manifest.json
@@ -326,7 +326,7 @@ jobs:
         with:
           name: ultra-engine-blink-linux-x64
           path: |
-            ${{ runner.temp }}/engine/chromium/src/out/Release/libv8_monolith.a
+            ${{ runner.temp }}/engine/chromium/src/out/Release/obj/libv8_monolith.a
             ${{ runner.temp }}/engine/chromium/src/out/Release/d8
             ${{ runner.temp }}/engine/chromium/src/out/Release/icudtl.dat
             ${{ runner.temp }}/engine/chromium/src/out/Release/args.gn
