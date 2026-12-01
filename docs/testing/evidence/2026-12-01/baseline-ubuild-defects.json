@@ -1,0 +1,40 @@
+[
+  {
+    "case": "header_edit",
+    "initial": "1",
+    "expected_after": "2",
+    "actual_after": "1",
+    "build": {
+      "exit": 0,
+      "stdout": "[uboot] probe: up to date\n[uboot] build OK (1 module(s))\n",
+      "stderr": ""
+    }
+  },
+  {
+    "case": "deleted_artifact",
+    "exists_after_build": false,
+    "build": {
+      "exit": 0,
+      "stdout": "[uboot] probe: up to date\n[uboot] build OK (1 module(s))\n",
+      "stderr": ""
+    }
+  },
+  {
+    "case": "unmatched_source_glob",
+    "exit": 0,
+    "stdout": "[uboot] absent: compiling 0 file(s) with 2 job(s) (release)\n[uboot] absent: built build/absent/libabsent.a in 0.0s\n[uboot] build OK (1 module(s))\n",
+    "stderr": "",
+    "archive_created": true
+  },
+  {
+    "case": "object_basename_collision",
+    "exit": 1,
+    "stdout": "[uboot] collision: compiling 3 file(s) with 2 job(s) (release)\n",
+    "stderr": "[uboot] ERROR: collision: link failed\n/usr/bin/ld: /tmp/ultra-collision-vyu_jols/build/collision/value.cpp.o: in function `right()':\nvalue.cpp:(.text+0x0): multiple definition of `right()'; /tmp/ultra-collision-vyu_jols/build/collision/value.cpp.o:value.cpp:(.text+0x0): first defined here\n/usr/bin/ld: /tmp/ultra-collision-vyu_jols/build/collision/main.cpp.o: in function `main':\nmain.cpp:(.text.startup+0x2): undefined reference to `left()'\ncollect2: error: ld returned 1 exit status\n\n[uboot] ERROR: build failed at module 'collision'\n"
+  },
+  {
+    "case": "removed_source_still_archived",
+    "members": "a.cpp.o\nb.cpp.o\n",
+    "build_exit": 0
+  }
+]

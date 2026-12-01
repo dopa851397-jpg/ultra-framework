@@ -1,0 +1,35 @@
+[uboot] skipping optional module v8_js_tests: missing /home/user/ultra-framework/v8_ultra/core/build/libultra_v8core.a, /home/user/ultra-prep/v8/out/Release/obj/libv8_monolith.a, /home/user/ultra-prep/v8/out/Release/icudtl.dat
+[uboot] ucl: compiling 6 file(s) with 2 job(s) (release)
+[uboot] ucl: built build/ucl/libucl.a in 3.1s
+[uboot] ultra_core: compiling 10 file(s) with 2 job(s) (release)
+[uboot] ultra_core: built build/ultra_core/libultra_core.a in 5.4s
+[uboot] core_tests: compiling 1 file(s) with 2 job(s) (release)
+[uboot] core_tests: built build/core_tests/core_tests in 1.8s
+[uboot] gfx_ultra: compiling 2 file(s) with 2 job(s) (release)
+[uboot] gfx_ultra: built build/gfx_ultra/libgfx_ultra.a in 0.9s
+[uboot] gfx_tests: compiling 1 file(s) with 2 job(s) (release)
+[uboot] gfx_tests: built build/gfx_tests/gfx_tests in 0.7s
+[uboot] quickjs: compiling 5 file(s) with 2 job(s) (release)
+[uboot] quickjs: built build/quickjs/libquickjs.a in 25.5s
+[uboot] js_ultra: compiling 3 file(s) with 2 job(s) (release)
+[uboot] js_ultra: built build/js_ultra/libjs_ultra.a in 4.4s
+[uboot] js_tests: compiling 1 file(s) with 2 job(s) (release)
+[uboot] js_tests: built build/js_tests/js_tests in 2.0s
+[uboot] net_ultra: compiling 5 file(s) with 2 job(s) (release)
+[uboot] net_ultra: built build/net_ultra/libnet_ultra.a in 5.2s
+[uboot] net_tests: compiling 1 file(s) with 2 job(s) (release)
+[uboot] net_tests: built build/net_tests/net_tests in 1.3s
+[uboot] ucl_tests: compiling 1 file(s) with 2 job(s) (release)
+[uboot] ucl_tests: built build/ucl_tests/ucl_tests in 0.5s
+[uboot] webrt_ultra: compiling 2 file(s) with 2 job(s) (release)
+[uboot] webrt_ultra: built build/webrt_ultra/libwebrt_ultra.a in 4.0s
+[uboot] webrt_tests: compiling 1 file(s) with 2 job(s) (release)
+[uboot] webrt_tests: built build/webrt_tests/webrt_tests in 2.5s
+[uboot] build OK (13 module(s))
+[uboot] test core_tests: PASS
+[uboot] test gfx_tests: PASS
+[uboot] test js_tests: PASS
+[uboot] test net_tests: PASS
+[uboot] test ucl_tests: PASS
+[uboot] test webrt_tests: PASS
+[uboot] tests: 6 passed, 0 failed -> /home/user/ultra-framework/build/test-report.json

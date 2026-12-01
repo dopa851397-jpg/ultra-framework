@@ -1,0 +1,18 @@
+{
+  "command": [
+    "python3",
+    "tools/uboot/uboot.py",
+    "--jobs",
+    "2",
+    "test",
+    "core_tests",
+    "gfx_tests",
+    "js_tests",
+    "ucl_tests",
+    "net_tests",
+    "webrt_tests"
+  ],
+  "exit_code": 0,
+  "wall_s": 64.589,
+  "max_rss_kib_children": 338972
+}

@@ -1,4 +1,18 @@
-# Ultra Framework — حزمة التوافق الرجعي والأمامي (Backward & Forward Compatibility)
+# Ultra — لغة هجينة وNative Runtime وأدوات بناء
+
+## الحالة الحالية: تدقيق 2026-12-01
+
+Ultra ليست متصفحًا أو Electron/CEF/WebView wrapper. الرؤية **Ultra HTML** مع توافق الويب تدريجيًا ومسار Native حقيقي. لا يعني وجود مصدر Chromium وجود محرك ويب يعمل.
+
+- [الحالة الهندسية المثبتة](docs/ULTRA-ENGINEERING-STATUS.md): المصدر والاختبارات والعيوب وحدود الدعم.
+- [خطة التنفيذ بمعايير القبول](docs/ROADMAP.md) · [المعمارية](docs/architecture/ULTRA-SYSTEM.md) · [القرارات الحديثة](docs/architecture/decisions/).
+- خط الأساس: `447fab7e`؛ 8 suites محلية ناجحة مع تخطي قسم Wayland، وhello_ultra/ICU/QuickJS ناجح. **لا Blink/DOM/CSS engine ولا framework compatibility مثبتة**.
+- GN/Ninja/Clang/depot_tools تبقى مؤقتًا لبناء upstream عند الحاجة؛ ليست مسار بناء تطبيق Ultra النهائي. لا ادعاء أن UltraCC استبدلها.
+- ترخيص Ultra لم يختره المالك بعد؛ لا نشر release عامًا أو اختيار ترخيص تلقائيًا.
+
+> الأقسام التالية سجل تاريخي (2026-11-27 إلى 29). عبارات «الآن» والأرقام فيها لا تُعد دليلًا على النسخة الحالية؛ المرجع الحالي هو التقرير المرتبط أعلاه. بعض التقارير القديمة تتعارض مع الشفرة/CI؛ صُرّح بذلك في التدقيق.
+
+# الأرشيف — حزمة التوافق الرجعي والأمامي
 
 التصميم الكامل + التنفيذ المرجعي لنظام **Ultra Compatibility Layer (UCL)** ودعم الإصدارات القديمة والحديثة على Windows / macOS / Linux / Android / iOS.
 

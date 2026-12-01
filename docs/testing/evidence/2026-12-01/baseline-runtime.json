@@ -1,0 +1,79 @@
+{
+  "tests": [
+    {
+      "name": "core_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "[INF app] event loop finished (frames=0)",
+        "[INF app] memory: peak=4096 B live=0 B tracked_now=0 B allocs=1 frees=1 rss=54005760 B",
+        "[INF app] memory audit: no leaks (1 allocations tracked)",
+        "[INF app] shutdown complete after 695 ms (exit=0)",
+        "ALL CORE TESTS PASSED"
+      ],
+      "duration_s": 0.75
+    },
+    {
+      "name": "gfx_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "ALL GFX TESTS PASSED"
+      ],
+      "duration_s": 0.0
+    },
+    {
+      "name": "js_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "[t] TestThreadAffinity",
+        "[ERR js] Context called from a foreign thread \u2014 refused (affinity contract)",
+        "[t] TestBindingsLifecycle",
+        "[js\u00b7log] ultra-conformance-suite",
+        "ALL JS ENGINE TESTS PASSED"
+      ],
+      "duration_s": 0.16
+    },
+    {
+      "name": "net_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "net_tests: 58 check(s), 0 failure(s), 0 skip(s)"
+      ],
+      "duration_s": 1.29
+    },
+    {
+      "name": "ucl_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "[live probe] os=linux gpu_renderer=\"llvmpipe (LLVM 19.1.7, 256 bits)\" chosen_backend=dawn-vulkan probe_ok=true",
+        "ALL UCL TESTS PASSED"
+      ],
+      "duration_s": 0.03
+    },
+    {
+      "name": "webrt_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "[ERR webrt] fetch blocked by CORS preflight: preflight ACAO mismatch",
+        "[ERR webrt] fetch blocked by CORS: ACAO='*' origin='null'",
+        "[ERR webrt] fetch: Permission::kNetwork denied by attached policy",
+        "[ERR webrt] ws: Permission::kNetwork denied by attached policy",
+        "95 check(s), 0 failure(s)"
+      ],
+      "duration_s": 5.05
+    }
+  ],
+  "passed": 6,
+  "failed": 0
+}
