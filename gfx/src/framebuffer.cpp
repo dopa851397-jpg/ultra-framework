@@ -113,8 +113,11 @@ bool Framebuffer::SavePpm(const std::string& path) const {
         static_cast<unsigned char>(p & 0xFF)};
     std::fwrite(rgb, 1, 3, f);
   }
-  std::fclose(f);
-  return true;
+  // Buffered writes may fail only on flush/close (e.g. a full filesystem).
+  // Do not let callers publish a PASS report for a truncated frame.
+  const bool written = std::ferror(f) == 0;
+  const int closed = std::fclose(f);
+  return written && closed == 0;
 }
 
 uint64_t Framebuffer::NonBackgroundPixels(uint32_t background) const {

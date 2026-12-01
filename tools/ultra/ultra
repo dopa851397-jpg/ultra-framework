@@ -569,6 +569,10 @@ def main():
     ap = argparse.ArgumentParser(prog="ultra", description="Ultra Framework CLI — build apps without rebuilding the engine")
     ap.add_argument("--version", action="store_true", help="print ultra CLI version")
     sub = ap.add_subparsers(dest="cmd")
+    # Host-side compiler is separate from the existing SDK JavaScript app path.
+    sys.path.insert(0, str(REPO_ROOT))
+    from compiler.ultra.driver import add_command
+    add_command(sub)
 
     p = sub.add_parser("version"); p.set_defaults(func=lambda a: (print("ultra cli 0.1.0 (SDK format 1)"), 0)[1])
 

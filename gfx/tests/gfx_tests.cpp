@@ -64,6 +64,9 @@ int main() {
     char magic[2] = {0};
     if (f) { if (std::fread(magic, 1, 2, f) != 2) std::fprintf(stderr, "short magic\n"); std::fclose(f); }
     CHECK(std::memcmp(magic, "P6", 2) == 0, "PPM magic is P6");
+#if defined(__linux__)
+    CHECK(!fb.SavePpm("/dev/full"), "SavePpm propagates buffered write/close failures");
+#endif
   }
   if (g_fail == 0) { std::fprintf(stderr, "ALL GFX TESTS PASSED\n"); return 0; }
   std::fprintf(stderr, "%d GFX TEST(S) FAILED\n", g_fail);
