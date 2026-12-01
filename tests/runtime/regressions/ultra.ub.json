@@ -1,0 +1,1 @@
+{"name":"runtime_regression_tests","kind":"test","std":"c++20","sources":["../baseline_regressions.cpp"],"include_dirs":["${ROOT}/core/include","${ROOT}/ucl/include"],"deps":["ultra_core"],"link":["pthread","dl"]}

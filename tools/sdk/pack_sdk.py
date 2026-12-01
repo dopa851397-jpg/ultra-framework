@@ -250,6 +250,7 @@ endif()
             files[str(f.relative_to(stage))] = {"sha256": sha256_file(f), "size": f.stat().st_size}
     sdk_manifest = {
         "sdk_format": 1,
+        "runtime_abi": {"c": "1.0", "cpp": "phase2-source-rebuild-required", "native_profile": "native-static-v0"},
         "sdk_version": ver,
         "platform": plat,
         "arch": arch,

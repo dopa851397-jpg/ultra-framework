@@ -56,7 +56,7 @@ def package_app(binary, scene, name, destination):
     # Use readelf, not ldd: do not execute the file while inspecting dependencies.
     result = subprocess.run(["readelf", "-d", str(binary)], capture_output=True, text=True, check=True, timeout=30)
     needed = sorted(re.findall(r"\(NEEDED\).*?\[([^\]]+)\]", result.stdout))
-    manifest = {"format": "ultra.native-package.v0", "profile": PROFILE,
+    manifest = {"format": "ultra.native-package.v0", "profile": PROFILE, "runtime_abi": "1.0",
                 "source_sha256": scene["source_sha256"], "binary_sha256": sha(binary),
                 "platform": platform.system().lower(), "arch": platform.machine(),
                 "runtime_modules": scene["runtime_modules"], "system_libraries": needed,
@@ -152,7 +152,7 @@ def command(args):
                         "deps": ["gfx_ultra"], "cxxflags": ["-ffunction-sections", "-fdata-sections"],
                         "ldflags": ["-Wl,--gc-sections"]}
             write_atomic(out / "native.ub.json", canonical_json(manifest))
-            report = {"ok": True, "stage": "emit", "profile": PROFILE,
+            report = {"ok": True, "stage": "emit", "profile": PROFILE, "runtime_abi": "1.0",
                       "source_sha256": passes["scene"]["source_sha256"],
                       "runtime_modules": passes["scene"]["runtime_modules"],
                       "backend": "C++ bootstrap via GCC-compatible host UBuild (not UltraCC)",

@@ -5,7 +5,9 @@ import re
 
 
 def safe_relative(value):
-    if not isinstance(value, str) or not value or "\\" in value or ":" in value or "\x00" in value:
+    if (not isinstance(value, str) or not value or len(value) > 4096
+            or "\\" in value or ":" in value or any(ord(c) < 32 or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in value)
+            or any(len(part.encode("utf-8", errors="surrogatepass")) > 255 for part in value.split("/"))):
         raise ValueError("invalid package-relative path")
     path = PurePosixPath(value)
     if path.is_absolute() or any(part in ("", ".", "..") for part in value.split("/")):

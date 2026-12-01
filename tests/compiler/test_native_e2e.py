@@ -63,6 +63,7 @@ class NativeE2E(unittest.TestCase):
         self.assertIn("allocs=1 frees=1", result.stderr)
         report = json.loads((self.out/"run.json").read_text())
         self.assertEqual(report["result"], "PASS")
+        self.assertEqual(report["runtime_abi"], "1.0")
         self.assertFalse(report["web_compatibility"])
         # Independent fixture/oracle: documented padding=16, scale=2, advance=12.
         pixels = bytearray(b"\xff\xff\xff" * (128*80))
@@ -77,6 +78,23 @@ class NativeE2E(unittest.TestCase):
                                 begin = (128*y+x)*3
                                 pixels[begin:begin+3] = b"\x12\x34\x56"
         self.assertEqual((self.out/"frame.ppm").read_bytes(), b"P6\n128 80\n255\n"+pixels)
+
+    def test_incompatible_abi_stops_generated_app_before_initialization(self):
+        self.build()
+        # Intentional linker fault injection, NOT a substitute runtime success test.
+        source = self.root/"abi-mismatch.cpp"
+        source.write_text('#include "ultra/runtime_abi.h"\nextern "C" ultra_status __wrap_ultra_runtime_check_abi(uint32_t){return ULTRA_INCOMPATIBLE_ABI;}\n')
+        binary = self.root/"incompatible"
+        libraries = [next((self.actions/name).glob("*.a")) for name in ("gfx_ultra", "ultra_core", "ucl")]
+        command = ["g++", "-std=c++20", "-O2", "-I"+str(ROOT/"core/include"), "-I"+str(ROOT/"gfx/include"),
+                   "-I"+str(ROOT/"ucl/include"), str(self.out/"gen/main.cpp"), str(source),
+                   "-Wl,--wrap=ultra_runtime_check_abi", *map(str,libraries), "-lpthread", "-ldl", "-o", str(binary)]
+        result = subprocess.run(command, capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        frame = self.root/"must-not-render.ppm"
+        result = subprocess.run([str(binary), "--frame", str(frame)], capture_output=True, text=True, timeout=10)
+        self.assertEqual(result.returncode, 78, result.stderr)
+        self.assertFalse(frame.exists())
 
     def test_changed_constant_changes_executable_and_output(self):
         self.build()
@@ -129,6 +147,7 @@ class NativeE2E(unittest.TestCase):
         package = unpacked/"native_test"
         self.assertEqual({p.name for p in (package/"bin").iterdir()}, {"native_test"})
         manifest = json.loads((package/"app.json").read_text())
+        self.assertEqual(manifest["runtime_abi"], "1.0")
         self.assertEqual(manifest["binary_sha256"], hashlib.sha256((package/"bin/native_test").read_bytes()).hexdigest())
         result = self.run_app(package/"bin/native_test")
         self.assertEqual(result.returncode, 0, result.stderr)

@@ -125,7 +125,7 @@ def main():
               "driver_sha256": digest(__file__), "environment": {"platform": platform.platform(), "cpu_count": os.cpu_count(),
                   "python": sys.version, "compiler": subprocess.check_output(["g++", "--version"], text=True).splitlines()[0],
                   "source_date_epoch": 0, "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
-              "workload": "real core/UCL/GFX sources; actual core/ucl tests and GFX test main as a packable executable; 21 TUs",
+              "workload": "real core/UCL/GFX sources; actual core/ucl tests and GFX test main as a packable executable; actual TU count recorded per sample",
               "limits": ["same virtualized host; no kernel cache flush", "no old-UBuild speed comparison",
                   "GNU time max RSS is largest child high-water mark, not aggregate tree peak",
                   "header edit adds an unused declaration; this measures dependency invalidation, not API/ABI redesign",

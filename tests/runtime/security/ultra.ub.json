@@ -1,0 +1,1 @@
+{"name":"runtime_security_tests","kind":"test","std":"c++20","sources":["security_tests.cpp"],"include_dirs":["${ROOT}/core/include","${ROOT}/ucl/include","${ROOT}/net/include","${ROOT}/js/include","${ROOT}/webrt/include"],"deps":["webrt_ultra","net_ultra"],"link":["pthread","dl","ssl","crypto","m"]}
