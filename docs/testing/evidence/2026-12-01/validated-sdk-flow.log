@@ -1,0 +1,48 @@
+repo=/home/user/ultra-framework
+ULTRA_HOME=/home/user/ultra-framework/build/sdk-final-home.6SATwm
+WORK=/tmp/ultra-sdk-work.sntPpz
+== 1) SDK install (clean) ==
+  ok   sdk install linux
+  ok   sdk verify (all manifest files)
+== 2) create + build + run (static, default) ==
+  ok   ultra create demo_app
+  ok   build --release
+  ok   static app exit0
+  ok   app runs (marker MINIMAL_APP_OK)
+  ok   ultra-report.json result=PASS
+== 3) engine is NOT rebuilt; second app ==
+  ok   create second app
+  ok   build second app
+  ok   build report written
+  ok   no engine sources compiled in app build
+== 4) incremental rebuild after touching main.js ==
+  ok   rebuild after one-file change
+objects: [{'src': 'native/host.cpp', 'sha256': '656004bf35136eb15a187e04d9189b96cc1ecaaa931d4b0c80732567093f8e15', 'cache': 'hit'}, {'src': 'gen/embed_main.cpp', 'sha256': '48c1347cc7fdce18b81ad2eb73c82c3d9e1648853fe35ade0545f70c8c37bf88', 'cache': 'miss'}]
+== 5) cache stats + clean ==
+  ok   cache stats
+  ok   cache clean
+  ok   SDK still valid after cache clean
+== 6) pack ==
+  ok   pack tar.gz
+  ok   pack deb
+  ok   pack artifacts exist
+  ok   extract locally built static package
+  ok   relocated package runs without SDK/Python/Node tools
+== 7) framework detection (fixture package.json files) ==
+  ok   detect react -> React
+  ok   detect vue -> Vue
+  ok   detect svelte -> Svelte
+  ok   detect angular -> Angular
+  ok   detect solid -> Solid
+  ok   detect preact -> Preact
+  ok   detect vanilla -> None
+== 8) SDK verify detects corruption (negative test) ==
+  ok   corruption detected by sdk verify (exit non-zero)
+  ok   sdk verify restored
+== 9) offline: reinstall is a no-op without network ==
+  ok   reinstall offline no-op
+== 10) actual shared runtime consumption ==
+  ok   build second app --shared
+  ok   run second app linked to real SDK .so
+====================================
+PASS=32 FAIL=0

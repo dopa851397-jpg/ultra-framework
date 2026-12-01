@@ -1,0 +1,76 @@
+{
+  "backend": "C++ bootstrap via GCC-compatible host UBuild (not UltraCC)",
+  "binary": {
+    "bytes": 163784,
+    "path": "/home/user/ultra-framework/build/native-final/hello_native",
+    "sha256": "ad6680e94ddb016f163b22ef2573bd7dbf734ae20e6f947aa77be6bb7023c323"
+  },
+  "build": {
+    "config": "release",
+    "duration_s": 2.498363,
+    "jobs": 2,
+    "modules": [
+      {
+        "artifact": "/home/user/ultra-framework/build/ucl/libucl.a",
+        "compiled": 0,
+        "duration_s": 0.63909,
+        "link_command_s": 0.0,
+        "linked": false,
+        "name": "ucl",
+        "reused": 6,
+        "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+      },
+      {
+        "artifact": "/home/user/ultra-framework/build/ultra_core/libultra_core.a",
+        "compiled": 0,
+        "duration_s": 0.229573,
+        "link_command_s": 0.0,
+        "linked": false,
+        "name": "ultra_core",
+        "reused": 10,
+        "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+      },
+      {
+        "artifact": "/home/user/ultra-framework/build/gfx_ultra/libgfx_ultra.a",
+        "compiled": 0,
+        "duration_s": 0.346022,
+        "link_command_s": 0.0,
+        "linked": false,
+        "name": "gfx_ultra",
+        "reused": 2,
+        "sha256": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769"
+      },
+      {
+        "artifact": "/home/user/ultra-framework/build/native_hello_native/native_hello_native",
+        "compiled": 1,
+        "duration_s": 1.283082,
+        "link_command_s": 0.05631,
+        "linked": true,
+        "name": "native_hello_native",
+        "reused": 0,
+        "sha256": "ad6680e94ddb016f163b22ef2573bd7dbf734ae20e6f947aa77be6bb7023c323"
+      }
+    ],
+    "ok": true
+  },
+  "ok": true,
+  "package": {
+    "bytes": 72616,
+    "path": "/home/user/ultra-framework/build/native-final.tar.gz",
+    "sha256": "0e4569ad1db8b931b410fbbe0cf9a6d1600a2ab1ab7c5bd8e96bef48106c41b6",
+    "system_libraries": [
+      "libc.so.6",
+      "libgcc_s.so.1",
+      "libstdc++.so.6"
+    ]
+  },
+  "profile": "native-static-v0",
+  "runtime_modules": [
+    "ultra_core",
+    "gfx_ultra",
+    "ucl"
+  ],
+  "source_sha256": "83f06756453cddab280d9348484fa76844763ea844bb2b8538a8b9d3cdf2be9c",
+  "stage": "build",
+  "web_compatibility": false
+}

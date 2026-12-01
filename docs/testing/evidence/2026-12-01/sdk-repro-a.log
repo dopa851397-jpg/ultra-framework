@@ -1,0 +1,20 @@
+[uboot] skipping optional module v8_js_tests: missing /home/user/ultra-framework/v8_ultra/core/build/libultra_v8core.a, /home/user/ultra-prep/v8/out/Release/obj/libv8_monolith.a, /home/user/ultra-prep/v8/out/Release/icudtl.dat
+[pack-sdk] static_lib modules: ucl, ultra_core, gfx_ultra, gfxvulkan_ultra, icu_ultra, quickjs, js_ultra, net_ultra, upal_ultra, webrt_ultra
+[pack-sdk] compiling 494 object(s) (-fvisibility=default -fPIC) ...
+[pack-sdk] compiled 494 object(s) in 148.3s
+[pack-sdk] libultra_runtime.so = 9,287,392 B ; libultra_runtime.a = 14,216,004 B
+[pack-sdk] headers staged: 22 files
+{
+  "sdk_id": "ultra-sdk-0.1.0-linux-x64",
+  "stage_dir": "build/sdk-repro-a/ultra-sdk-0.1.0-linux-x64",
+  "tarball": "build/sdk-repro-a/ultra-sdk-0.1.0-linux-x64.tar.gz",
+  "tarball_bytes": 12153384,
+  "tarball_sha256": "ef3bbed06e3d3ed3601031f90172e0c3f74563c489fbcb19fafb2956738a8f8f",
+  "files": 33,
+  "staged_bytes": 34435550,
+  "shared_lib_bytes": 9287392,
+  "static_lib_bytes": 14216004,
+  "icu_dat_bytes": 10824576
+}
+WALL_S=157.32
+MAX_CHILD_RSS_KIB=338048

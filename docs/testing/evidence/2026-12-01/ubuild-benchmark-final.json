@@ -1,0 +1,4116 @@
+{
+  "format": "ultra.build-benchmark.v1",
+  "source_commit": "a1408eef1dbd16ac8b3c9b1a0c95f7c6bed04167",
+  "working_tree_dirty": false,
+  "driver_sha256": "089239af8b497733f4fe5ee14d9fd44d3a03c8207ce8cb6507f7fbeab02de7f3",
+  "environment": {
+    "platform": "Linux-6.1.189+-x86_64-with-glibc2.41",
+    "cpu_count": 2,
+    "python": "3.13.18 (main, Nov 24 2026, 07:51:56) [GCC 14.2.0]",
+    "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+    "source_date_epoch": 0,
+    "timestamp_utc": "2026-12-01T11:58:16Z"
+  },
+  "workload": "real core/UCL/GFX sources; actual core/ucl tests and GFX test main as a packable executable; 21 TUs",
+  "limits": [
+    "same virtualized host; no kernel cache flush",
+    "no old-UBuild speed comparison",
+    "GNU time max RSS is largest child high-water mark, not aggregate tree peak",
+    "header edit adds an unused declaration; this measures dependency invalidation, not API/ABI redesign",
+    "legacy UBuild tar packaging embeds timestamps and is not promised byte-reproducible",
+    "local action reuse is not CAS restore or daemon performance"
+  ],
+  "clean_artifacts_byte_identical": true,
+  "groups": [
+    {
+      "jobs": 1,
+      "scenario": "clean_outputs",
+      "samples": 3,
+      "wall_median_s": 18.593295,
+      "wall_min_s": 18.163676,
+      "wall_max_s": 18.976416,
+      "max_child_rss_kib": 219600,
+      "compiled": [
+        21,
+        21,
+        21
+      ],
+      "reused": [
+        0,
+        0,
+        0
+      ],
+      "linked": [
+        6,
+        6,
+        6
+      ],
+      "link_command_median_s": 0.168559
+    },
+    {
+      "jobs": 1,
+      "scenario": "no_change",
+      "samples": 3,
+      "wall_median_s": 1.128958,
+      "wall_min_s": 1.082582,
+      "wall_max_s": 1.178279,
+      "max_child_rss_kib": 25532,
+      "compiled": [
+        0,
+        0,
+        0
+      ],
+      "reused": [
+        21,
+        21,
+        21
+      ],
+      "linked": [
+        0,
+        0,
+        0
+      ],
+      "link_command_median_s": 0.0
+    },
+    {
+      "jobs": 1,
+      "scenario": "one_source_edit",
+      "samples": 3,
+      "wall_median_s": 1.226863,
+      "wall_min_s": 1.219975,
+      "wall_max_s": 1.277519,
+      "max_child_rss_kib": 26328,
+      "compiled": [
+        1,
+        1,
+        1
+      ],
+      "reused": [
+        20,
+        20,
+        20
+      ],
+      "linked": [
+        2,
+        2,
+        2
+      ],
+      "link_command_median_s": 0.058709
+    },
+    {
+      "jobs": 1,
+      "scenario": "one_header_content_edit",
+      "samples": 3,
+      "wall_median_s": 2.882018,
+      "wall_min_s": 2.711094,
+      "wall_max_s": 2.912742,
+      "max_child_rss_kib": 134936,
+      "compiled": [
+        2,
+        2,
+        2
+      ],
+      "reused": [
+        19,
+        19,
+        19
+      ],
+      "linked": [
+        0,
+        0,
+        0
+      ],
+      "link_command_median_s": 0.0
+    },
+    {
+      "jobs": 1,
+      "scenario": "deleted_executable_relink",
+      "samples": 3,
+      "wall_median_s": 1.213736,
+      "wall_min_s": 1.141815,
+      "wall_max_s": 1.227324,
+      "max_child_rss_kib": 25492,
+      "compiled": [
+        0,
+        0,
+        0
+      ],
+      "reused": [
+        21,
+        21,
+        21
+      ],
+      "linked": [
+        1,
+        1,
+        1
+      ],
+      "link_command_median_s": 0.054974
+    },
+    {
+      "jobs": 1,
+      "scenario": "corrupt_object_recompile",
+      "samples": 3,
+      "wall_median_s": 1.168123,
+      "wall_min_s": 1.148664,
+      "wall_max_s": 1.172522,
+      "max_child_rss_kib": 25516,
+      "compiled": [
+        1,
+        1,
+        1
+      ],
+      "reused": [
+        20,
+        20,
+        20
+      ],
+      "linked": [
+        0,
+        0,
+        0
+      ],
+      "link_command_median_s": 0.0
+    },
+    {
+      "jobs": 1,
+      "scenario": "legacy_uboot_package",
+      "samples": 3,
+      "wall_median_s": 0.088458,
+      "wall_min_s": 0.081027,
+      "wall_max_s": 0.092035,
+      "max_child_rss_kib": 21488
+    },
+    {
+      "jobs": 2,
+      "scenario": "clean_outputs",
+      "samples": 3,
+      "wall_median_s": 12.409819,
+      "wall_min_s": 12.356063,
+      "wall_max_s": 12.773046,
+      "max_child_rss_kib": 219680,
+      "compiled": [
+        21,
+        21,
+        21
+      ],
+      "reused": [
+        0,
+        0,
+        0
+      ],
+      "linked": [
+        6,
+        6,
+        6
+      ],
+      "link_command_median_s": 0.184
+    },
+    {
+      "jobs": 2,
+      "scenario": "no_change",
+      "samples": 3,
+      "wall_median_s": 1.142268,
+      "wall_min_s": 1.116063,
+      "wall_max_s": 1.207562,
+      "max_child_rss_kib": 25900,
+      "compiled": [
+        0,
+        0,
+        0
+      ],
+      "reused": [
+        21,
+        21,
+        21
+      ],
+      "linked": [
+        0,
+        0,
+        0
+      ],
+      "link_command_median_s": 0.0
+    },
+    {
+      "jobs": 2,
+      "scenario": "one_source_edit",
+      "samples": 3,
+      "wall_median_s": 1.233169,
+      "wall_min_s": 1.211524,
+      "wall_max_s": 1.302479,
+      "max_child_rss_kib": 26296,
+      "compiled": [
+        1,
+        1,
+        1
+      ],
+      "reused": [
+        20,
+        20,
+        20
+      ],
+      "linked": [
+        2,
+        2,
+        2
+      ],
+      "link_command_median_s": 0.05504
+    },
+    {
+      "jobs": 2,
+      "scenario": "one_header_content_edit",
+      "samples": 3,
+      "wall_median_s": 2.833331,
+      "wall_min_s": 2.752024,
+      "wall_max_s": 2.99288,
+      "max_child_rss_kib": 135084,
+      "compiled": [
+        2,
+        2,
+        2
+      ],
+      "reused": [
+        19,
+        19,
+        19
+      ],
+      "linked": [
+        0,
+        0,
+        0
+      ],
+      "link_command_median_s": 0.0
+    },
+    {
+      "jobs": 2,
+      "scenario": "deleted_executable_relink",
+      "samples": 3,
+      "wall_median_s": 1.284774,
+      "wall_min_s": 1.185186,
+      "wall_max_s": 1.29351,
+      "max_child_rss_kib": 25844,
+      "compiled": [
+        0,
+        0,
+        0
+      ],
+      "reused": [
+        21,
+        21,
+        21
+      ],
+      "linked": [
+        1,
+        1,
+        1
+      ],
+      "link_command_median_s": 0.055268
+    },
+    {
+      "jobs": 2,
+      "scenario": "corrupt_object_recompile",
+      "samples": 3,
+      "wall_median_s": 1.170594,
+      "wall_min_s": 1.149591,
+      "wall_max_s": 1.324627,
+      "max_child_rss_kib": 25836,
+      "compiled": [
+        1,
+        1,
+        1
+      ],
+      "reused": [
+        20,
+        20,
+        20
+      ],
+      "linked": [
+        0,
+        0,
+        0
+      ],
+      "link_command_median_s": 0.0
+    },
+    {
+      "jobs": 2,
+      "scenario": "legacy_uboot_package",
+      "samples": 3,
+      "wall_median_s": 0.08004,
+      "wall_min_s": 0.074902,
+      "wall_max_s": 0.092172,
+      "max_child_rss_kib": 21428
+    }
+  ],
+  "samples": [
+    {
+      "scenario": "clean_outputs",
+      "jobs": 1,
+      "repeat": 1,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 18.976416,
+      "max_child_rss_kib": 219600,
+      "exit": 0,
+      "compiled": 21,
+      "reused": 0,
+      "linked": 6,
+      "link_command_s": 0.165494,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769",
+        "bench_app": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 6,
+          "duration_s": 4.360475,
+          "link_command_s": 0.002563,
+          "linked": true,
+          "name": "ucl",
+          "reused": 0,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 10,
+          "duration_s": 9.55045,
+          "link_command_s": 0.003616,
+          "linked": true,
+          "name": "ultra_core",
+          "reused": 0,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 2,
+          "duration_s": 1.228256,
+          "link_command_s": 0.003353,
+          "linked": true,
+          "name": "gfx_ultra",
+          "reused": 0,
+          "sha256": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 1,
+          "duration_s": 1.044327,
+          "link_command_s": 0.052913,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 0,
+          "sha256": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 1,
+          "duration_s": 2.085915,
+          "link_command_s": 0.053108,
+          "linked": true,
+          "name": "core_tests",
+          "reused": 0,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 1,
+          "duration_s": 0.638004,
+          "link_command_s": 0.049941,
+          "linked": true,
+          "name": "ucl_tests",
+          "reused": 0,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "no_change",
+      "jobs": 1,
+      "repeat": 1,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.082582,
+      "max_child_rss_kib": 25532,
+      "exit": 0,
+      "compiled": 0,
+      "reused": 21,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769",
+        "bench_app": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.313478,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.128793,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.116665,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.17053,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.146488,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.147562,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "one_source_edit",
+      "jobs": 1,
+      "repeat": 1,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.226863,
+      "max_child_rss_kib": 26328,
+      "exit": 0,
+      "compiled": 1,
+      "reused": 20,
+      "linked": 2,
+      "link_command_s": 0.057779,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.344355,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.136703,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 1,
+          "duration_s": 0.159208,
+          "link_command_s": 0.002253,
+          "linked": true,
+          "name": "gfx_ultra",
+          "reused": 1,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.212184,
+          "link_command_s": 0.055526,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.15128,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.157616,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "one_header_content_edit",
+      "jobs": 1,
+      "repeat": 1,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 2.882018,
+      "max_child_rss_kib": 134884,
+      "exit": 0,
+      "compiled": 2,
+      "reused": 19,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.325925,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.138299,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 1,
+          "duration_s": 1.119549,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 1,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 1,
+          "duration_s": 0.924438,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 0,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.154582,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.152931,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "deleted_executable_relink",
+      "jobs": 1,
+      "repeat": 1,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.227324,
+      "max_child_rss_kib": 25480,
+      "exit": 0,
+      "compiled": 0,
+      "reused": 21,
+      "linked": 1,
+      "link_command_s": 0.064465,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.362555,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.158575,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.118564,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.223014,
+          "link_command_s": 0.064465,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.157306,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.143073,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "corrupt_object_recompile",
+      "jobs": 1,
+      "repeat": 1,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.168123,
+      "max_child_rss_kib": 25516,
+      "exit": 0,
+      "compiled": 1,
+      "reused": 20,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.325084,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 1,
+          "duration_s": 0.197852,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 9,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.122008,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.156242,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.155004,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.144958,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "legacy_uboot_package",
+      "jobs": 1,
+      "repeat": 1,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "pack",
+        "bench_app"
+      ],
+      "wall_s": 0.092035,
+      "max_child_rss_kib": 21420,
+      "exit": 0,
+      "package_sha256": "5bab33fb4e31bb640f1cc7f8f9a3756d555a93c98ffc8759a181ad6c0362b5af",
+      "package_bytes": 18032
+    },
+    {
+      "scenario": "clean_outputs",
+      "jobs": 1,
+      "repeat": 2,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 18.593295,
+      "max_child_rss_kib": 219536,
+      "exit": 0,
+      "compiled": 21,
+      "reused": 0,
+      "linked": 6,
+      "link_command_s": 0.168559,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769",
+        "bench_app": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 6,
+          "duration_s": 4.298778,
+          "link_command_s": 0.002525,
+          "linked": true,
+          "name": "ucl",
+          "reused": 0,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 10,
+          "duration_s": 9.510455,
+          "link_command_s": 0.003484,
+          "linked": true,
+          "name": "ultra_core",
+          "reused": 0,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 2,
+          "duration_s": 1.092213,
+          "link_command_s": 0.002353,
+          "linked": true,
+          "name": "gfx_ultra",
+          "reused": 0,
+          "sha256": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 1,
+          "duration_s": 0.909134,
+          "link_command_s": 0.052031,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 0,
+          "sha256": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 1,
+          "duration_s": 1.983104,
+          "link_command_s": 0.054892,
+          "linked": true,
+          "name": "core_tests",
+          "reused": 0,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 1,
+          "duration_s": 0.724689,
+          "link_command_s": 0.053274,
+          "linked": true,
+          "name": "ucl_tests",
+          "reused": 0,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "no_change",
+      "jobs": 1,
+      "repeat": 2,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.128958,
+      "max_child_rss_kib": 25464,
+      "exit": 0,
+      "compiled": 0,
+      "reused": 21,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769",
+        "bench_app": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.349022,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.141177,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.116518,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.15394,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.156958,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.147034,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "one_source_edit",
+      "jobs": 1,
+      "repeat": 2,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.219975,
+      "max_child_rss_kib": 26312,
+      "exit": 0,
+      "compiled": 1,
+      "reused": 20,
+      "linked": 2,
+      "link_command_s": 0.058709,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.325251,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.132162,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 1,
+          "duration_s": 0.201861,
+          "link_command_s": 0.002251,
+          "linked": true,
+          "name": "gfx_ultra",
+          "reused": 1,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.211191,
+          "link_command_s": 0.056458,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.146993,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.140489,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "one_header_content_edit",
+      "jobs": 1,
+      "repeat": 2,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 2.711094,
+      "max_child_rss_kib": 134800,
+      "exit": 0,
+      "compiled": 2,
+      "reused": 19,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.319186,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.130843,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 1,
+          "duration_s": 1.025202,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 1,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 1,
+          "duration_s": 0.879838,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 0,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.151705,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.142725,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "deleted_executable_relink",
+      "jobs": 1,
+      "repeat": 2,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.213736,
+      "max_child_rss_kib": 25476,
+      "exit": 0,
+      "compiled": 0,
+      "reused": 21,
+      "linked": 1,
+      "link_command_s": 0.054974,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.356108,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.154157,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.116547,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.212601,
+          "link_command_s": 0.054974,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.149352,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.14399,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "corrupt_object_recompile",
+      "jobs": 1,
+      "repeat": 2,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.148664,
+      "max_child_rss_kib": 25512,
+      "exit": 0,
+      "compiled": 1,
+      "reused": 20,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.322865,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 1,
+          "duration_s": 0.15923,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 9,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.136753,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.156654,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.154496,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.153431,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "legacy_uboot_package",
+      "jobs": 1,
+      "repeat": 2,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "pack",
+        "bench_app"
+      ],
+      "wall_s": 0.081027,
+      "max_child_rss_kib": 21424,
+      "exit": 0,
+      "package_sha256": "0054dfdd55124ad6c8a1493a2ac3317bdaf7d2847ca9b8048c22c9f710e170c1",
+      "package_bytes": 18033
+    },
+    {
+      "scenario": "clean_outputs",
+      "jobs": 1,
+      "repeat": 3,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 18.163676,
+      "max_child_rss_kib": 219416,
+      "exit": 0,
+      "compiled": 21,
+      "reused": 0,
+      "linked": 6,
+      "link_command_s": 0.201834,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769",
+        "bench_app": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 6,
+          "duration_s": 4.120932,
+          "link_command_s": 0.002535,
+          "linked": true,
+          "name": "ucl",
+          "reused": 0,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 10,
+          "duration_s": 9.100142,
+          "link_command_s": 0.003469,
+          "linked": true,
+          "name": "ultra_core",
+          "reused": 0,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 2,
+          "duration_s": 1.122754,
+          "link_command_s": 0.002386,
+          "linked": true,
+          "name": "gfx_ultra",
+          "reused": 0,
+          "sha256": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 1,
+          "duration_s": 0.993868,
+          "link_command_s": 0.066715,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 0,
+          "sha256": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 1,
+          "duration_s": 2.009619,
+          "link_command_s": 0.05664,
+          "linked": true,
+          "name": "core_tests",
+          "reused": 0,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 1,
+          "duration_s": 0.722423,
+          "link_command_s": 0.070089,
+          "linked": true,
+          "name": "ucl_tests",
+          "reused": 0,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "no_change",
+      "jobs": 1,
+      "repeat": 3,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.178279,
+      "max_child_rss_kib": 25464,
+      "exit": 0,
+      "compiled": 0,
+      "reused": 21,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769",
+        "bench_app": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.342394,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.1585,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.115891,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.155321,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.15024,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.182466,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "one_source_edit",
+      "jobs": 1,
+      "repeat": 3,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.277519,
+      "max_child_rss_kib": 26276,
+      "exit": 0,
+      "compiled": 1,
+      "reused": 20,
+      "linked": 2,
+      "link_command_s": 0.067396,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.369161,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.135218,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 1,
+          "duration_s": 0.164538,
+          "link_command_s": 0.002524,
+          "linked": true,
+          "name": "gfx_ultra",
+          "reused": 1,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.247506,
+          "link_command_s": 0.064872,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.155452,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.138735,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "one_header_content_edit",
+      "jobs": 1,
+      "repeat": 3,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 2.912742,
+      "max_child_rss_kib": 134936,
+      "exit": 0,
+      "compiled": 2,
+      "reused": 19,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.337465,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.1572,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 1,
+          "duration_s": 1.09837,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 1,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 1,
+          "duration_s": 0.896927,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 0,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.176784,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.183111,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "deleted_executable_relink",
+      "jobs": 1,
+      "repeat": 3,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.141815,
+      "max_child_rss_kib": 25492,
+      "exit": 0,
+      "compiled": 0,
+      "reused": 21,
+      "linked": 1,
+      "link_command_s": 0.049275,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.358553,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.131759,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.113202,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.197596,
+          "link_command_s": 0.049275,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.142451,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.13852,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "corrupt_object_recompile",
+      "jobs": 1,
+      "repeat": 3,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.172522,
+      "max_child_rss_kib": 25436,
+      "exit": 0,
+      "compiled": 1,
+      "reused": 20,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.333644,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 1,
+          "duration_s": 0.15544,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 9,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.124317,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.189914,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.160298,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.147913,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "legacy_uboot_package",
+      "jobs": 1,
+      "repeat": 3,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "1",
+        "pack",
+        "bench_app"
+      ],
+      "wall_s": 0.088458,
+      "max_child_rss_kib": 21488,
+      "exit": 0,
+      "package_sha256": "19bb434838e55ed4b2bb1906befdbe88bf42a98172ccaa650078c4b1dae4633a",
+      "package_bytes": 18035
+    },
+    {
+      "scenario": "clean_outputs",
+      "jobs": 2,
+      "repeat": 1,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 12.356063,
+      "max_child_rss_kib": 219460,
+      "exit": 0,
+      "compiled": 21,
+      "reused": 0,
+      "linked": 6,
+      "link_command_s": 0.176084,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769",
+        "bench_app": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 6,
+          "duration_s": 2.601575,
+          "link_command_s": 0.00249,
+          "linked": true,
+          "name": "ucl",
+          "reused": 0,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 10,
+          "duration_s": 5.1054,
+          "link_command_s": 0.004672,
+          "linked": true,
+          "name": "ultra_core",
+          "reused": 0,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 2,
+          "duration_s": 1.039059,
+          "link_command_s": 0.00238,
+          "linked": true,
+          "name": "gfx_ultra",
+          "reused": 0,
+          "sha256": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 1,
+          "duration_s": 0.910776,
+          "link_command_s": 0.060144,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 0,
+          "sha256": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 1,
+          "duration_s": 1.950083,
+          "link_command_s": 0.05492,
+          "linked": true,
+          "name": "core_tests",
+          "reused": 0,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 1,
+          "duration_s": 0.653391,
+          "link_command_s": 0.051478,
+          "linked": true,
+          "name": "ucl_tests",
+          "reused": 0,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "no_change",
+      "jobs": 2,
+      "repeat": 1,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.116063,
+      "max_child_rss_kib": 25848,
+      "exit": 0,
+      "compiled": 0,
+      "reused": 21,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769",
+        "bench_app": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.340311,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.158172,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.118608,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.147569,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.149583,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.141868,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "one_source_edit",
+      "jobs": 2,
+      "repeat": 1,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.211524,
+      "max_child_rss_kib": 26284,
+      "exit": 0,
+      "compiled": 1,
+      "reused": 20,
+      "linked": 2,
+      "link_command_s": 0.053818,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.351982,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.158233,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 1,
+          "duration_s": 0.149867,
+          "link_command_s": 0.002826,
+          "linked": true,
+          "name": "gfx_ultra",
+          "reused": 1,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.206262,
+          "link_command_s": 0.050992,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.144391,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.135145,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "one_header_content_edit",
+      "jobs": 2,
+      "repeat": 1,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 2.833331,
+      "max_child_rss_kib": 134984,
+      "exit": 0,
+      "compiled": 2,
+      "reused": 19,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.356362,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.168623,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 1,
+          "duration_s": 1.052885,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 1,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 1,
+          "duration_s": 0.887301,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 0,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.162497,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.146036,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "deleted_executable_relink",
+      "jobs": 2,
+      "repeat": 1,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.284774,
+      "max_child_rss_kib": 25844,
+      "exit": 0,
+      "compiled": 0,
+      "reused": 21,
+      "linked": 1,
+      "link_command_s": 0.063637,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.391042,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.170443,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.148511,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.214986,
+          "link_command_s": 0.063637,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.145678,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.151429,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "corrupt_object_recompile",
+      "jobs": 2,
+      "repeat": 1,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.324627,
+      "max_child_rss_kib": 25820,
+      "exit": 0,
+      "compiled": 1,
+      "reused": 20,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.378352,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 1,
+          "duration_s": 0.218539,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 9,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.160198,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.168636,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.165187,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.170617,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "legacy_uboot_package",
+      "jobs": 2,
+      "repeat": 1,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "pack",
+        "bench_app"
+      ],
+      "wall_s": 0.092172,
+      "max_child_rss_kib": 21384,
+      "exit": 0,
+      "package_sha256": "0f4b3f461b3c33c957be020b8ca31d3be62c53e5f4357a7d5a52a7eefe2a039c",
+      "package_bytes": 18036
+    },
+    {
+      "scenario": "clean_outputs",
+      "jobs": 2,
+      "repeat": 2,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 12.409819,
+      "max_child_rss_kib": 219680,
+      "exit": 0,
+      "compiled": 21,
+      "reused": 0,
+      "linked": 6,
+      "link_command_s": 0.188,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769",
+        "bench_app": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 6,
+          "duration_s": 2.503865,
+          "link_command_s": 0.002801,
+          "linked": true,
+          "name": "ucl",
+          "reused": 0,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 10,
+          "duration_s": 5.094887,
+          "link_command_s": 0.003504,
+          "linked": true,
+          "name": "ultra_core",
+          "reused": 0,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 2,
+          "duration_s": 1.079683,
+          "link_command_s": 0.003195,
+          "linked": true,
+          "name": "gfx_ultra",
+          "reused": 0,
+          "sha256": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 1,
+          "duration_s": 0.973468,
+          "link_command_s": 0.057093,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 0,
+          "sha256": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 1,
+          "duration_s": 2.019287,
+          "link_command_s": 0.062329,
+          "linked": true,
+          "name": "core_tests",
+          "reused": 0,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 1,
+          "duration_s": 0.673824,
+          "link_command_s": 0.059078,
+          "linked": true,
+          "name": "ucl_tests",
+          "reused": 0,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "no_change",
+      "jobs": 2,
+      "repeat": 2,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.207562,
+      "max_child_rss_kib": 25732,
+      "exit": 0,
+      "compiled": 0,
+      "reused": 21,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769",
+        "bench_app": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.358838,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.164821,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.126695,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.18577,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.165736,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.145018,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "one_source_edit",
+      "jobs": 2,
+      "repeat": 2,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.233169,
+      "max_child_rss_kib": 26296,
+      "exit": 0,
+      "compiled": 1,
+      "reused": 20,
+      "linked": 2,
+      "link_command_s": 0.05504,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.356865,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.165238,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 1,
+          "duration_s": 0.151913,
+          "link_command_s": 0.00232,
+          "linked": true,
+          "name": "gfx_ultra",
+          "reused": 1,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.212796,
+          "link_command_s": 0.05272,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.147262,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.137247,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "one_header_content_edit",
+      "jobs": 2,
+      "repeat": 2,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 2.752024,
+      "max_child_rss_kib": 135084,
+      "exit": 0,
+      "compiled": 2,
+      "reused": 19,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.342686,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.16,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 1,
+          "duration_s": 1.058649,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 1,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 1,
+          "duration_s": 0.846266,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 0,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.14549,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.135156,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "deleted_executable_relink",
+      "jobs": 2,
+      "repeat": 2,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.185186,
+      "max_child_rss_kib": 25816,
+      "exit": 0,
+      "compiled": 0,
+      "reused": 21,
+      "linked": 1,
+      "link_command_s": 0.055268,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.346381,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.15317,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.119002,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.205632,
+          "link_command_s": 0.055268,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.154097,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.145134,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "corrupt_object_recompile",
+      "jobs": 2,
+      "repeat": 2,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.149591,
+      "max_child_rss_kib": 25836,
+      "exit": 0,
+      "compiled": 1,
+      "reused": 20,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.349774,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 1,
+          "duration_s": 0.191666,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 9,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.119032,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.148759,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.143064,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.135772,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "legacy_uboot_package",
+      "jobs": 2,
+      "repeat": 2,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "pack",
+        "bench_app"
+      ],
+      "wall_s": 0.074902,
+      "max_child_rss_kib": 21428,
+      "exit": 0,
+      "package_sha256": "923a4349771733d3aa72382346959900dce72cbb2cfb095961d4347ac7c19467",
+      "package_bytes": 18032
+    },
+    {
+      "scenario": "clean_outputs",
+      "jobs": 2,
+      "repeat": 3,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 12.773046,
+      "max_child_rss_kib": 219608,
+      "exit": 0,
+      "compiled": 21,
+      "reused": 0,
+      "linked": 6,
+      "link_command_s": 0.184,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769",
+        "bench_app": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 6,
+          "duration_s": 2.542626,
+          "link_command_s": 0.003927,
+          "linked": true,
+          "name": "ucl",
+          "reused": 0,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 10,
+          "duration_s": 5.431984,
+          "link_command_s": 0.003484,
+          "linked": true,
+          "name": "ultra_core",
+          "reused": 0,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 2,
+          "duration_s": 1.06011,
+          "link_command_s": 0.002411,
+          "linked": true,
+          "name": "gfx_ultra",
+          "reused": 0,
+          "sha256": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 1,
+          "duration_s": 0.929161,
+          "link_command_s": 0.066347,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 0,
+          "sha256": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 1,
+          "duration_s": 2.098588,
+          "link_command_s": 0.054916,
+          "linked": true,
+          "name": "core_tests",
+          "reused": 0,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 1,
+          "duration_s": 0.647392,
+          "link_command_s": 0.052915,
+          "linked": true,
+          "name": "ucl_tests",
+          "reused": 0,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "no_change",
+      "jobs": 2,
+      "repeat": 3,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.142268,
+      "max_child_rss_kib": 25900,
+      "exit": 0,
+      "compiled": 0,
+      "reused": 21,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769",
+        "bench_app": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.349491,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.163847,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.122301,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "eb8ec048cd208eabeced943be3fd960496dae1af340556e0faaa8e4d0d5d7769"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.153241,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "c7b6c409b570bb5f6cab07f27cdf49726b9a855d3dd2b666d6330003b898f0b2"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.144079,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.147865,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "one_source_edit",
+      "jobs": 2,
+      "repeat": 3,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.302479,
+      "max_child_rss_kib": 26236,
+      "exit": 0,
+      "compiled": 1,
+      "reused": 20,
+      "linked": 2,
+      "link_command_s": 0.065656,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.364487,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.170338,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 1,
+          "duration_s": 0.174041,
+          "link_command_s": 0.002328,
+          "linked": true,
+          "name": "gfx_ultra",
+          "reused": 1,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.246418,
+          "link_command_s": 0.063328,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.145531,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.137014,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "one_header_content_edit",
+      "jobs": 2,
+      "repeat": 3,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 2.99288,
+      "max_child_rss_kib": 135008,
+      "exit": 0,
+      "compiled": 2,
+      "reused": 19,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.3471,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.179834,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 1,
+          "duration_s": 1.127746,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 1,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 1,
+          "duration_s": 0.909421,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 0,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.153005,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.214056,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "deleted_executable_relink",
+      "jobs": 2,
+      "repeat": 3,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.29351,
+      "max_child_rss_kib": 25340,
+      "exit": 0,
+      "compiled": 0,
+      "reused": 21,
+      "linked": 1,
+      "link_command_s": 0.052736,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.386791,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 0,
+          "duration_s": 0.182628,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 10,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.139354,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.214016,
+          "link_command_s": 0.052736,
+          "linked": true,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.16087,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.144703,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "corrupt_object_recompile",
+      "jobs": 2,
+      "repeat": 3,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "build",
+        "core_tests",
+        "ucl_tests",
+        "bench_app"
+      ],
+      "wall_s": 1.170594,
+      "max_child_rss_kib": 25764,
+      "exit": 0,
+      "compiled": 1,
+      "reused": 20,
+      "linked": 0,
+      "link_command_s": 0.0,
+      "artifacts": {
+        "ucl": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d",
+        "ultra_core": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad",
+        "gfx_ultra": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5",
+        "bench_app": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566",
+        "core_tests": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5",
+        "ucl_tests": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+      },
+      "modules": [
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl/libucl.a",
+          "compiled": 0,
+          "duration_s": 0.346746,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl",
+          "reused": 6,
+          "sha256": "4c90218f34f24c4c94eb9640e0debabb66c468f3d8c9e71b66c6129a0707d77d"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ultra_core/libultra_core.a",
+          "compiled": 1,
+          "duration_s": 0.189104,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ultra_core",
+          "reused": 9,
+          "sha256": "cd0bd4c480247174fe33cedcd9803e8d96e399715bab32a76381346cf90627ad"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/gfx_ultra/libgfx_ultra.a",
+          "compiled": 0,
+          "duration_s": 0.127622,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "gfx_ultra",
+          "reused": 2,
+          "sha256": "0f8d57c8445b79505487db190e84e27a1e74054777889d30b132ae499bb0f7c5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/bench_app/bench_app",
+          "compiled": 0,
+          "duration_s": 0.149572,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "bench_app",
+          "reused": 1,
+          "sha256": "899ec4173b2112d078989423c63bcd64f5f483a590b1ec5ab4eb13f9c4c3c566"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/core_tests/core_tests",
+          "compiled": 0,
+          "duration_s": 0.152973,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "core_tests",
+          "reused": 1,
+          "sha256": "4e7e477de3e97004fd4bbd615b3afbf49ec55fd412af54605d5a0866aa5bfad5"
+        },
+        {
+          "artifact": "/tmp/ultra-build-matrix-ur9xsug4/actions/ucl_tests/ucl_tests",
+          "compiled": 0,
+          "duration_s": 0.139296,
+          "link_command_s": 0.0,
+          "linked": false,
+          "name": "ucl_tests",
+          "reused": 1,
+          "sha256": "bd7c23aa51c6b8b4939c12d44aefd60d6ce632299a94b9264d11a255f0381747"
+        }
+      ]
+    },
+    {
+      "scenario": "legacy_uboot_package",
+      "jobs": 2,
+      "repeat": 3,
+      "command": [
+        "/usr/local/bin/python3",
+        "/home/user/ultra-framework/tools/uboot/uboot.py",
+        "--root",
+        "/tmp/ultra-build-matrix-ur9xsug4/project",
+        "--out",
+        "/tmp/ultra-build-matrix-ur9xsug4/actions",
+        "--jobs",
+        "2",
+        "pack",
+        "bench_app"
+      ],
+      "wall_s": 0.08004,
+      "max_child_rss_kib": 21420,
+      "exit": 0,
+      "package_sha256": "d3057bfad4460ccf29439e5785e14e0ce8b9954824d913b7cc2cd53039199be1",
+      "package_bytes": 18037
+    }
+  ],
+  "runtime_validations": [
+    {
+      "jobs": 1,
+      "repeat": 1,
+      "name": "core_tests",
+      "exit": 0,
+      "tail": [
+        "[INF app] memory audit: no leaks (1 allocations tracked)",
+        "[INF app] shutdown complete after 30 ms (exit=0)",
+        "ALL CORE TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 1,
+      "repeat": 1,
+      "name": "ucl_tests",
+      "exit": 0,
+      "tail": [
+        "[live probe] os=linux gpu_renderer=\"llvmpipe (LLVM 19.1.7, 256 bits)\" chosen_backend=dawn-vulkan probe_ok=true",
+        "ALL UCL TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 1,
+      "repeat": 1,
+      "name": "bench_app",
+      "exit": 0,
+      "tail": [
+        "ALL GFX TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 1,
+      "repeat": 2,
+      "name": "core_tests",
+      "exit": 0,
+      "tail": [
+        "[INF app] memory audit: no leaks (1 allocations tracked)",
+        "[INF app] shutdown complete after 34 ms (exit=0)",
+        "ALL CORE TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 1,
+      "repeat": 2,
+      "name": "ucl_tests",
+      "exit": 0,
+      "tail": [
+        "[live probe] os=linux gpu_renderer=\"llvmpipe (LLVM 19.1.7, 256 bits)\" chosen_backend=dawn-vulkan probe_ok=true",
+        "ALL UCL TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 1,
+      "repeat": 2,
+      "name": "bench_app",
+      "exit": 0,
+      "tail": [
+        "ALL GFX TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 1,
+      "repeat": 3,
+      "name": "core_tests",
+      "exit": 0,
+      "tail": [
+        "[INF app] memory audit: no leaks (1 allocations tracked)",
+        "[INF app] shutdown complete after 30 ms (exit=0)",
+        "ALL CORE TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 1,
+      "repeat": 3,
+      "name": "ucl_tests",
+      "exit": 0,
+      "tail": [
+        "[live probe] os=linux gpu_renderer=\"llvmpipe (LLVM 19.1.7, 256 bits)\" chosen_backend=dawn-vulkan probe_ok=true",
+        "ALL UCL TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 1,
+      "repeat": 3,
+      "name": "bench_app",
+      "exit": 0,
+      "tail": [
+        "ALL GFX TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 2,
+      "repeat": 1,
+      "name": "core_tests",
+      "exit": 0,
+      "tail": [
+        "[INF app] memory audit: no leaks (1 allocations tracked)",
+        "[INF app] shutdown complete after 30 ms (exit=0)",
+        "ALL CORE TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 2,
+      "repeat": 1,
+      "name": "ucl_tests",
+      "exit": 0,
+      "tail": [
+        "[live probe] os=linux gpu_renderer=\"llvmpipe (LLVM 19.1.7, 256 bits)\" chosen_backend=dawn-vulkan probe_ok=true",
+        "ALL UCL TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 2,
+      "repeat": 1,
+      "name": "bench_app",
+      "exit": 0,
+      "tail": [
+        "ALL GFX TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 2,
+      "repeat": 2,
+      "name": "core_tests",
+      "exit": 0,
+      "tail": [
+        "[INF app] memory audit: no leaks (1 allocations tracked)",
+        "[INF app] shutdown complete after 27 ms (exit=0)",
+        "ALL CORE TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 2,
+      "repeat": 2,
+      "name": "ucl_tests",
+      "exit": 0,
+      "tail": [
+        "[live probe] os=linux gpu_renderer=\"llvmpipe (LLVM 19.1.7, 256 bits)\" chosen_backend=dawn-vulkan probe_ok=true",
+        "ALL UCL TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 2,
+      "repeat": 2,
+      "name": "bench_app",
+      "exit": 0,
+      "tail": [
+        "ALL GFX TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 2,
+      "repeat": 3,
+      "name": "core_tests",
+      "exit": 0,
+      "tail": [
+        "[INF app] memory audit: no leaks (1 allocations tracked)",
+        "[INF app] shutdown complete after 30 ms (exit=0)",
+        "ALL CORE TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 2,
+      "repeat": 3,
+      "name": "ucl_tests",
+      "exit": 0,
+      "tail": [
+        "[live probe] os=linux gpu_renderer=\"llvmpipe (LLVM 19.1.7, 256 bits)\" chosen_backend=dawn-vulkan probe_ok=true",
+        "ALL UCL TESTS PASSED"
+      ]
+    },
+    {
+      "jobs": 2,
+      "repeat": 3,
+      "name": "bench_app",
+      "exit": 0,
+      "tail": [
+        "ALL GFX TESTS PASSED"
+      ]
+    }
+  ]
+}

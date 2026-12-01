@@ -13,6 +13,10 @@ Environment: Debian 13/Linux x86_64, GCC14.2, Python3.13.18, 2 vCPU, ~1.94GiB RA
 
 No before/after speedup is claimed from these observations. Child ru_maxrss is the largest child high-water mark, **not sum of concurrent processes** or peak total process-tree RSS.
 
-## Required measured scenarios
+## Current controlled results
 
-A dedicated reproducible fixture should separately record clean, no-change, one-source edit, one-header/API edit, cache hit/miss, deleted artifact restoration, parallel jobs=1/2 (4+ only on real resources), link/package time and output hash. Include repeated samples and medians; record command, baseline/result commit and flags. Never compare against historical numbers on a different project/host. No claim of hermetic or cross-host reproducibility from same-host byte identity alone.
+See [MEASUREMENTS-2026-12-01.md](MEASUREMENTS-2026-12-01.md): 42 commands on a clean committed tree, 3 repetitions per jobs=1/2 scenario, actual source/header/output recovery and link/package counters. All six clean native builds have identical artifacts; two independent 494-object full SDK builds also have identical tar bytes at fixed epoch. No cross-host/MSV or old-UBuild speedup claim.
+
+## Measurement contract
+
+The committed dedicated driver separately records clean, no-change, one-source edit, one-header/API edit, cache hit/miss, deleted artifact restoration, parallel jobs=1/2 (4+ only on real resources), link/package time and output hash. Include repeated samples and medians; record command, baseline/result commit and flags. Never compare against historical numbers on a different project/host. No claim of hermetic or cross-host reproducibility from same-host byte identity alone.

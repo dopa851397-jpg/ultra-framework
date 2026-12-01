@@ -34,3 +34,5 @@ No total assertion count is invented for C++ suites that do not publish one. Pyt
 The original 19 build regressions produced 12 failures/3 errors, redirect tests 5 failures, first native E2E 1 I/O failure, and six original registry tests 5 failures before fixes. These red logs remain under evidence alongside final results. Full reports: PHASE-E1-BUILD-GATES, PHASE-E3-NATIVE-COMPILER, PHASE-E4-SDK.
 
 CI definitions now include these tool suites, but no new GitHub CI was executed. Full SDK flow requires a real ICU checkout and is not replaced by the small cache fixture tests. Python3.8 **grammar** checked for new Python files; Python3.8/Ubuntu20.04 runtime not executed locally.
+
+All 71 Python tests, eight runtime suites, native example and a fresh full SDK flow were rerun at clean functional commit `a1408eef1dbd16ac8b3c9b1a0c95f7c6bed04167`. `validation-commit.json` and `validated-*.log/json` capture that final pass. Later changes in the delivery commit are documentation/evidence only. Raw terminal logs may have trailing whitespace removed in their committed text copies; no result lines are discarded.

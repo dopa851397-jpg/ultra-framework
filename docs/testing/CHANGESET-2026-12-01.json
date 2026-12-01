@@ -1,0 +1,556 @@
+{
+  "baseline": "447fab7e5d8a2ea6631cbb1bc0087a0de100d9d6",
+  "functional_commit": "a1408eef1dbd16ac8b3c9b1a0c95f7c6bed04167",
+  "files": [
+    {
+      "path": ".github/workflows/github-actions-ucl.yml",
+      "change": "M",
+      "purpose": "Configure actual test/ELF/compiler/SDK gates; not evidence of a new remote CI run"
+    },
+    {
+      "path": ".gitignore",
+      "change": "M",
+      "purpose": "Ignore generated Python files while preserving required docs/build documents"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "change": "A",
+      "purpose": "Current evidence-based engineering/reproduction/test/roadmap/report documentation; preserve historical scope"
+    },
+    {
+      "path": "README.md",
+      "change": "M",
+      "purpose": "Current evidence-based engineering/reproduction/test/roadmap/report documentation; preserve historical scope"
+    },
+    {
+      "path": "THIRD-PARTY-NOTICES.md",
+      "change": "M",
+      "purpose": "Correct dependency/license scope; explicit profiles; no unreviewed dependency removals"
+    },
+    {
+      "path": "apps/native-static/hello.ultra.html",
+      "change": "A",
+      "purpose": "Opt-in typed-constant native compiler input, not a web-compatibility claim"
+    },
+    {
+      "path": "compiler/__init__.py",
+      "change": "A",
+      "purpose": "Native-static-v0 compiler: bounded source parsing, typed IR/folding, scene/C++ emission or driver integration"
+    },
+    {
+      "path": "compiler/ultra/__init__.py",
+      "change": "A",
+      "purpose": "Native-static-v0 compiler: bounded source parsing, typed IR/folding, scene/C++ emission or driver integration"
+    },
+    {
+      "path": "compiler/ultra/codegen.py",
+      "change": "A",
+      "purpose": "Native-static-v0 compiler: bounded source parsing, typed IR/folding, scene/C++ emission or driver integration"
+    },
+    {
+      "path": "compiler/ultra/driver.py",
+      "change": "A",
+      "purpose": "Native-static-v0 compiler: bounded source parsing, typed IR/folding, scene/C++ emission or driver integration"
+    },
+    {
+      "path": "compiler/ultra/expressions.py",
+      "change": "A",
+      "purpose": "Native-static-v0 compiler: bounded source parsing, typed IR/folding, scene/C++ emission or driver integration"
+    },
+    {
+      "path": "compiler/ultra/frontend.py",
+      "change": "A",
+      "purpose": "Native-static-v0 compiler: bounded source parsing, typed IR/folding, scene/C++ emission or driver integration"
+    },
+    {
+      "path": "compiler/ultra/model.py",
+      "change": "A",
+      "purpose": "Native-static-v0 compiler: bounded source parsing, typed IR/folding, scene/C++ emission or driver integration"
+    },
+    {
+      "path": "compiler/ultra/optimizer.py",
+      "change": "A",
+      "purpose": "Native-static-v0 compiler: bounded source parsing, typed IR/folding, scene/C++ emission or driver integration"
+    },
+    {
+      "path": "compiler/ultra/scene.py",
+      "change": "A",
+      "purpose": "Native-static-v0 compiler: bounded source parsing, typed IR/folding, scene/C++ emission or driver integration"
+    },
+    {
+      "path": "compiler/ultra/semantics.py",
+      "change": "A",
+      "purpose": "Native-static-v0 compiler: bounded source parsing, typed IR/folding, scene/C++ emission or driver integration"
+    },
+    {
+      "path": "docs/REPORT-2026-12-01-FOUNDATION.md",
+      "change": "A",
+      "purpose": "Current evidence-based engineering/reproduction/test/roadmap/report documentation; preserve historical scope"
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "change": "A",
+      "purpose": "Current evidence-based engineering/reproduction/test/roadmap/report documentation; preserve historical scope"
+    },
+    {
+      "path": "docs/ULTRA-ENGINEERING-STATUS.md",
+      "change": "A",
+      "purpose": "Current evidence-based engineering/reproduction/test/roadmap/report documentation; preserve historical scope"
+    },
+    {
+      "path": "docs/adr/ADR-006-ios-wkwebview.md",
+      "change": "M",
+      "purpose": "Incremental boundaries and explicit supersession; no final WebView product or fake UltraCC claim"
+    },
+    {
+      "path": "docs/architecture/ULTRA-SYSTEM.md",
+      "change": "A",
+      "purpose": "Incremental boundaries and explicit supersession; no final WebView product or fake UltraCC claim"
+    },
+    {
+      "path": "docs/architecture/decisions/0001-evidence-and-upstream-boundaries.md",
+      "change": "A",
+      "purpose": "Incremental boundaries and explicit supersession; no final WebView product or fake UltraCC claim"
+    },
+    {
+      "path": "docs/architecture/decisions/0002-ios-no-webview-product.md",
+      "change": "A",
+      "purpose": "Incremental boundaries and explicit supersession; no final WebView product or fake UltraCC claim"
+    },
+    {
+      "path": "docs/architecture/decisions/0003-native-static-compiler-slice.md",
+      "change": "A",
+      "purpose": "Incremental boundaries and explicit supersession; no final WebView product or fake UltraCC claim"
+    },
+    {
+      "path": "docs/architecture/decisions/0004-explicit-sdk-and-native-closures.md",
+      "change": "A",
+      "purpose": "Incremental boundaries and explicit supersession; no final WebView product or fake UltraCC claim"
+    },
+    {
+      "path": "docs/assets/native-static-v0.png",
+      "change": "A",
+      "purpose": "Actual native program framebuffer screenshot converted from PPM to PNG for the report"
+    },
+    {
+      "path": "docs/benchmarks/MEASUREMENTS-2026-12-01.md",
+      "change": "A",
+      "purpose": "Reproducible measurement commands, raw sample interpretation and limits"
+    },
+    {
+      "path": "docs/benchmarks/README.md",
+      "change": "A",
+      "purpose": "Reproducible measurement commands, raw sample interpretation and limits"
+    },
+    {
+      "path": "docs/build/INCREMENTAL-ACTIONS.md",
+      "change": "A",
+      "purpose": "Current evidence-based engineering/reproduction/test/roadmap/report documentation; preserve historical scope"
+    },
+    {
+      "path": "docs/build/REPRODUCING.md",
+      "change": "A",
+      "purpose": "Current evidence-based engineering/reproduction/test/roadmap/report documentation; preserve historical scope"
+    },
+    {
+      "path": "docs/dependencies/INVENTORY-2026-12-01.json",
+      "change": "A",
+      "purpose": "Correct dependency/license scope; explicit profiles; no unreviewed dependency removals"
+    },
+    {
+      "path": "docs/language/NATIVE-STATIC-V0.md",
+      "change": "A",
+      "purpose": "Versioned implemented grammar/types/layout and resource-limit contract"
+    },
+    {
+      "path": "docs/reference/Ultra_Master_Reference.md",
+      "change": "A",
+      "purpose": "Exact user-supplied reference, retained as requirements not implementation evidence"
+    },
+    {
+      "path": "docs/security/REDIRECT-BOUNDARY-2026-12-01.md",
+      "change": "A",
+      "purpose": "Document reproduced security defects, repairs/tests and remaining trust/isolation limits"
+    },
+    {
+      "path": "docs/security/REGISTRY-BOUNDARY-2026-12-01.md",
+      "change": "A",
+      "purpose": "Document reproduced security defects, repairs/tests and remaining trust/isolation limits"
+    },
+    {
+      "path": "docs/testing/CHANGESET-2026-12-01.json",
+      "change": "A",
+      "purpose": "Current evidence-based engineering/reproduction/test/roadmap/report documentation; preserve historical scope"
+    },
+    {
+      "path": "docs/testing/PHASE-E1-BUILD-GATES.md",
+      "change": "A",
+      "purpose": "Current evidence-based engineering/reproduction/test/roadmap/report documentation; preserve historical scope"
+    },
+    {
+      "path": "docs/testing/PHASE-E3-NATIVE-COMPILER.md",
+      "change": "A",
+      "purpose": "Current evidence-based engineering/reproduction/test/roadmap/report documentation; preserve historical scope"
+    },
+    {
+      "path": "docs/testing/PHASE-E4-SDK.md",
+      "change": "A",
+      "purpose": "Current evidence-based engineering/reproduction/test/roadmap/report documentation; preserve historical scope"
+    },
+    {
+      "path": "docs/testing/README.md",
+      "change": "A",
+      "purpose": "Current evidence-based engineering/reproduction/test/roadmap/report documentation; preserve historical scope"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/after-build-gates-runtime.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/after-build-gates-runtime.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/baseline-graphics.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/baseline-graphics.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/baseline-hello-build.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/baseline-hello-report.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/baseline-hello-run.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/baseline-msv-binary.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/baseline-runtime-command.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/baseline-runtime.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/baseline-runtime.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/baseline-ubuild-defects.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/compiler-e2e-before.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/environment.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/final-compiler-tests.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/final-hello-build.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/final-hello-report.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/final-hello-run.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/final-msv-host.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/final-runtime.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/final-runtime.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/final-sdk-tool-tests.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/final-strict-wayland.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/final-ubuild-tests.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/github-ci-baseline.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/native-example-compile.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/native-example-run.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/redirect-security-after.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/redirect-security-after.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/redirect-security-before.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/registry-safety-before.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/sdk-flow-safe.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/sdk-pack.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/sdk-repro-a.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/sdk-repro-b.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/sdk-repro.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/ubuild-benchmark-final.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/ubuild-benchmark-final.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/ubuild-final.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/ubuild-regressions-before.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/validated-compiler.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/validated-native-example.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/validated-runtime.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/validated-runtime.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/validated-sdk-flow.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/validated-sdk.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/validated-ubuild.log",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "docs/testing/evidence/2026-12-01/validation-commit.json",
+      "change": "A",
+      "purpose": "Preserved observed command results, failures, environment or measurements; not product runtime code"
+    },
+    {
+      "path": "gfx/src/framebuffer.cpp",
+      "change": "M",
+      "purpose": "Report real buffered framebuffer write/close errors, with /dev/full regression"
+    },
+    {
+      "path": "gfx/tests/gfx_tests.cpp",
+      "change": "M",
+      "purpose": "Report real buffered framebuffer write/close errors, with /dev/full regression"
+    },
+    {
+      "path": "net/src/http.cpp",
+      "change": "M",
+      "purpose": "Real redirect-origin credential boundary and fixture skip/Python3.8 compatibility regressions"
+    },
+    {
+      "path": "net/tests/fixtures/local_servers.py",
+      "change": "M",
+      "purpose": "Real redirect-origin credential boundary and fixture skip/Python3.8 compatibility regressions"
+    },
+    {
+      "path": "net/tests/net_tests.cpp",
+      "change": "M",
+      "purpose": "Real redirect-origin credential boundary and fixture skip/Python3.8 compatibility regressions"
+    },
+    {
+      "path": "tests/compiler/test_native_e2e.py",
+      "change": "A",
+      "purpose": "Real frontend/type/negative/property and ELF/pixel/package E2E regression coverage"
+    },
+    {
+      "path": "tests/compiler/test_pipeline.py",
+      "change": "A",
+      "purpose": "Real frontend/type/negative/property and ELF/pixel/package E2E regression coverage"
+    },
+    {
+      "path": "tests/sdk/sdk_flow_test.sh",
+      "change": "M",
+      "purpose": "Actual cache/closure/link/registry regressions and fresh real runtime SDK install/build/run flow"
+    },
+    {
+      "path": "tests/sdk/test_registry_safety.py",
+      "change": "A",
+      "purpose": "Actual cache/closure/link/registry regressions and fresh real runtime SDK install/build/run flow"
+    },
+    {
+      "path": "tests/sdk/test_sdk_tools.py",
+      "change": "A",
+      "purpose": "Actual cache/closure/link/registry regressions and fresh real runtime SDK install/build/run flow"
+    },
+    {
+      "path": "tests/ubuild/test_gates.py",
+      "change": "A",
+      "purpose": "Real GCC/ar/ELF correctness, invalidation, recovery and truthful test/release gate regressions"
+    },
+    {
+      "path": "tests/ubuild/test_incremental.py",
+      "change": "A",
+      "purpose": "Real GCC/ar/ELF correctness, invalidation, recovery and truthful test/release gate regressions"
+    },
+    {
+      "path": "tools/audit-glibc-symbols.sh",
+      "change": "M",
+      "purpose": "Fail closed on missing/non-final-ELF/archive/objdump errors"
+    },
+    {
+      "path": "tools/benchmarks/ubuild_matrix.py",
+      "change": "A",
+      "purpose": "Repeated measurements on copies of real core/UCL/GFX sources; never edits working source"
+    },
+    {
+      "path": "tools/registry/registry.py",
+      "change": "M",
+      "purpose": "Constrain archive/manifest/ID paths; reject empty verification and receipt-only trust"
+    },
+    {
+      "path": "tools/sdk/integrity.py",
+      "change": "A",
+      "purpose": "Explicit application SDK dependency closure, strict shared link, license payloads and safe file-map integrity"
+    },
+    {
+      "path": "tools/sdk/pack_sdk.py",
+      "change": "M",
+      "purpose": "Explicit application SDK dependency closure, strict shared link, license payloads and safe file-map integrity"
+    },
+    {
+      "path": "tools/uboot/actions.py",
+      "change": "A",
+      "purpose": "Per-TU content/tool/input/output correctness; explicit skip/timeout gates and measurable actual link actions"
+    },
+    {
+      "path": "tools/uboot/uboot.py",
+      "change": "M",
+      "purpose": "Per-TU content/tool/input/output correctness; explicit skip/timeout gates and measurable actual link actions"
+    },
+    {
+      "path": "tools/ultra/sdk_actions.py",
+      "change": "A",
+      "purpose": "Opt-in native compiler command; dependency-aware SDK app cache and verified outputs"
+    },
+    {
+      "path": "tools/ultra/ultra",
+      "change": "M",
+      "purpose": "Opt-in native compiler command; dependency-aware SDK app cache and verified outputs"
+    },
+    {
+      "path": "tools/ultrapack/ultrapack.py",
+      "change": "M",
+      "purpose": "Package only the current, hashed UBuild object manifest rather than stale objects"
+    }
+  ]
+}

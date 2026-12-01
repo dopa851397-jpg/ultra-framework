@@ -38,3 +38,7 @@ Evidence: `sdk-pack.log`, `sdk-flow-safe.log`, `final-sdk-tool-tests.log`, `regi
 ## Limits
 
 SDKs built here require this host's ABI and system OpenSSL/X11/Wayland/Vulkan dependencies. No ABI/MSV release certification. Full SDK profiles still use the conservative superset; only the explicit native-static compiler profile selects a smaller runtime closure. Legacy CLI shared app packages do not yet bundle a relocatable SDK shared library. Registry remains unsigned, not a dependency solver/lockfile or trusted publisher channel. No vulnerability clearance or complete transitive/artifact SBOM. Engine SDK verifier/build pipeline was not run locally. Ultra license remains an owner decision; no release/push/remote CI took place.
+
+## Clean-commit follow-up
+
+On `a1408eef1dbd16ac8b3c9b1a0c95f7c6bed04167`, two new full SDK builds with fixed epoch produced identical 12,153,384-byte tar archives, SHA256 `ef3bbed06e3d3ed3601031f90172e0c3f74563c489fbcb19fafb2956738a8f8f`; wall157.32/157.56s. These contain the corrected current notices, so their size/hash differs from the earlier observational package above. A new local registry and fresh home then repeated the **32/0** full flow using this exact package. See benchmarks/MEASUREMENTS-2026-12-01.md, sdk-repro.json and validated-sdk-flow.log. Same-host reproducibility is established for this pinned input set; cross-host remains untested.
