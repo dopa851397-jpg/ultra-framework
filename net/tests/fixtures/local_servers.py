@@ -133,7 +133,7 @@ class Handler(BaseHTTPRequestHandler):
                              for k in ("Authorization", "Cookie", "Cookie2", "Proxy-Authorization", "X-Probe")) + "\n"
             self._send(200, body.encode())
         elif p.startswith("/redirect-auth-"):
-            kind = p.removeprefix("/redirect-auth-")
+            kind = p[len("/redirect-auth-"):]
             locations = {
                 "same": "/echo-auth",
                 "host": f"http://localhost:{http_port}/echo-auth",

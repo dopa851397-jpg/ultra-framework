@@ -1,0 +1,15 @@
+[INF app] Ultra Framework 0.1.0 — build source
+[INF app] app_id=com.ultra.hello headless=true renderer_root=/home/user/.cache/ultra-audit/my-web-renderer
+[INF ucl] capabilities: os=linux vulkan=yes d3d12=no metal=no webgpu=yes
+[INF ucl] backend selected: dawn-vulkan (rejected alternatives: 0)
+[INF app] initialize complete: workers=2 phase=initialized
+[INF app] event loop starting (windowed=no)
+[INF hello] ICU 78.2.0 | common data: loaded | ar(1234.5) => '١٬٢٣٤٫٥' => OK
+[js·log] hello from Ultra JS — sum(1..10) = 55
+[INF hello] JS QuickJS 2024-01-13 — marker=ULTRA_JS_OK exceptions=OK
+[INF hello] frame rendered -> build/final-hello/ultra-frame.ppm (691215 bytes) backend=dawn-vulkan
+[INF app] event loop finished (frames=0)
+[INF app] memory: peak=921600 B live=0 B tracked_now=0 B allocs=1733 frees=1733 rss=57221120 B
+[INF app] memory audit: no leaks (1733 allocations tracked)
+[INF app] shutdown complete after 49 ms (exit=0)
+[hello-ultra] RESULT: PASS (loop_rc=0, report=build/final-hello/ultra-report.json)

@@ -1,0 +1,144 @@
+{
+  "failed": 0,
+  "partial": 1,
+  "passed": 7,
+  "skipped": 0,
+  "tests": [
+    {
+      "duration_s": 0.053,
+      "exit": 0,
+      "name": "core_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "[INF app] app_id=ultra.core.test headless=true renderer_root=/home/user/my-web-renderer",
+        "[INF ucl] capabilities: os=linux vulkan=yes d3d12=no metal=no webgpu=yes",
+        "[INF ucl] backend selected: dawn-vulkan (rejected alternatives: 0)",
+        "[INF app] initialize complete: workers=2 phase=initialized",
+        "[INF app] event loop starting (windowed=no)",
+        "[INF app] event loop finished (frames=0)",
+        "[INF app] memory: peak=4096 B live=0 B tracked_now=0 B allocs=1 frees=1 rss=54636544 B",
+        "[INF app] memory audit: no leaks (1 allocations tracked)",
+        "[INF app] shutdown complete after 28 ms (exit=0)",
+        "ALL CORE TESTS PASSED"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 0.003,
+      "exit": 0,
+      "name": "gfx_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "ALL GFX TESTS PASSED"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 0.048,
+      "exit": 0,
+      "name": "gfxvulkan_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "[INF gfxvulkan] device: 'llvmpipe (LLVM 19.1.7, 256 bits)' api=1.4.305 vendor=0x10005 type=4 lavapipe=yes queue_family=0",
+        "[t] device='llvmpipe (LLVM 19.1.7, 256 bits)' api=1.4.305 type=4 lavapipe=yes qfamily=0",
+        "[t] triangle pixels (angle=0.35): 760",
+        "[t] differing bytes between angles: 3141",
+        "14 check(s), 0 failure(s)"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 0.162,
+      "exit": 0,
+      "name": "js_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "[t] TestPromises",
+        "[t] TestModules",
+        "[t] TestMemory",
+        "[t] TestTimeLimitAndRecovery",
+        "[t] TestIsolationAndGc",
+        "[t] TestThreadAffinity",
+        "[ERR js] Context called from a foreign thread \u2014 refused (affinity contract)",
+        "[t] TestBindingsLifecycle",
+        "[js\u00b7log] ultra-conformance-suite",
+        "ALL JS ENGINE TESTS PASSED"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 1.328,
+      "exit": 0,
+      "name": "net_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "net_tests: 68 check(s), 0 failure(s), 0 skip(s)"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 0.028,
+      "exit": 0,
+      "name": "ucl_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "[live probe] os=linux gpu_renderer=\"llvmpipe (LLVM 19.1.7, 256 bits)\" chosen_backend=dawn-vulkan probe_ok=true",
+        "ALL UCL TESTS PASSED"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 0.595,
+      "exit": 0,
+      "name": "upal_tests",
+      "ok": false,
+      "skip_reasons": [
+        "wayland: SKIP \u2014 no Wayland session (WAYLAND_DISPLAY unset or refused); nothing verified"
+      ],
+      "status": "PARTIAL",
+      "stderr_tail": [
+        "error: XDG_RUNTIME_DIR is invalid or not set in the environment.",
+        "wayland: SKIP \u2014 no Wayland session (WAYLAND_DISPLAY unset or refused); nothing verified",
+        "[t] X11 session detected \u2014 running real-window checks",
+        "[INF upal] CreateX11: window 0x200001 320x240 depth=24 title='ultra-upal-test'",
+        "[ERR upal] PresentRGB24: image 401x301 larger than window 400x300",
+        "x11: 20 check(s), 0 failure(s)",
+        "upal: x11(xvfb child)=0 wayland=0"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 4.918,
+      "exit": 0,
+      "name": "webrt_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "[ERR webrt] WebSocket connect failed: handshake refused: HTTP 200",
+        "[ERR webrt] localStorage file was corrupt \u2014 renamed to /tmp/ultra-ls-persist-dClgSl/storage.json.corrupt; starting empty",
+        "[ERR webrt] fetch blocked by CORS: ACAO='' origin='null'",
+        "[ERR webrt] fetch blocked by CORS: ACAO='http://example-not-us.com' origin='null'",
+        "[ERR webrt] fetch blocked by CORS preflight: preflight ACAO mismatch",
+        "[ERR webrt] fetch blocked by CORS preflight: preflight ACAO mismatch",
+        "[ERR webrt] fetch blocked by CORS: ACAO='*' origin='null'",
+        "[ERR webrt] fetch: Permission::kNetwork denied by attached policy",
+        "[ERR webrt] ws: Permission::kNetwork denied by attached policy",
+        "95 check(s), 0 failure(s)"
+      ],
+      "stdout_tail": []
+    }
+  ]
+}

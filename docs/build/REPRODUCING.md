@@ -1,4 +1,4 @@
-# Reproduce the inspected native baseline
+# Reproduce the inspected baseline and the implemented foundation
 
 Scope: Linux x86_64, GCC bootstrap. No Node/Bun, GN/Ninja/Clang required for these commands. Upstream V8/Blink use their **separate** pinned build pipeline; do not remove it.
 
@@ -6,7 +6,7 @@ Scope: Linux x86_64, GCC bootstrap. No Node/Bun, GN/Ninja/Clang required for the
 # Debian-family build/test dependencies (development host only)
 sudo apt-get install g++ gcc binutils python3 pkg-config libssl-dev \
   libx11-dev libwayland-dev libxkbcommon-dev libvulkan-dev \
-  mesa-vulkan-drivers xvfb xauth
+  mesa-vulkan-drivers xvfb xauth time
 python3 tools/uboot/uboot.py verify-env
 python3 tools/uboot/uboot.py --jobs 2 test \
   core_tests gfx_tests js_tests ucl_tests net_tests webrt_tests upal_tests gfxvulkan_tests
@@ -32,3 +32,38 @@ For a space-limited audit, sparse-checkout ICU common/i18n/stubdata, `icu/common
 ## Toolchain policy
 
 Current application tooling is Python stdlib + host GCC/binutils. This is not yet a self-hosted Ultra toolchain. Build outputs may depend on host glibc/libstdc++; audit **linked ELF** files, not static archives, before claiming any minimum OS. Reproducible builds must name compiler/sysroot/input versions and actual command lines. No cross-platform claim from Linux flags or #ifdef alone.
+
+## Foundation regression suites + native language command
+
+```sh
+python3 -m unittest discover -s tests/ubuild -v
+python3 -m unittest discover -s tests/compiler -v
+python3 -m unittest discover -s tests/sdk -v
+./ultra compile apps/native-static/hello.ultra.html --profile native-static-v0 \
+  --name hello_native --out build/native-hello --package build/hello-native.tar.gz
+./build/native-hello/hello_native --frame build/native-hello/frame.ppm \
+  --report build/native-hello/run.json --text
+```
+
+The CLI retains `create/build/dev/pack` for the existing JS SDK applications. New `compile` is opt-in and rejects unsupported web features; see ../language/NATIVE-STATIC-V0.md. Old cache schemas invalidate once. UBuild's freshness contract and limitations are in INCREMENTAL-ACTIONS.md.
+
+## Fresh full SDK (not the unit-test fixture SDK)
+
+```sh
+python3 tools/sdk/pack_sdk.py --renderer "$ULTRA_RENDERER_ROOT" --jobs 2 --out-dir build/sdk-validation
+python3 tools/registry/registry.py init build/sdk-registry
+python3 tools/registry/registry.py add build/sdk-registry \
+  build/sdk-validation/ultra-sdk-0.1.0-linux-x64.tar.gz
+ULTRA_HOME="$PWD/build/fresh-sdk-home" ULTRA_REGISTRY="$PWD/build/sdk-registry" \
+  bash tests/sdk/sdk_flow_test.sh
+```
+
+Use a fresh home, not a previous same-version SDK with different bytes; replacement now requires an explicit uninstall. The checked-in historical registry index does not contain its blob, so do not use it as evidence installation from a clean checkout works. No credentials needed for a locally built registry. Do not treat unsigned external registries as authenticated sources.
+
+## Repeatable measurement
+
+```sh
+python3 tools/benchmarks/ubuild_matrix.py --repeats 3 --output build/ubuild-benchmark.json
+```
+
+This copies real core/UCL/GFX sources to a temporary project, runs jobs=1/2 with three repetitions, validates executables, and removes only its temporary tree. It never edits working sources. No kernel cache flush or cross-host claim; inspect the source commit and dirty flag in JSON. GCC remains a temporary developer-side backend. `SOURCE_DATE_EPOCH=0` is set for this controlled fixture, not a claim every existing packaging path is reproducible.

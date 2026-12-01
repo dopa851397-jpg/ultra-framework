@@ -292,6 +292,7 @@ class BuildSession:
         return signature(entries)
 
     def link(self, command, output, paths, objects, search_key=None):
+        self.last_link_command_s = 0.0
         inputs = self.inputs(paths)
         key = signature({"schema": SCHEMA, "command": command, "library_search": search_key,
                          "tool": self.tool_identity([command[0]]), "env": self.env_key})
@@ -306,7 +307,9 @@ class BuildSession:
             actual = [temp if x == output else x for x in command]
             if search_key is not None:
                 actual.append("-Wl,--trace")
+            link_start = time.monotonic()
             result = self.run(actual)
+            self.last_link_command_s = round(time.monotonic() - link_start, 6)
             if self.inputs(paths) != inputs:
                 raise BuildError(f"inputs changed during link: {output}; retry")
             if search_key is not None:
@@ -383,7 +386,8 @@ class BuildSession:
             linked = self.link(tool + ["rcsD", artifact] + objects, artifact, objects, objects)
         duration = round(time.monotonic() - start, 6)
         self.modules.append({"name": m.name, "compiled": compiled, "reused": len(objects) - compiled,
-                             "linked": linked, "duration_s": duration, "artifact": artifact,
+                             "linked": linked, "link_command_s": self.last_link_command_s,
+                             "duration_s": duration, "artifact": artifact,
                              "sha256": self.sha(artifact)})
         self.log(f"{m.name}: " + ("up to date" if not compiled and not linked else "built")
                  + f" (compiled={compiled} reused={len(objects)-compiled} linked={int(linked)}) in {duration:.3f}s")

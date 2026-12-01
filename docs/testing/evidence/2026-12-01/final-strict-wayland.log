@@ -1,0 +1,17 @@
+error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+wayland: SKIP — no Wayland session (WAYLAND_DISPLAY unset or refused); nothing verified
+[t] X11 session detected — running real-window checks
+[INF upal] CreateX11: window 0x200001 320x240 depth=24 title='ultra-upal-test'
+[ERR upal] PresentRGB24: image 401x301 larger than window 400x300
+x11: 20 check(s), 0 failure(s)
+upal: x11(xvfb child)=0 wayland=0
+
+[uboot] skipping optional module v8_js_tests: missing /home/user/ultra-framework/v8_ultra/core/build/libultra_v8core.a, /home/user/ultra-prep/v8/out/Release/obj/libv8_monolith.a, /home/user/ultra-prep/v8/out/Release/icudtl.dat
+[uboot] ucl: up to date (compiled=0 reused=6 linked=0) in 0.336s
+[uboot] ultra_core: up to date (compiled=0 reused=10 linked=0) in 0.163s
+[uboot] upal_ultra: up to date (compiled=0 reused=3 linked=0) in 0.137s
+[uboot] upal_tests: up to date (compiled=0 reused=1 linked=0) in 0.194s
+[uboot] build OK (4 module(s))
+[uboot] test upal_tests: PARTIAL
+
+[uboot] tests: 0 passed, 1 partial, 0 skipped, 0 failed -> /home/user/ultra-framework/build/test-report.json

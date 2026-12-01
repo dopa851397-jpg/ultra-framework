@@ -28,6 +28,10 @@ jobs:
         run: python3 tools/uboot/uboot.py --jobs "$(nproc)" build ucl ultra_core gfx_ultra quickjs js_ultra webrt_ultra upal_ultra gfxvulkan_ultra ultra_window
       - name: Build-system and release-gate regressions (real GCC and ELF)
         run: python3 -m unittest discover -s tests/ubuild -v
+      - name: Native compiler pipeline, real ELF/pixels/package and SDK tool regressions
+        run: |
+          python3 -m unittest discover -s tests/compiler -v
+          python3 -m unittest discover -s tests/sdk -v
       - name: Unit tests
         # upal_tests تُعيد تنفيذ نفسها تحت Xvfb لو لم توجد جلسة X (لا PASS صامت)
         # gfxvulkan_tests ترسم offscreen على lavapipe — لا تحتاج X
@@ -35,7 +39,7 @@ jobs:
       - name: Pack distributable (SBOM-backed)
         run: |
           python3 tools/uboot/uboot.py sbom
-          python3 tools/uboot/uboot.py pack hello_ultra || true  # hello_ultra غير مبنية هنا (تحتاج my-web-renderer) — لا تُفشل الـ CI لذلك
+          echo "SKIP hello_ultra packaging here: ICU checkout belongs to the dedicated hello job"
           python3 tools/uboot/uboot.py pack ultra_window
       - name: Print test report + SBOM to log (دائمًا — دليل حتى لو فشل الرفع)
         if: always()

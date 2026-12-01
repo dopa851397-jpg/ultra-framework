@@ -15,3 +15,22 @@
 `baseline-ubuild-defects.json` records failing behavior, including successful exit codes that are bugs. These are not positive test results. Regression coverage must prove their opposite after repair.
 
 The remote CI snapshot only applies to commit 447fab7e. New local commits have **NOT RUN** GitHub Actions until pushed and their exact run observed.
+
+## Current local result (2026-12-01 work branch)
+
+| Command / scope | Result |
+|---|---|
+| `python3 -m unittest discover -s tests/ubuild -v` | 31 PASS (real GCC/ar/ELF, regression gates) |
+| `python3 -m unittest discover -s tests/compiler -v` | 22 PASS, including native build/run/full pixel oracle and relocated package |
+| `python3 -m unittest discover -s tests/sdk -v` | 18 PASS; real fixture libraries and disposable archive/path security tests |
+| UBuild eight runtime suites (see build/REPRODUCING.md) | 7 PASS, 1 PARTIAL (UPAL: Wayland skipped), 0 FAIL |
+| Fresh actual SDK + `tests/sdk/sdk_flow_test.sh` | 32 PASS, 0 FAIL; seven are framework *name detection*, not framework compatibility |
+| hello_ultra / actual ICU78.2 + QuickJS | PASS after the new executor (ICU457 TUs rebuilt) |
+| `uboot.py --jobs 2 --fail-on-skip test upal_tests` | exit1 expected: no Wayland compositor, X11 still exercised |
+| `tools/audit-glibc-symbols.sh build/core_tests/core_tests 2.31 3.4.28 1.3.12` | exit1 expected: host GLIBC2.38/GLIBCXX3.4.31 exceed ceilings |
+
+No total assertion count is invented for C++ suites that do not publish one. Python tests total 71 named cases; the 32 SDK flow checks are separate. Unit/E2E logs were captured while some suites ran concurrently, so their wall times are not performance comparisons. Controlled measurement is separate.
+
+The original 19 build regressions produced 12 failures/3 errors, redirect tests 5 failures, first native E2E 1 I/O failure, and six original registry tests 5 failures before fixes. These red logs remain under evidence alongside final results. Full reports: PHASE-E1-BUILD-GATES, PHASE-E3-NATIVE-COMPILER, PHASE-E4-SDK.
+
+CI definitions now include these tool suites, but no new GitHub CI was executed. Full SDK flow requires a real ICU checkout and is not replaced by the small cache fixture tests. Python3.8 **grammar** checked for new Python files; Python3.8/Ubuntu20.04 runtime not executed locally.

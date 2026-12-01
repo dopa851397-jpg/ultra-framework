@@ -1,0 +1,36 @@
+test_all_skipped_returns_77_not_success (test_gates.GateTests.test_all_skipped_returns_77_not_success) ... ok
+test_fail_on_skip_rejects_partial (test_gates.GateTests.test_fail_on_skip_rejects_partial) ... ok
+test_failure_cannot_be_hidden_by_skip_message (test_gates.GateTests.test_failure_cannot_be_hidden_by_skip_message) ... ok
+test_missing_file_cannot_pass_symbol_gate (test_gates.GateTests.test_missing_file_cannot_pass_symbol_gate) ... ok
+test_no_test_targets_is_error (test_gates.GateTests.test_no_test_targets_is_error) ... ok
+test_partial_subsuite_is_visible (test_gates.GateTests.test_partial_subsuite_is_visible) ... ok
+test_real_elf_versions_pass_high_ceiling_fail_low (test_gates.GateTests.test_real_elf_versions_pass_high_ceiling_fail_low) ... ok
+test_static_archive_is_not_a_minimum_runtime_proof (test_gates.GateTests.test_static_archive_is_not_a_minimum_runtime_proof) ... ok
+test_test_deadline_is_reported (test_gates.GateTests.test_test_deadline_is_reported) ... ok
+test_text_file_cannot_pass_symbol_gate (test_gates.GateTests.test_text_file_cannot_pass_symbol_gate) ... ok
+test_compiler_executable_change_invalidates (test_incremental.IncrementalTests.test_compiler_executable_change_invalidates) ... ok
+test_corrupted_object_is_recompiled (test_incremental.IncrementalTests.test_corrupted_object_is_recompiled) ... ok
+test_corrupted_output_is_relinked (test_incremental.IncrementalTests.test_corrupted_output_is_relinked) ... ok
+test_custom_library_change_relinks_using_real_linker_inputs (test_incremental.IncrementalTests.test_custom_library_change_relinks_using_real_linker_inputs) ... ok
+test_deleted_output_is_relinked (test_incremental.IncrementalTests.test_deleted_output_is_relinked) ... ok
+test_dependency_cycle_is_an_error (test_incremental.IncrementalTests.test_dependency_cycle_is_an_error) ... ok
+test_failed_compile_does_not_mark_new_input_as_built (test_incremental.IncrementalTests.test_failed_compile_does_not_mark_new_input_as_built) ... ok
+test_generated_manifest_outside_discovery_tree (test_incremental.IncrementalTests.test_generated_manifest_outside_discovery_tree) ... ok
+test_header_content_change_with_same_timestamp (test_incremental.IncrementalTests.test_header_content_change_with_same_timestamp) ... ok
+test_invalid_jobs_is_a_clean_diagnostic (test_incremental.IncrementalTests.test_invalid_jobs_is_a_clean_diagnostic) ... ok
+test_manifest_defines_are_action_inputs (test_incremental.IncrementalTests.test_manifest_defines_are_action_inputs) ... ok
+test_missing_source_pattern_is_error (test_incremental.IncrementalTests.test_missing_source_pattern_is_error) ... ok
+test_module_name_cannot_escape_output_directory (test_incremental.IncrementalTests.test_module_name_cannot_escape_output_directory) ... ok
+test_new_header_shadowing_existing_include_invalidates (test_incremental.IncrementalTests.test_new_header_shadowing_existing_include_invalidates) ... ok
+test_no_change_reuses_objects_and_link (test_incremental.IncrementalTests.test_no_change_reuses_objects_and_link) ... ok
+test_one_unmatched_pattern_is_not_silently_ignored (test_incremental.IncrementalTests.test_one_unmatched_pattern_is_not_silently_ignored) ... ok
+test_paths_with_spaces_and_hash (test_incremental.IncrementalTests.test_paths_with_spaces_and_hash) ... ok
+test_removed_source_disappears_from_archive (test_incremental.IncrementalTests.test_removed_source_disappears_from_archive) ... ok
+test_same_basename_sources_do_not_collide (test_incremental.IncrementalTests.test_same_basename_sources_do_not_collide) ... ok
+test_source_edit_rebuilds_only_affected_translation_unit (test_incremental.IncrementalTests.test_source_edit_rebuilds_only_affected_translation_unit) ... ok
+test_transitive_header_and_library_change_relinks_consumer (test_incremental.IncrementalTests.test_transitive_header_and_library_change_relinks_consumer) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 20.186s
+
+OK

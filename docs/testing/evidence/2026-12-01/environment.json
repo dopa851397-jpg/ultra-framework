@@ -2,7 +2,6 @@
   "baseline_commit": "447fab7e5d8a2ea6631cbb1bc0087a0de100d9d6",
   "renderer_commit": "28d1a809b2a1ee6ec9434d8b9c56c205c1c3ae48",
   "date_local": "2026-12-01",
-  "timezone": "Asia/Riyadh",
   "os": "Linux-6.1.189+-x86_64-with-glibc2.41",
   "python": "3.13.18",
   "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
@@ -11,5 +10,7 @@
   "reference_sha256": "fa66d0f8b23a83fb713d498da50a3d4832c7f879a872486b7af928fcadca9a1b",
   "git_read": "public anonymous clone succeeded",
   "write": "no authenticated GitHub channel; user account permissions unknown",
-  "github_connector": "unsupported"
+  "github_connector": "unsupported",
+  "user_timezone": "Asia/Riyadh",
+  "measurement_timestamps_timezone": "UTC"
 }

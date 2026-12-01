@@ -52,3 +52,9 @@ flowchart TD
 
 ## المنصات
 Linux x86_64 هو نطاق اختبارات هذه الجولة فقط. platform headers الحالية ليست دليل تشغيل Windows/macOS/mobile. iOS لا يعود WKWebView silently؛ مسار التوزيع/المحرك قرار مفتوح، native-only ممكن مع اختبار مستقل لاحقًا.
+
+## Implemented seam in this round
+
+The native-static-v0 path now exists as separate Python passes in `compiler/ultra/`, consumed by `ultra compile`. It emits three versioned IR artifacts and C++, then a generated UBuild module linked only to core/UCL/gfx. The scene contract is deterministic monospace text flow, not browser layout. Full E2E tests read every output pixel and execute relocated native packages without developer tools.
+
+`actions.py` supplies local build freshness/publication; CLI SDK compilation shares its dependency/tool primitives. `pack_sdk.py` uses explicit roots/closure and rejects undefined shared symbols. The SDK full-rebuild compile loop and engine verifier remain separate implementations; consolidation remains incremental work. ADR0004 explains why small native closure is valid here but is not evidence arbitrary JS apps can be pruned.

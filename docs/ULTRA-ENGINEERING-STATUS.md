@@ -19,6 +19,22 @@
 
 `IMPLEMENTED`: تنفيذ فعلي مع اختبار للنطاق المحدد فقط. `PARTIAL`: بعض السلوك موجود وبعضه ناقص. `STUB`: واجهة/تنفيذ شكلي لا يحقق السلوك. `PROPOSED`: تصميم فقط. `NOT TESTED`: شفرة/مسار لم يعاد اختباره هنا. `BROKEN`: إخفاق مثبت. `MISSING`: غير موجود في المصدر المتاح. نجاح suite لا يحوّل Web API أو منصة كاملة إلى IMPLEMENTED.
 
+## الحالة الحالية بعد التنفيذ المحلي — تُقدَّم على جدول خط الأساس أدناه
+
+| النطاق الذي تغير | الحالة الحالية | الدليل / الحد |
+|---|---|---|
+| UBuild صحة local actions على GCC/POSIX | IMPLEMENTED | 31 اختبارًا ناجحًا: headers/tool/output hashing، لكل TU، أسماء غير متصادمة، archives جديدة، actual linker inputs، lock/atomic publication. لا daemon أو hermetic sandbox أو remote CAS. |
+| Test/ELF gates | IMPLEMENTED | PASS/PARTIAL/SKIP/FAIL/TIMEOUT، deadlines وstrict skips؛ missing/archive/non-ELF ترفض. ELF المضيف **يفشل** MSV القديمة بصورة صحيحة؛ Ubuntu20.04 لم يُختبر هنا. |
+| حماية credentials عبر HTTP redirects | IMPLEMENTED | 5 إخفاقات فعلية قبل الإصلاح؛ بعده net68/0/0 وWebRuntime95/0. scheme/host/port، إبقاء same-origin ورفض userinfo/non-HTTP. بقية Fetch/CORS لا تزال PARTIAL. |
+| Frontend/types/IR/optimizer/native-static profile | IMPLEMENTED ضمن `native-static-v0` فقط | 22 اختبارًا بما فيها compile/run/pixel oracle/package relocation. Python frontend مستقل، GCC machine-code bootstrap. اللغة العامة/modules/tasks وUltraCC **MISSING**. لا HTML5/DOM/CSS/Web frameworks. |
+| App-specific runtime للشريحة المحددة | IMPLEMENTED ضمن الشريحة فقط | core/UCL/software gfx؛ لا JS/network/ICU في closure. ليس pruning آمنًا لكل تطبيق JavaScript؛ full SDK يبقى superset. |
+| Framebuffer IO failure | IMPLEMENTED | `/dev/full` كشف نجاحًا كاذبًا في SavePpm؛ أصبح write/close failure يعيد فشلًا، باختبار gfx وnative E2E. |
+| SDK closure/cache/registry bounds | IMPLEMENTED ضمن النطاق المختبر | 18 اختبار أداة وأمان؛ 494 object حقيقي في SDK، 33 payload files، تدفق fresh install/build/run/pack/shared بـ32 PASS/0 FAIL. كاش يعتمد محتوى headers وSDK لا version/size فقط. |
+| Package authentication / complete SBOM / release certification | PARTIAL | hashes/path checks ليست توقيع ناشر؛ SBOM القديم لا يزال ناقصًا؛ لا ترخيص Ultra مختار، لا شهادة MSV أو cross-platform. |
+| runtime/Linux/ICU القائم | PARTIAL على مستوى المنتج | 7 suites PASS، UPAL PARTIAL: X11=20/0 وWayland SKIP؛ Vulkan14/0؛ hello الحقيقي PASS مجددًا. مشكلات lifecycle/signal/permission policy لم تُغلق. |
+
+تفاصيل التغييرات والأوامر: `testing/PHASE-E1-BUILD-GATES.md`، `testing/PHASE-E3-NATIVE-COMPILER.md`، `testing/PHASE-E4-SDK.md`، `security/`، `language/NATIVE-STATIC-V0.md`. جميع النتائج **محلية**؛ لا push ولا GitHub CI لتغييرات الجولة. القياسات المضبوطة ومعايير حدودها في `benchmarks/`.
+
 ## 3. خط الأساس قبل تغييرات هذه الجولة
 
 | المكوّن / النطاق | الحالة | الدليل وحدود الادعاء |
@@ -94,15 +110,14 @@ python3 tools/uboot/uboot.py --renderer "$RENDERER" --jobs 2 build hello_ultra
 
 **لا اعتماد حذف آمن مثبت** في هذا الفحص. لا استبدال TLS/codecs. `docs/architecture/decisions/` يوثق الفصل والقيود؛ لا اختيار ترخيص أو منصة نشر نيابة عن المالك.
 
-## 7. الأولويات والمخاطر
+## 7. ما أُغلق وما بقي
 
-1. **P0** إصلاح بناء قديم يعطي نجاحًا كاذبًا، test skip reporting، MSV gate على ELF حقيقي.
-2. **P0 security** منع انتقال credentials عبر redirects بين origins، إبقاء TLS verification؛ لا إعلان Fetch كاملة بعد الإصلاح.
-3. **P1** إخراج native compiler slice صريح ومحدد بواجهات واختبارات وdiagnostics، دون مساس بمشاريع الويب القائمة.
-4. **P1** اختبار SDK من checkout نظيف، عزل optional V8، audit licensing/SBOM/package closure.
-5. **P2** daemon/CAS/semantic incremental/performance lab بعد إثبات صحة graph؛ ثم engine runner وL2 الحقيقي.
-6. **P2** sanitizers/fuzz: runtime lifecycle وnative value lifetimes، HTTP parsing، package trust/path bounds.
+- **أُغلق بالنطاق المختبر:** repro البناء الخمسة و31 regression، test/ELF gates، cross-origin credentials، native-static compiler slice، SDK closure/cache، 5 عيوب registry مثبتة إضافية (منها uninstall traversal)، وتدفق SDK المحلي الحقيقي.
+- **P0/P1 runtime security:** signal handler غير async-signal-safe، دورة frame callback، Context قبل initialize، null permission policy، CORS لكل hop، lifetimes عبر JS/native؛ تحتاج regressions وASan/UBSan/LSan. لا ادعاء عزلة عمليات.
+- **P1 release/dependencies:** توقيع وrollback للregistry، SBOM مطابق للartifact ومكتمل التبعيات والتراخيص، توحيد engine verifier، sysroot MSV صالح، ضبط data/ABI pins. Notices وصفت حدودها وصارت SDK تشحن نصي QuickJS/ICU؛ ليس تدقيق ثغرات كاملًا.
+- **P2 tooling/language:** daemon/CAS/DAG scheduler وsemantic incremental؛ modules/functions/tasks/state/ABI versioning وdirect codegen/UltraCC لاحقًا. لا استبدال مترجم بناءً على الثوابت فقط.
+- **Web/platform:** runner لـBlink/L2، WPT وتطبيقات framework حقيقية، shaping/compositor، portability labs. عدم وجود هذه الميزات ليس مشكلة صلاحية Git وحدها؛ هو عمل هندسي باقٍ.
 
 العوائق الخارجية الحقيقية: مصادقة push غير متاحة؛ Blink preflight يرفض CPU/RAM/disk (2 CPU/1.94 GiB/~20GiB حر مقابل 8/30/110 في script)؛ مصدر UltraCC غير موجود؛ اختيار ترخيص وتحديد سياسة نشر iOS يحتاجان المالك؛ منصات أخرى تحتاج أجهزة/toolchains.
 
-**لا تُستخدم هذه العوائق لتسمية الأعمال المحلية المفقودة «منجزة».** نتائج ما ينفذ في هذه الجولة تضاف أدناه أو في تقرير الجولة مع commit قابل لإعادة الإنتاج.
+**لا تُستخدم هذه العوائق لتسمية الأعمال المحلية المفقودة «منجزة».** أوامر ونتائج الجولة وcommits وpatch delivery موثقة في `REPORT-2026-12-01-FOUNDATION.md`؛ تقارير التاريخ السابق محفوظة لا تُحسب كاختبارات جديدة.
