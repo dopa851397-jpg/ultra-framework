@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <strings.h>
+#include <arpa/inet.h>
 
 namespace ultra::net {
 
@@ -14,26 +15,42 @@ static bool IEquals(const std::string& a, const char* b) {
 
 const char* HttpMethodName(HttpMethod m) {
   switch (m) {
-    case HttpMethod::kGet: return "GET";
-    case HttpMethod::kHead: return "HEAD";
-    case HttpMethod::kPost: return "POST";
-    case HttpMethod::kPut: return "PUT";
-    case HttpMethod::kPatch: return "PATCH";
-    case HttpMethod::kDelete: return "DELETE";
-    case HttpMethod::kOptions: return "OPTIONS";
+    case HttpMethod::kGet:
+      return "GET";
+    case HttpMethod::kHead:
+      return "HEAD";
+    case HttpMethod::kPost:
+      return "POST";
+    case HttpMethod::kPut:
+      return "PUT";
+    case HttpMethod::kPatch:
+      return "PATCH";
+    case HttpMethod::kDelete:
+      return "DELETE";
+    case HttpMethod::kOptions:
+      return "OPTIONS";
   }
-  return "GET";
+  return "INVALID";
 }
 
 bool ParseHttpMethod(const std::string& s, HttpMethod* out) {
-  if (IEquals(s, "GET")) *out = HttpMethod::kGet;
-  else if (IEquals(s, "HEAD")) *out = HttpMethod::kHead;
-  else if (IEquals(s, "POST")) *out = HttpMethod::kPost;
-  else if (IEquals(s, "PUT")) *out = HttpMethod::kPut;
-  else if (IEquals(s, "PATCH")) *out = HttpMethod::kPatch;
-  else if (IEquals(s, "DELETE")) *out = HttpMethod::kDelete;
-  else if (IEquals(s, "OPTIONS")) *out = HttpMethod::kOptions;
-  else return false;
+  if (!out) return false;
+  if (IEquals(s, "GET"))
+    *out = HttpMethod::kGet;
+  else if (IEquals(s, "HEAD"))
+    *out = HttpMethod::kHead;
+  else if (IEquals(s, "POST"))
+    *out = HttpMethod::kPost;
+  else if (IEquals(s, "PUT"))
+    *out = HttpMethod::kPut;
+  else if (IEquals(s, "PATCH"))
+    *out = HttpMethod::kPatch;
+  else if (IEquals(s, "DELETE"))
+    *out = HttpMethod::kDelete;
+  else if (IEquals(s, "OPTIONS"))
+    *out = HttpMethod::kOptions;
+  else
+    return false;
   return true;
 }
 
@@ -45,7 +62,14 @@ static int SchemeDefaultPort(const std::string& scheme_lc) {
 
 bool ParseUrl(const std::string& input, Url* out, std::string* error) {
   if (error) error->clear();
-  auto fail = [&](const char* msg) { if (error) *error = msg; return false; };
+  auto fail = [&](const char* msg) {
+    if (error) *error = msg;
+    return false;
+  };
+  if (!out) return fail("null output");
+  *out = Url{};
+  for (unsigned char c : input)
+    if (c < 0x21 || c == 0x7f || c == '\\') return fail("control/space/backslash in URL");
   Url u;
   u.raw = input;
   if (input.empty() || input.size() > 8192) return fail("empty or too long url");
@@ -53,7 +77,8 @@ bool ParseUrl(const std::string& input, Url* out, std::string* error) {
   const size_t colon = input.find(':');
   if (colon == std::string::npos || colon == 0) return fail("missing scheme");
   const std::string scheme = input.substr(0, colon);
-  if (!isalpha(static_cast<unsigned char>(scheme[0]))) return fail("scheme must start with a letter");
+  if (!isalpha(static_cast<unsigned char>(scheme[0])))
+    return fail("scheme must start with a letter");
   for (char c : scheme) {
     const unsigned char uc = static_cast<unsigned char>(c);
     if (!(isalnum(uc) || c == '+' || c == '.' || c == '-')) return fail("bad scheme character");
@@ -108,6 +133,11 @@ bool ParseUrl(const std::string& input, Url* out, std::string* error) {
     const size_t rb = hostport.find(']');
     if (rb == std::string::npos) return fail("unterminated IPv6 literal");
     u.host = hostport.substr(1, rb - 1);
+    in6_addr addr{};
+    char canonical[INET6_ADDRSTRLEN]{};
+    if (inet_pton(AF_INET6, u.host.c_str(), &addr) != 1) return fail("invalid IPv6 literal");
+    inet_ntop(AF_INET6, &addr, canonical, sizeof canonical);
+    u.host = canonical;
     const std::string after = hostport.substr(rb + 1);
     if (after.empty()) {
       u.port = static_cast<uint16_t>(def_port);
@@ -127,6 +157,36 @@ bool ParseUrl(const std::string& input, Url* out, std::string* error) {
     }
   }
   if (u.host.empty()) return fail("empty host");
+  if (hostport.front() != '[') {
+    if (u.host.size() > 253) return fail("host too long");
+    for (unsigned char c : u.host)
+      if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+            c == '-' || c == '.'))
+        return fail("non-ASCII/invalid DNS host");
+    size_t pos = 0;
+    while (pos < u.host.size()) {
+      auto end = u.host.find('.', pos);
+      auto label = u.host.substr(pos, end == std::string::npos ? end : end - pos);
+      if (label.empty() || label.size() > 63 || label.front() == '-' || label.back() == '-')
+        return fail("invalid host label");
+      if (end == std::string::npos) break;
+      pos = end + 1;
+    }
+    // Reject ambiguous IPv4 forms accepted by libc (octal, integer, shortened).
+    const auto last = u.host.substr(
+        u.host.find_last_of('.') == std::string::npos ? 0 : u.host.find_last_of('.') + 1);
+    const bool numeric =
+        !last.empty() && (last.find_first_not_of("0123456789") == std::string::npos ||
+                          last.rfind("0x", 0) == 0 || last.rfind("0X", 0) == 0);
+    if (numeric) {
+      in_addr addr{};
+      char canonical[INET_ADDRSTRLEN]{};
+      if (inet_pton(AF_INET, u.host.c_str(), &addr) != 1) return fail("ambiguous/invalid IPv4");
+      inet_ntop(AF_INET, &addr, canonical, sizeof canonical);
+      if (u.host != canonical) return fail("noncanonical IPv4");
+    }
+  }
+
   // المسار/الاستعلام: امنع CR/LF وكل التحكم < 0x21 وDEL — حقن الترويسات يبدأ هنا
   for (char c : path_query) {
     const unsigned char uc = static_cast<unsigned char>(c);
@@ -134,7 +194,8 @@ bool ParseUrl(const std::string& input, Url* out, std::string* error) {
   }
   for (char c : u.host) {  // IDNA خارج النطاق — موثّق
     const unsigned char uc = static_cast<unsigned char>(c);
-    if (uc < 0x21 || uc == 0x7F || c == '/' || c == '?' || c == '#' || c == '@' || c == '[' || c == ']')
+    if (uc < 0x21 || uc == 0x7F || c == '/' || c == '?' || c == '#' || c == '@' || c == '[' ||
+        c == ']')
       return fail("bad host character");
   }
   for (auto& c : u.host) c = static_cast<char>(tolower(static_cast<unsigned char>(c)));

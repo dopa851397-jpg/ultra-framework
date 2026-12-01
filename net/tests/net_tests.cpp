@@ -150,7 +150,9 @@ static uint16_t UnusedPort() {
 }
 
 int main() {
-  ::signal(SIGPIPE, SIG_IGN);  // نفس عقد تطبيقات Ultra (راجع application.cpp)
+  auto network=std::make_shared<NetworkPolicy>();
+  network->permissions.Grant(ultra::Permission::kNetwork);
+  network->permissions.Grant(ultra::Permission::kLocalNetwork);
   Fixture fx;
   if (!StartFixture(&fx)) {
     std::fprintf(stderr, "net_tests: SKIP — fixture unavailable; 0 checks run, nothing verified\n");
@@ -163,14 +165,14 @@ int main() {
 
   // ===== DNS (محلل النظام) =====
   {
-    const DnsResult r = ResolveHost("localhost");
+    const DnsResult r = ResolveHost("localhost",network);
     CHECK(r.ok, "dns: localhost resolves");
     bool found_v4 = false;
     for (const auto& a : r.addresses) if (a == "127.0.0.1") found_v4 = true;
     CHECK(found_v4, "dns: localhost -> 127.0.0.1 present");
   }
   {
-    const DnsResult r = ResolveHost("ultra-no-such-host-zz9.invalid");
+    const DnsResult r = ResolveHost("ultra-no-such-host-zz9.invalid",network);
     CHECK(!r.ok, "dns: .invalid NXDOMAIN rejected (RFC 2606)");
   }
 
@@ -197,19 +199,19 @@ int main() {
 
   // ===== HTTP أساسي =====
   {
-    HttpRequest req; req.url = base_http + "/get"; req.timeout_ms = 5000;
+    HttpRequest req; req.policy=network; req.url = base_http + "/get"; req.timeout_ms = 5000;
     const HttpResponse r = ExecuteRequest(req);
     CHECK(r.transport_ok, "http: GET transport ok");
     CHECK(r.status == 200, "http: GET 200");
     CHECK(r.body == "hello-ultra-http", "http: body exact");
   }
   {
-    HttpRequest req; req.method = HttpMethod::kHead; req.url = base_http + "/get"; req.timeout_ms = 5000;
+    HttpRequest req; req.policy=network; req.method = HttpMethod::kHead; req.url = base_http + "/get"; req.timeout_ms = 5000;
     const HttpResponse r = ExecuteRequest(req);
     CHECK(r.transport_ok && r.status == 200 && r.body.empty(), "http: HEAD 200, empty body");
   }
   {
-    HttpRequest req; req.method = HttpMethod::kPost; req.url = base_http + "/echo";
+    HttpRequest req; req.policy=network; req.method = HttpMethod::kPost; req.url = base_http + "/echo";
     req.body = "payload-\x01\x02\x03-bytes";
     req.headers = {{"Content-Type", "application/octet-stream"}};
     req.timeout_ms = 5000;
@@ -219,22 +221,22 @@ int main() {
     CHECK(r.body.find("content-type=application/octet-stream") != std::string::npos, "http: content-type echoed");
   }
   {
-    HttpRequest req; req.url = base_http + "/status/404"; req.timeout_ms = 5000;
+    HttpRequest req; req.policy=network; req.url = base_http + "/status/404"; req.timeout_ms = 5000;
     const HttpResponse r = ExecuteRequest(req);
     CHECK(r.transport_ok && r.status == 404, "http: 404 status surfaced (not transport error)");
   }
   {
-    HttpRequest req; req.url = base_http + "/big"; req.timeout_ms = 10000;
+    HttpRequest req; req.policy=network; req.url = base_http + "/big"; req.timeout_ms = 10000;
     const HttpResponse r = ExecuteRequest(req);
     CHECK(r.transport_ok && r.body.size() == 1024 * 1024, "http: 1MB content-length body exact");
   }
   {
-    HttpRequest req; req.url = base_http + "/chunked"; req.timeout_ms = 5000;
+    HttpRequest req; req.policy=network; req.url = base_http + "/chunked"; req.timeout_ms = 5000;
     const HttpResponse r = ExecuteRequest(req);
     CHECK(r.transport_ok && r.body == "chunk-onechunk-twochunk-three", "http: chunked transfer decoded");
   }
   {
-    HttpRequest req; req.url = base_http + "/headers";
+    HttpRequest req; req.policy=network; req.url = base_http + "/headers";
     req.headers = {{"X-Ultra-Test", "yes"}};
     req.timeout_ms = 5000;
     const HttpResponse r = ExecuteRequest(req);
@@ -244,20 +246,20 @@ int main() {
 
   // ===== إعادات التوجيه =====
   {
-    HttpRequest req; req.url = base_http + "/redirect"; req.timeout_ms = 5000;
+    HttpRequest req; req.policy=network; req.url = base_http + "/redirect"; req.timeout_ms = 5000;
     const HttpResponse r = ExecuteRequest(req);
     CHECK(r.transport_ok && r.status == 200 && r.body == "hello-ultra-http", "http: 302 followed");
     CHECK(r.redirects == 1, "http: redirect count = 1");
     CHECK(r.final_url.find("/get") != std::string::npos, "http: final_url after redirect");
   }
   {
-    HttpRequest req; req.url = base_http + "/redirect-chain"; req.timeout_ms = 5000;
+    HttpRequest req; req.policy=network; req.url = base_http + "/redirect-chain"; req.timeout_ms = 5000;
     const HttpResponse r = ExecuteRequest(req);
     CHECK(r.transport_ok && r.status == 200, "http: redirect chain resolved");
     CHECK(r.redirects == 2, "http: chain redirect count = 2");
   }
   {
-    HttpRequest req; req.url = base_http + "/redirect-loop"; req.timeout_ms = 10000;
+    HttpRequest req; req.policy=network; req.url = base_http + "/redirect-loop"; req.timeout_ms = 10000;
     const HttpResponse r = ExecuteRequest(req);
     CHECK(!r.transport_ok && r.error == NetError::kRedirectLoop, "http: redirect loop rejected after cap");
   }
@@ -265,7 +267,7 @@ int main() {
   // Redirect credentials are origin-bound (scheme + normalized host + port).
   // These are disposable test sentinels, not real credentials.
   for (const char* kind : {"same", "host", "port", "tls"}) {
-    HttpRequest req; req.url = base_http + "/redirect-auth-" + kind;
+    HttpRequest req; req.policy=network; req.url = base_http + "/redirect-auth-" + kind;
     req.timeout_ms = 5000; req.extra_ca_file = fx.ca_pem;
     req.headers = {{"aUtHoRiZaTiOn", "test-auth"}, {"Cookie", "test-cookie=1"},
                    {"Cookie2", "test-cookie2=1"}, {"Proxy-Authorization", "test-proxy"},
@@ -280,7 +282,7 @@ int main() {
                                   : "cross-origin redirect strips credentials, retains non-sensitive headers");
   }
   for (const char* kind : {"userinfo", "scheme"}) {
-    HttpRequest req; req.url = base_http + "/redirect-auth-" + kind; req.timeout_ms = 5000;
+    HttpRequest req; req.policy=network; req.url = base_http + "/redirect-auth-" + kind; req.timeout_ms = 5000;
     const auto r = ExecuteRequest(req);
     CHECK(!r.transport_ok && r.error == NetError::kHttpError,
           "redirect cannot inject userinfo or switch out of HTTP(S)");
@@ -288,32 +290,32 @@ int main() {
 
   // ===== الأخطاء/المهلات =====
   {
-    HttpRequest req; req.url = base_http + "/slow"; req.timeout_ms = 800;
+    HttpRequest req; req.policy=network; req.url = base_http + "/slow"; req.timeout_ms = 800;
     const HttpResponse r = ExecuteRequest(req);
     CHECK(!r.transport_ok && r.error == NetError::kTimeout, "http: slow endpoint -> Timeout");
   }
   {
-    HttpRequest req; req.url = "http://127.0.0.1:" + std::to_string(UnusedPort()) + "/"; req.timeout_ms = 2000;
+    HttpRequest req; req.policy=network; req.url = "http://127.0.0.1:" + std::to_string(UnusedPort()) + "/"; req.timeout_ms = 2000;
     const HttpResponse r = ExecuteRequest(req);
     CHECK(!r.transport_ok && r.error == NetError::kConnectError, "http: connection refused");
   }
 
   // ===== HTTPS + التحقق من الشهادة =====
   {
-    HttpRequest req; req.url = base_https + "/get"; req.timeout_ms = 5000;
+    HttpRequest req; req.policy=network; req.url = base_https + "/get"; req.timeout_ms = 5000;
     req.extra_ca_file = fx.ca_pem;
     const HttpResponse r = ExecuteRequest(req);
     CHECK(r.transport_ok && r.status == 200, "https: GET with test CA verifies (chain real)");
   }
   {
-    HttpRequest req; req.url = base_https + "/get"; req.timeout_ms = 5000;
+    HttpRequest req; req.policy=network; req.url = base_https + "/get"; req.timeout_ms = 5000;
     const HttpResponse r = ExecuteRequest(req);  // ثقة النظام فقط — لا تعرف CA الاختبار
     CHECK(!r.transport_ok && r.error == NetError::kCertVerifyError,
           "https: self-signed test CA rejected by system store");
   }
   {
     // الخادم #2 يقدّم شهادة CN/SAN=wrong.example.com موقّعة من نفس CA — السلسلة صالحة لكن اسم المضيف لا يطابق
-    HttpRequest req;
+    HttpRequest req; req.policy=network;
     req.url = "https://localhost:" + std::to_string(fx.https_wrong_port) + "/get";
     req.extra_ca_file = fx.ca_pem;
     req.timeout_ms = 5000;
@@ -327,7 +329,7 @@ int main() {
     WebSocket ws;
     std::string err;
     const std::string url = base_ws + "/echo";
-    CHECK(ws.Connect(url, 5000, &err), "ws: handshake ok");
+    CHECK(ws.Connect(url, 5000, &err, "", network), "ws: handshake ok");
     CHECK(ws.IsOpen(), "ws: IsOpen after connect");
     CHECK(ws.SendText("hello-ws", &err), "ws: send text");
     WsMessage msg;
@@ -349,7 +351,7 @@ int main() {
   {
     WebSocket ws;
     std::string err;
-    CHECK(!ws.Connect(base_ws + "/bad", 5000, &err), "ws: non-101 handshake rejected");
+    CHECK(!ws.Connect(base_ws + "/bad", 5000, &err, "", network), "ws: non-101 handshake rejected");
     CHECK(err.find("handshake") != std::string::npos, "ws: handshake error surfaced");
   }
 
@@ -357,7 +359,7 @@ int main() {
   {
     WebSocket ws;
     std::string err;
-    CHECK(ws.Connect(base_wss + "/echo", 5000, &err, fx.ca_pem), "wss: handshake with test CA ok");
+    CHECK(ws.Connect(base_wss + "/echo", 5000, &err, fx.ca_pem, network), "wss: handshake with test CA ok");
     CHECK(ws.SendText("secure-echo", &err), "wss: send text");
     WsMessage msg;
     CHECK(ws.Recv(5000, &msg, &err), "wss: recv");
@@ -367,7 +369,7 @@ int main() {
   {
     WebSocket ws;
     std::string err;
-    CHECK(!ws.Connect(base_wss + "/echo", 5000, &err), "wss: default store rejects test CA");
+    CHECK(!ws.Connect(base_wss + "/echo", 5000, &err, "", network), "wss: default store rejects test CA");
     CHECK(err.find("CertVerifyError") != std::string::npos, "wss: cert error surfaced");
   }
 
