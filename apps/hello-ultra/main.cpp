@@ -1,3 +1,4 @@
+#include "unicode/uclean.h"
 // hello-ultra — first REAL Ultra Framework application.
 // Boots Ultra Native Core + UCL + ICU (from the my-web-renderer Chromium 158
 // source tree, built by UBuild with no GN/Ninja) + QuickJS (JS heap charged to
@@ -77,6 +78,9 @@ int main(int argc, char** argv) {
   ultra::ApplicationOptions opts;
   opts.app_id = "com.ultra.hello";
   opts.headless = true;
+  if (renderer_root.empty()) { const char* env = std::getenv("ULTRA_RENDERER_ROOT"); renderer_root = env ? env : "/home/user/my-web-renderer"; }
+  opts.filesystem_root = renderer_root;
+  opts.initial_grants = {ultra::Permission::kFileSystemRead};
   opts.renderer_root = renderer_root;   // empty ⇒ env ULTRA_RENDERER_ROOT / default
   opts.frame_out = out_dir + "/ultra-frame.ppm";
   opts.report_out = out_dir + "/ultra-report.json";
@@ -120,15 +124,15 @@ int main(int argc, char** argv) {
       std::fprintf(stderr, "[hello-ultra] ICU data from embedded blob (%zu bytes)\n", embedded_icu_size);
     } else {
       const std::string dat = effective_renderer + "/icu/common/icudtl.dat";
-      const auto load = ctx.resources.LoadFile(dat, ultra::ResourceKind::kBinary);
+      const auto load = ctx.resources.LoadFile("icu/common/icudtl.dat", ultra::ResourceKind::kBinary);
       res_ok = load.ok;
       last_load_id = load.id;
       if (load.ok) {
-        const ultra::Resource* lr = ctx.resources.Get(load.id);
+        const auto lr = ctx.resources.Get(load.id);
         res_ok = lr && lr->bytes.size() > 10000000 && lr->bytes[2] == 0xDA && lr->bytes[3] == 0x27;  // ICU data magic
       }
     }
-    const ultra::Resource* r = ctx.resources.Get(embedded_icu_id != 0 ? embedded_icu_id
+    const auto r = ctx.resources.Get(embedded_icu_id != 0 ? embedded_icu_id
                                                                       : (res_ok ? last_load_id : 0));
     UErrorCode status = U_ZERO_ERROR;
     if (res_ok) {
@@ -161,6 +165,7 @@ int main(int argc, char** argv) {
     const bool arabic_ok = data_ok && U_SUCCESS(st2) &&
         std::strpbrk(utf8, "٠١٢٣٤٥٦٧٨٩") != nullptr;
 
+    u_cleanup();
     std::lock_guard<std::mutex> lock(state->mu);
     state->icu_version = ver;
     state->arabic_number = (data_ok && U_SUCCESS(st2)) ? utf8 : std::string("<format failed>");
@@ -170,14 +175,16 @@ int main(int argc, char** argv) {
   });
 
   // --- Task 2: JavaScript execution proof (QuickJS, Ultra-tracked heap) ---
-  ctx.loop.Post([state] {
-    auto engine = ultra::js::Engine::Create(ultra::js::EngineKind::kQuickJS);
+  ctx.loop.Post([state, ledger = app.Ledger()] {
+    ultra::js::EngineOptions jsopts; jsopts.ledger = ledger;
+    auto engine = ultra::js::Engine::Create(ultra::js::EngineKind::kQuickJS, jsopts);
     std::lock_guard<std::mutex> lock(state->mu);
     if (!engine) { state->js_ok = false; return; }
     const auto caps = engine->Capabilities();
     state->js_engine = caps.engine_name;
     state->js_version = caps.engine_version;
     auto jsctx = engine->NewContext();
+    if (!jsctx) { state->js_ok = false; return; }
     ultra::js::InstallConsole(*jsctx);
     std::string out, err;
     const char* script =
@@ -198,9 +205,9 @@ int main(int argc, char** argv) {
 
   // --- Task 3: UltraGFX real frame rendering (640×360, writes a PPM) ---
   const std::string frame_path = opts.frame_out;
-  ctx.loop.Post([state, &ctx, frame_path] {
+  ctx.loop.Post([state, &ctx, frame_path, ledger = app.Ledger()] {
     using namespace ultra::gfx;
-    Framebuffer fb(640, 360);
+    Framebuffer fb(640, 360, ledger);
     fb.LinearGradientV(0, 0, 640, 360, ARGB(255, 11, 16, 32), ARGB(255, 27, 43, 75));
     fb.DropShadowRect(40, 92, 560, 150, ARGB(255, 24, 32, 54), 10);
     fb.FillCircle(112, 167, 44, ARGB(255, 79, 209, 197));        // accent disc
@@ -227,10 +234,10 @@ int main(int argc, char** argv) {
   });
 
   // --- Final task: request loop exit (deterministic for CI) ---
-  ctx.loop.PostDelayed([&ctx] { ctx.loop.Quit(); }, 25);
+  ctx.loop.Post([&ctx] { ctx.loop.Quit(); }); // FIFO after all synchronous proofs, not a wall-time race
 
   const int loop_rc = app.Run();   // pumps until Quit(), then shuts down (leak audit inside)
-  const auto loop_stats = ctx.loop.Stats();
+  const auto loop_stats = app.LoopStats();
 
   // --- Compose the machine-readable report from shared state ---
   std::shared_ptr<SharedState> s = state;

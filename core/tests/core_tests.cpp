@@ -101,7 +101,7 @@ static void TestResourceManager() {
   std::vector<uint8_t> small(512, 0x42);
   const auto ok = rm.Register("ok.bin", std::move(small));
   CHECK(ok.ok, "in-budget registration accepted");
-  const Resource* r = rm.Get(ok.id);
+  const auto r = rm.Get(ok.id);
   CHECK(r && r->bytes.size() == 512 && r->bytes[0] == 0x42, "registered bytes are retrievable");
   CHECK(rm.Release(ok.id), "release by id works");
   CHECK(rm.Get(ok.id) == nullptr, "released resource is gone");

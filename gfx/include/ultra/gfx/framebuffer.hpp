@@ -15,6 +15,7 @@ constexpr uint32_t ARGB(uint8_t a, uint8_t r, uint8_t g, uint8_t b) {
 class Framebuffer {
  public:
   Framebuffer(uint32_t width, uint32_t height);
+  Framebuffer(uint32_t width, uint32_t height, std::shared_ptr<MemoryLedger> ledger);
   ~Framebuffer();
 
   uint32_t Width() const { return width_; }
