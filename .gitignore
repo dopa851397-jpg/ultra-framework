@@ -1,6 +1,9 @@
 # UBuild outputs
 build/
 out/
+# Documentation required by the engineering workflow is not a build artifact.
+!/docs/build/
+!/docs/build/**
 *.o
 *.a
 *.stamp

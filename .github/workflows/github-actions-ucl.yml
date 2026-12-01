@@ -26,10 +26,12 @@ jobs:
         # icu_ultra/hello_ultra require the external my-web-renderer checkout;
         # they run only in the dedicated job below when the variable is set.
         run: python3 tools/uboot/uboot.py --jobs "$(nproc)" build ucl ultra_core gfx_ultra quickjs js_ultra webrt_ultra upal_ultra gfxvulkan_ultra ultra_window
+      - name: Build-system and release-gate regressions (real GCC and ELF)
+        run: python3 -m unittest discover -s tests/ubuild -v
       - name: Unit tests
         # upal_tests تُعيد تنفيذ نفسها تحت Xvfb لو لم توجد جلسة X (لا PASS صامت)
         # gfxvulkan_tests ترسم offscreen على lavapipe — لا تحتاج X
-        run: python3 tools/uboot/uboot.py --jobs "$(nproc)" test core_tests gfx_tests js_tests ucl_tests webrt_tests upal_tests gfxvulkan_tests
+        run: python3 tools/uboot/uboot.py --jobs "$(nproc)" test core_tests gfx_tests js_tests ucl_tests net_tests webrt_tests upal_tests gfxvulkan_tests
       - name: Pack distributable (SBOM-backed)
         run: |
           python3 tools/uboot/uboot.py sbom
@@ -66,16 +68,17 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends python3 g++ g++-10 gcc-10-multilib binutils ca-certificates
-      - name: Build with GCC 10 (C++20 mode) on the MSV sysroot itself
+      - name: Build linked ELF probes with GCC 10 on the MSV sysroot
+        env:
+          CC: gcc-10
+          CXX: g++-10
         run: |
-          python3 tools/uboot/uboot.py --jobs "$(nproc)" build ucl ultra_core gfx_ultra quickjs js_ultra
-      - name: MSV symbol footprint audit
+          python3 tools/uboot/uboot.py --jobs "$(nproc)" build core_tests ucl_tests gfx_tests js_tests
+      - name: MSV symbol footprint audit (final ELF, never static archives)
         run: |
-          tools/audit-glibc-symbols.sh build/ultra_core/libultra_core.a 2.31 3.4.28 1.3.12
-          tools/audit-glibc-symbols.sh build/ucl/libucl.a 2.31 3.4.28 1.3.12
-          tools/audit-glibc-symbols.sh build/quickjs/libquickjs.a 2.31 3.4.28 1.3.12
-          tools/audit-glibc-symbols.sh build/js_ultra/libjs_ultra.a 2.31 3.4.28 1.3.12
-          tools/audit-glibc-symbols.sh build/gfx_ultra/libgfx_ultra.a 2.31 3.4.28 1.3.12
+          for name in core_tests ucl_tests gfx_tests js_tests; do
+            tools/audit-glibc-symbols.sh "build/$name/$name" 2.31 3.4.28 1.3.12
+          done
 
   hello-ultra-end-to-end:
     # Real end-to-end gate: only when the private my-web-renderer mirror is available.

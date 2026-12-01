@@ -31,7 +31,8 @@ options:
   --out DIR        build output dir (default: <root>/build)
   --verbose        echo compiler invocations
 """
-import argparse, glob, hashlib, json, os, shlex, shutil, subprocess, sys, time
+import argparse, glob, hashlib, json, os, re, shlex, shutil, subprocess, sys, time
+from actions import BuildError, BuildSession, atomic_json, output_lock
 from concurrent.futures import ThreadPoolExecutor
 
 DEFAULT_CXXFLAGS_RELEASE = ["-O2", "-fvisibility=hidden"]
@@ -49,13 +50,18 @@ def expand(path, root, renderer, manifest_dir):
     return os.path.normpath(os.path.join(manifest_dir, path))
 
 class Module:
-    def __init__(self, path):
+    def __init__(self, path, root=None):
+        self.root = root or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         self.manifest_path = path
         self.dir = os.path.dirname(path)
         with open(path) as f:
             m = json.load(f)
         self.name = m["name"]
+        if not isinstance(self.name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", self.name):
+            raise BuildError(f"invalid module name in {path}: {self.name!r}")
         self.kind = m.get("kind", "static_lib")   # static_lib | executable | test
+        if self.kind not in ("static_lib", "executable", "test"):
+            raise BuildError(f"unknown module kind: {self.kind}")
         self.std = m.get("std", "c++20")
         self.sources = m.get("sources", [])
         self.include_dirs = m.get("include_dirs", ["include"])
@@ -63,7 +69,7 @@ class Module:
         self.cflags = m.get("cflags", [])
         # ${V8_ROOT} في ldflags/requires تتوسع إلى env V8_ROOT أو المسار الافتراضي
         v8_root = os.environ.get("V8_ROOT", "/home/user/ultra-prep/v8")
-        framework_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        framework_root = self.root
         expand_engine = lambda s: s.replace("${V8_ROOT}", v8_root).replace("${ROOT}", framework_root)
         self.cxxflags = m.get("cxxflags", [])
         self.ldflags = [expand_engine(s) for s in m.get("ldflags", [])]
@@ -74,19 +80,16 @@ class Module:
         self.defines_env = os.environ.copy()
 
     def resolve_sources(self, renderer):
+        if not self.sources:
+            raise BuildError(f"module {self.name}: no source patterns declared")
         out = []
         for pat in self.sources:
-            p = pat.replace("${ULTRA_RENDERER_ROOT}", renderer).replace("${ROOT}", os.path.dirname(self.dir))
-            if not os.path.isabs(p):
-                p = os.path.join(self.dir, p)
-            matches = glob.glob(p)
-            out.extend(sorted(matches))
-        # de-duplicate while preserving order
-        seen, unique = set(), []
-        for f in out:
-            if f not in seen:
-                seen.add(f); unique.append(f)
-        return unique
+            p = expand(pat, self.root, renderer, self.dir)
+            matches = sorted(f for f in glob.glob(p) if os.path.isfile(f))
+            if not matches:
+                raise BuildError(f"module {self.name}: source pattern matched no files: {p}")
+            out.extend(os.path.abspath(f) for f in matches)
+        return list(dict.fromkeys(out))
 
 def discover_modules(root):
     modules = {}
@@ -94,7 +97,7 @@ def discover_modules(root):
         # never descend into build output, VCS, or vendored third_party internals
         dirnames[:] = [d for d in dirnames if d not in ("build", ".git", "node_modules", ".cache", "out")]
         if MANIFEST in filenames:
-            m = Module(os.path.join(dirpath, MANIFEST))
+            m = Module(os.path.join(dirpath, MANIFEST), root)
             missing_req = [r for r in m.requires if not os.path.exists(r)]
             if missing_req:
                 log(f"skipping optional module {m.name}: missing {', '.join(missing_req)}")
@@ -144,119 +147,12 @@ def file_sha1(path):
             h.update(chunk)
     return h.hexdigest()
 
-def module_stamp(m, modules, config, renderer, _memo=None):
-    # Content-hash of everything that can change this module's artifact:
-    # manifest, sources, flags — AND the full transitive dependency stamps,
-    # so rebuilding a dependency invalidates dependents (correct incremental builds).
-    if _memo is None:
-        _memo = {}
-    if m.name in _memo:
-        return _memo[m.name]
-    sources = m.resolve_sources(renderer)
-    h = hashlib.sha1()
-    parts = [m.name, m.kind, m.std, config] + m.defines + m.cflags + m.cxxflags \
-            + m.ldflags + m.link + m.include_dirs + m.deps + [file_sha1(m.manifest_path)]
-    h.update("\0".join(parts).encode())
-    for src in sources:
-        h.update(src.encode()); h.update(file_sha1(src).encode())
-    dep_stamps = [module_stamp(modules[d], modules, config, renderer, _memo) for d in m.deps]
-    h.update("\0".join(dep_stamps).encode())
-    _memo[m.name] = h.hexdigest()
-    return _memo[m.name]
-
 def ensure_dir(p): os.makedirs(p, exist_ok=True)
 
-def build_module(m, modules, root, out_dir, config, jobs, renderer, verbose):
-    mod_out = os.path.join(out_dir, m.name)
-    ensure_dir(mod_out)
-    sources = m.resolve_sources(renderer)
-    missing = [s for s in sources if not os.path.exists(s)]
-    if missing:
-        err(f"module {m.name}: missing sources (after glob): {missing[:5]}")
-        return None, False
-    stamp = module_stamp(m, modules, config, renderer)
-    stamp_file = os.path.join(mod_out, ".stamp")
-
-    if os.path.exists(stamp_file):
-        with open(stamp_file) as f:
-            if f.read().strip() == stamp:
-                log(f"{m.name}: up to date")
-                artifact = artifact_path(m, mod_out)
-                return artifact, True
-
-    base_cxxflags = DEFAULT_CXXFLAGS_RELEASE if config == "release" else DEFAULT_CXXFLAGS_DEBUG
-    inc_flags = []
-    for d in m.include_dirs:
-        inc = expand(d, root, renderer, m.dir)
-        inc_flags.append(f"-I{inc}")
-    # UCL lives in a fixed sibling path; allow ${ROOT}/ucl includes via include_dirs anyway.
-    def_flags = [f"-D{d}" for d in m.defines]
-    compile_ok = True
-    objects = []
-
-    def compile_one(src):
-        obj = os.path.join(mod_out, os.path.basename(src) + ".o")
-        is_c = src.endswith(".c")
-        cc = "gcc" if is_c else "g++"
-        cmd = [cc, std_flag(m.std if not is_c else ("c11" if m.std.startswith("c++") else m.std), cc), *COMMON_WARNINGS]
-        cmd += (m.cflags if is_c else []) + m.cxxflags + base_cxxflags
-        cmd += def_flags + inc_flags + ["-c", src, "-o", obj]
-        if verbose: log("    " + " ".join(shlex.quote(c) for c in cmd))
-        res = subprocess.run(cmd, capture_output=True, text=True)
-        return obj, res.returncode, src, res.stderr
-
-    log(f"{m.name}: compiling {len(sources)} file(s) with {jobs} job(s) ({config})")
-    t0 = time.time()
-    with ThreadPoolExecutor(max_workers=jobs) as pool:
-        results = list(pool.map(compile_one, sources))
-    errors = 0
-    for obj, rc, src, stderr in results:
-        if rc != 0:
-            errors += 1
-            if errors <= 5:
-                err(f"compile failed: {src}\n{stderr}")
-        else:
-            objects.append(obj)
-    if errors:
-        err(f"{m.name}: {errors}/{len(sources)} file(s) failed to compile")
-        return None, False
-
-    # link step
-    if m.kind in ("executable", "test"):
-        bin_path = os.path.join(mod_out, m.name)
-        cmd = ["g++"] + objects
-        # transitive dependency closure, most-dependent first (correct static link order)
-        closure, seen = [], set()
-        def add_closure(n):
-            for d in modules[n].deps:
-                if d in seen: continue
-                seen.add(d)
-                add_closure(d)
-                closure.append(d)
-        add_closure(m.name)
-        for dep in reversed(closure):
-            cmd.append(artifact_path(modules[dep], os.path.join(out_dir, dep)))
-        cmd += m.ldflags + [f"-l{l}" for l in m.link] + ["-o", bin_path]
-        if verbose: log("    " + " ".join(shlex.quote(c) for c in cmd))
-        res = subprocess.run(cmd, capture_output=True, text=True)
-        if res.returncode != 0:
-            err(f"{m.name}: link failed\n{res.stderr}"); return None, False
-        artifact = bin_path
-    else:
-        lib_path = os.path.join(mod_out, f"lib{m.name}.a")
-        cmd = ["ar", "rcs", lib_path] + objects
-        if verbose: log("    " + " ".join(shlex.quote(c) for c in cmd))
-        res = subprocess.run(cmd, capture_output=True, text=True)
-        if res.returncode != 0:
-            err(f"{m.name}: ar failed\n{res.stderr}"); return None, False
-        # ranlib for index
-        subprocess.run(["ranlib", lib_path], check=False)
-        artifact = lib_path
-
-    with open(stamp_file, "w") as f:
-        f.write(stamp + "\n")
-    log(f"{m.name}: built {os.path.relpath(artifact, root)} in {time.time()-t0:.1f}s")
-    return artifact, True
+def build_module(m, modules, root, out_dir, config, jobs, renderer, verbose, session=None):
+    session = session or BuildSession(root, out_dir, log, verbose)
+    return session.build_module(m, modules, config, jobs, renderer,
+                                expand, std_flag, artifact_path)
 
 def artifact_path(m, mod_out):
     if m.kind in ("executable", "test"):
@@ -299,44 +195,75 @@ def cmd_build(modules, names, root, out_dir, config, jobs, renderer, verbose):
         build_set.add(n)
     for n in wanted: add_with_deps(n)
     results = {}
-    for name in order:
-        if name in build_set:
-            artifact, ok = build_module(modules[name], modules, root, out_dir, config, jobs, renderer, verbose)
-            results[name] = {"ok": ok, "artifact": artifact}
-            if not ok:
-                err(f"build failed at module '{name}'")
-                sys.exit(1)
-    ok = all(r["ok"] for r in results.values())
-    log(f"build {'OK' if ok else 'FAILED'} ({len(results)} module(s))")
+    session = BuildSession(root, out_dir, log, verbose)
+    start = time.monotonic()
+    with output_lock(out_dir):
+        try:
+            for name in order:
+                if name in build_set:
+                    artifact, ok = build_module(modules[name], modules, root, out_dir, config, jobs, renderer, verbose, session)
+                    results[name] = {"ok": ok, "artifact": artifact}
+        except (BuildError, OSError) as exc:
+            err(str(exc))
+            atomic_json(os.path.join(out_dir, "build-report.json"), {
+                "ok": False, "modules": session.modules, "error": str(exc),
+                "duration_s": round(time.monotonic() - start, 6)})
+            return 1
+        atomic_json(os.path.join(out_dir, "build-report.json"), {
+            "ok": True, "modules": session.modules, "config": config, "jobs": jobs,
+            "duration_s": round(time.monotonic() - start, 6)})
+    log(f"build OK ({len(results)} module(s))")
     return 0
 
-def cmd_test(modules, names, root, out_dir, config, jobs, renderer, verbose):
-    # Build everything first (tests depend on libs).
-    rc = cmd_build(modules, names, root, out_dir, config, jobs, renderer, verbose)
-    if rc != 0: return rc
+
+def cmd_test(modules, names, root, out_dir, config, jobs, renderer, verbose,
+             timeout=60.0, fail_on_skip=False):
     targets = [n for n in topo_order(modules)
                if modules[n].kind == "test" and (not names or n in names)]
-    report = {"tests": [], "passed": 0, "failed": 0}
+    invalid = [n for n in names if n not in modules or modules[n].kind != "test"]
+    if invalid or not targets:
+        err("test requires actual test modules; invalid/empty selection: " + ", ".join(invalid))
+        return 2
+    rc = cmd_build(modules, targets, root, out_dir, config, jobs, renderer, verbose)
+    if rc != 0: return rc
+    report = {"tests": [], "passed": 0, "partial": 0, "skipped": 0, "failed": 0}
     for name in targets:
         binary = artifact_path(modules[name], os.path.join(out_dir, name))
-        t0 = time.time()
-        env = os.environ.copy()
-        env["ULTRA_RENDERER_ROOT"] = renderer
-        res = subprocess.run([binary], capture_output=True, text=True, env=env)
-        ok = res.returncode == 0
-        report["tests"].append({"name": name, "ok": ok, "exit": res.returncode,
-                                "stdout_tail": res.stdout.strip().splitlines()[-5:],
-                                "stderr_tail": res.stderr.strip().splitlines()[-5:],
-                                "duration_s": round(time.time() - t0, 2)})
-        report["passed" if ok else "failed"] += 1
-        log(f"test {name}: {'PASS' if ok else 'FAIL (exit %d)' % res.returncode}")
-        if verbose or not ok:
-            print(res.stdout); print(res.stderr, file=sys.stderr)
-    ensure_dir(out_dir)
-    with open(os.path.join(out_dir, "test-report.json"), "w") as f:
-        json.dump(report, f, indent=2)
-    log(f"tests: {report['passed']} passed, {report['failed']} failed -> {os.path.join(out_dir, 'test-report.json')}")
-    return 0 if report["failed"] == 0 else 1
+        start = time.monotonic()
+        env = dict(os.environ, ULTRA_RENDERER_ROOT=renderer)
+        # Separate process group allows timeout cleanup of fixture grandchildren.
+        process = subprocess.Popen([binary], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                   text=True, cwd=root, env=env, start_new_session=True)
+        timed_out = False
+        try:
+            stdout, stderr = process.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            import signal
+            timed_out = True
+            os.killpg(process.pid, signal.SIGKILL)
+            stdout, stderr = process.communicate()
+        exit_code = process.returncode
+        skip_reasons = [line for line in (stdout + "\n" + stderr).splitlines()
+                        if re.search(r"\bSKIP(?:PED)?\b", line)]
+        status = ("TIMEOUT" if timed_out else "SKIP" if exit_code == 77 else
+                  "FAIL" if exit_code != 0 else "PARTIAL" if skip_reasons else "PASS")
+        bucket = {"PASS": "passed", "PARTIAL": "partial", "SKIP": "skipped",
+                  "FAIL": "failed", "TIMEOUT": "failed"}[status]
+        report[bucket] += 1
+        report["tests"].append({"name": name, "ok": status == "PASS", "status": status,
+                                "exit": exit_code, "skip_reasons": skip_reasons,
+                                "stdout_tail": stdout.strip().splitlines()[-10:],
+                                "stderr_tail": stderr.strip().splitlines()[-10:],
+                                "duration_s": round(time.monotonic() - start, 3)})
+        log(f"test {name}: {status}")
+        if verbose or status != "PASS":
+            print(stdout); print(stderr, file=sys.stderr)
+    atomic_json(os.path.join(out_dir, "test-report.json"), report)
+    log(f"tests: {report['passed']} passed, {report['partial']} partial, "
+        f"{report['skipped']} skipped, {report['failed']} failed -> {out_dir}/test-report.json")
+    if report["failed"] or (fail_on_skip and (report["skipped"] or report["partial"])):
+        return 1
+    return 0 if report["passed"] + report["partial"] else 77
 
 def cmd_sbom(modules, root, out_path):
     """CycloneDX 1.6 JSON — SBOM مولّد من الرسم الفعلي للوحدات + اعتماديات third_party.
@@ -527,19 +454,33 @@ def main():
     ap.add_argument("--config", default="release", choices=["release", "debug"])
     ap.add_argument("--out", default=None)
     ap.add_argument("--verbose", action="store_true")
+    ap.add_argument("--manifest", action="append", default=[], help="additional generated manifest outside discovery tree")
+    ap.add_argument("--test-timeout", type=float, default=60.0, help="per-suite seconds, including fixture cleanup")
+    ap.add_argument("--fail-on-skip", action="store_true")
     ap.add_argument("command", choices=["components", "graph", "report", "build", "test", "clean", "verify-env", "sbom", "pack"])
     ap.add_argument("modules", nargs="*")
     args = ap.parse_args()
 
+    if not (0 < args.test_timeout <= 86400):
+        ap.error("--test-timeout must be positive and at most 86400 seconds")
+    if args.jobs < 1:
+        ap.error("--jobs must be at least 1")
     root = os.path.abspath(args.root)
     renderer = os.path.abspath(args.renderer)
-    out_dir = args.out or os.path.join(root, "build")
+    out_dir = os.path.abspath(args.out or os.path.join(root, "build"))
 
     if args.command == "verify-env": return cmd_verify_env()
     if args.command == "clean":
         shutil.rmtree(out_dir, ignore_errors=True); log(f"removed {out_dir}"); return 0
 
     modules = discover_modules(root)
+    for path in args.manifest:
+        m = Module(os.path.abspath(path), root)
+        if m.name in modules:
+            raise BuildError(f"additional manifest duplicates module: {m.name}")
+        if any(not os.path.exists(r) for r in m.requires):
+            raise BuildError(f"additional module has missing requirements: {m.name}")
+        modules[m.name] = m
     if not modules:
         err(f"no modules (ultra.ub.json) found under {root}"); return 2
 
@@ -547,9 +488,13 @@ def main():
     if args.command == "graph": return cmd_graph(modules)
     if args.command == "report": return cmd_report(modules, root, out_dir, args.config, renderer)
     if args.command == "build": return cmd_build(modules, args.modules, root, out_dir, args.config, args.jobs, renderer, args.verbose)
-    if args.command == "test": return cmd_test(modules, args.modules, root, out_dir, args.config, args.jobs, renderer, args.verbose)
+    if args.command == "test": return cmd_test(modules, args.modules, root, out_dir, args.config, args.jobs, renderer, args.verbose, args.test_timeout, args.fail_on_skip)
     if args.command == "sbom": return cmd_sbom(modules, root, args.modules[0] if args.modules else os.path.join(root, "sbom.cdx.json"))
     if args.command == "pack": return cmd_pack(modules, args.modules, root, out_dir, args.config, renderer)
 
 if __name__ == "__main__":
-    sys.exit(main() or 0)
+    try:
+        sys.exit(main() or 0)
+    except (BuildError, OSError, ValueError, KeyError) as exc:
+        err(str(exc))
+        sys.exit(2)

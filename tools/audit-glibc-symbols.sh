@@ -18,6 +18,26 @@ if ! command -v objdump >/dev/null; then
   echo "ERROR: objdump not found (install binutils)" >&2; exit 2
 fi
 
+# Versioned undefined symbols only exist meaningfully after final ELF linking.
+# Never turn missing files, .o/.a inputs or objdump failures into an empty PASS.
+export LC_ALL=C
+if [ ! -f "$BIN" ]; then
+  echo "ERROR: artifact does not exist: $BIN" >&2; exit 2
+fi
+if ! command -v readelf >/dev/null; then
+  echo "ERROR: readelf not found (install binutils)" >&2; exit 2
+fi
+if ! elf_header=$(readelf -h "$BIN" 2>&1); then
+  echo "ERROR: not a readable ELF artifact: $BIN" >&2; exit 2
+fi
+if ! grep -Eq 'Type:[[:space:]]+(EXEC|DYN)([[:space:]]|$)' <<< "$elf_header" || \
+   grep -Eq 'Type:[[:space:]]+REL([[:space:]]|$)' <<< "$elf_header"; then
+  echo "ERROR: audit a final linked executable/shared library, not a static archive/object: $BIN" >&2; exit 2
+fi
+if ! symbol_table=$(objdump -T "$BIN" 2>&1); then
+  echo "ERROR: cannot inspect dynamic symbols in $BIN (no MSV proof)" >&2; exit 2
+fi
+
 fail=0
 report() {
   local label="$1" max="$2"; shift 2
@@ -37,9 +57,9 @@ report() {
   fi
 }
 
-mapfile -t GLIBC_SYMS < <(objdump -T "$BIN" 2>/dev/null | grep -oE 'GLIBC_[0-9]+\.[0-9]+(\.[0-9]+)?' | sed "s/GLIBC_//" | sort -Vu || true)
-mapfile -t GLIBCXX_SYMS < <(objdump -T "$BIN" 2>/dev/null | grep -oE 'GLIBCXX_[0-9]+\.[0-9]+(\.[0-9]+)?' | sed "s/GLIBCXX_//" | sort -Vu || true)
-mapfile -t CXXABI_SYMS < <(objdump -T "$BIN" 2>/dev/null | grep -oE 'CXXABI_[0-9]+\.[0-9]+(\.[0-9]+)?' | sed "s/CXXABI_//" | sort -Vu || true)
+mapfile -t GLIBC_SYMS < <(printf '%s\n' "$symbol_table" | grep -oE 'GLIBC_[0-9]+\.[0-9]+(\.[0-9]+)?' | sed "s/GLIBC_//" | sort -Vu || true)
+mapfile -t GLIBCXX_SYMS < <(printf '%s\n' "$symbol_table" | grep -oE 'GLIBCXX_[0-9]+\.[0-9]+(\.[0-9]+)?' | sed "s/GLIBCXX_//" | sort -Vu || true)
+mapfile -t CXXABI_SYMS < <(printf '%s\n' "$symbol_table" | grep -oE 'CXXABI_[0-9]+\.[0-9]+(\.[0-9]+)?' | sed "s/CXXABI_//" | sort -Vu || true)
 
 report GLIBC "$MAX_GLIBC" ${GLIBC_SYMS[@]+"${GLIBC_SYMS[@]}"}
 report GLIBCXX "$MAX_GLIBCXX" ${GLIBCXX_SYMS[@]+"${GLIBCXX_SYMS[@]}"}
