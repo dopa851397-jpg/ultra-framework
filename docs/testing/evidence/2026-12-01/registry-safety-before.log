@@ -1,0 +1,82 @@
+test_empty_manifest_cannot_verify_nothing_as_success (test_registry_safety.RegistrySafetyTests.test_empty_manifest_cannot_verify_nothing_as_success) ... FAIL
+test_empty_registry_verify_is_not_a_pass (test_registry_safety.RegistrySafetyTests.test_empty_registry_verify_is_not_a_pass) ... FAIL
+test_manifest_cannot_read_outside_extraction_root (test_registry_safety.RegistrySafetyTests.test_manifest_cannot_read_outside_extraction_root) ... FAIL
+test_positive_verified_install_and_offline_reuse (test_registry_safety.RegistrySafetyTests.test_positive_verified_install_and_offline_reuse) ... ok
+test_reinstall_checks_contents_instead_of_trusting_receipt (test_registry_safety.RegistrySafetyTests.test_reinstall_checks_contents_instead_of_trusting_receipt) ... FAIL
+test_uninstall_cannot_delete_a_sibling_directory (test_registry_safety.RegistrySafetyTests.test_uninstall_cannot_delete_a_sibling_directory) ... FAIL
+
+======================================================================
+FAIL: test_empty_manifest_cannot_verify_nothing_as_success (test_registry_safety.RegistrySafetyTests.test_empty_manifest_cannot_verify_nothing_as_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/sdk/test_registry_safety.py", line 52, in test_empty_manifest_cannot_verify_nothing_as_success
+    self.install(ok=False)
+    ~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/user/ultra-framework/tests/sdk/test_registry_safety.py", line 48, in install
+    return self.call("install", "linux", "--from", str(self.registry), "--dest", str(self.installed), ok=ok)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/ultra-framework/tests/sdk/test_registry_safety.py", line 32, in call
+    self.assertNotEqual(result.returncode, 0, result.stdout+result.stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : [registry] installed ultra-sdk-0.1.0-linux-x64 -> /tmp/ultra-registry-security-8pnei185/installed/ultra-sdk-0.1.0-linux-x64
+[registry] current -> ultra-sdk-0.1.0-linux-x64
+
+
+======================================================================
+FAIL: test_empty_registry_verify_is_not_a_pass (test_registry_safety.RegistrySafetyTests.test_empty_registry_verify_is_not_a_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/sdk/test_registry_safety.py", line 77, in test_empty_registry_verify_is_not_a_pass
+    self.call("verify", str(self.registry), ok=False)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/ultra-framework/tests/sdk/test_registry_safety.py", line 32, in call
+    self.assertNotEqual(result.returncode, 0, result.stdout+result.stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 :
+
+======================================================================
+FAIL: test_manifest_cannot_read_outside_extraction_root (test_registry_safety.RegistrySafetyTests.test_manifest_cannot_read_outside_extraction_root)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/sdk/test_registry_safety.py", line 60, in test_manifest_cannot_read_outside_extraction_root
+    self.install(ok=False)
+    ~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/user/ultra-framework/tests/sdk/test_registry_safety.py", line 48, in install
+    return self.call("install", "linux", "--from", str(self.registry), "--dest", str(self.installed), ok=ok)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/ultra-framework/tests/sdk/test_registry_safety.py", line 32, in call
+    self.assertNotEqual(result.returncode, 0, result.stdout+result.stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : [registry] installed ultra-sdk-0.1.0-linux-x64 -> /tmp/ultra-registry-security-t3tb127f/installed/ultra-sdk-0.1.0-linux-x64
+[registry] current -> ultra-sdk-0.1.0-linux-x64
+
+
+======================================================================
+FAIL: test_reinstall_checks_contents_instead_of_trusting_receipt (test_registry_safety.RegistrySafetyTests.test_reinstall_checks_contents_instead_of_trusting_receipt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/sdk/test_registry_safety.py", line 74, in test_reinstall_checks_contents_instead_of_trusting_receipt
+    self.install(ok=False)
+    ~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/user/ultra-framework/tests/sdk/test_registry_safety.py", line 48, in install
+    return self.call("install", "linux", "--from", str(self.registry), "--dest", str(self.installed), ok=ok)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/ultra-framework/tests/sdk/test_registry_safety.py", line 32, in call
+    self.assertNotEqual(result.returncode, 0, result.stdout+result.stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : [registry] already installed: /tmp/ultra-registry-security-3qspqz5s/installed/ultra-sdk-0.1.0-linux-x64 (offline no-op)
+
+
+======================================================================
+FAIL: test_uninstall_cannot_delete_a_sibling_directory (test_registry_safety.RegistrySafetyTests.test_uninstall_cannot_delete_a_sibling_directory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/sdk/test_registry_safety.py", line 67, in test_uninstall_cannot_delete_a_sibling_directory
+    self.assertTrue((keep/"marker").is_file(), "uninstall traversed outside its SDK root")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : uninstall traversed outside its SDK root
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.313s
+
+FAILED (failures=5)

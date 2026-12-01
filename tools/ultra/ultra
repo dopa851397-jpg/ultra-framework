@@ -4,7 +4,7 @@
 # كل أمر هنا يعمل فعليًا ويُختبر؛ ما لا يتوفر هذا الأسبوع يُعلن BLOCKED مع السبب.
 #
 # ULTRA_HOME: ~/.ultra (أو متغير البيئة) — يحوي: sdk/ (التثبيتات)، cache/ (مخزن الكائنات)، config.json
-import argparse, hashlib, json, os, platform, re, shutil, subprocess, sys, time
+import argparse, hashlib, json, os, platform, re, shutil, subprocess, sys, time, shlex, tempfile
 from pathlib import Path
 import resource
 
@@ -12,6 +12,12 @@ REAL_FILE = Path(os.path.realpath(__file__))
 REPO_ROOT = REAL_FILE.parents[2]
 REGISTRY_PY = REPO_ROOT / "tools" / "registry" / "registry.py"
 TEMPLATE_ROOT = REPO_ROOT / "sdk" / "templates"
+sys.path.insert(0, str(REPO_ROOT / "tools/uboot"))
+from actions import BuildError, BuildSession, output_lock
+from uboot import std_flag
+from sdk_actions import fingerprint, compile_checked
+sys.path.insert(0, str(REPO_ROOT / "tools/sdk"))
+from integrity import verify_files
 
 def ultra_home():
     return Path(os.environ.get("ULTRA_HOME", os.path.expanduser("~/.ultra")))
@@ -67,9 +73,14 @@ def cache_index_path(): return cache_root() / "index.json"
 def cache_load():
     p = cache_index_path()
     if p.is_file():
-        try: return json.loads(p.read_text(encoding="utf-8"))
-        except Exception: pass
-    return {"format": 1, "entries": {}, "stats": {"hits": 0, "misses": 0}}
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            if (data.get("format") == 2 and isinstance(data.get("entries"), dict)
+                    and isinstance(data.get("stats"), dict)):
+                return data
+        except (OSError, ValueError, AttributeError):
+            pass
+    return {"format": 2, "entries": {}, "stats": {"hits": 0, "misses": 0}}
 def cache_save(idx):
     cache_root().mkdir(parents=True, exist_ok=True)
     tmp = cache_index_path().with_suffix(".tmp")
@@ -80,10 +91,13 @@ def cache_cap_bytes():
 def cache_lookup(idx, key):
     e = idx["entries"].get(key)
     if not e: return None
-    f = cache_root() / "objects" / e["path"]
+    expected_path = f"{key[:2]}/{key}"
+    if e.get("path") != expected_path:
+        idx["entries"].pop(key, None); return None
+    f = cache_root() / "objects" / expected_path
     if not f.is_file():
         idx["entries"].pop(key, None); return None
-    if e.get("size") != f.stat().st_size:
+    if e.get("size") != f.stat().st_size or e.get("sha256") != sha256_file(f):
         idx["entries"].pop(key, None); f.unlink(missing_ok=True); return None
     e["last_used"] = time.time(); e["hits"] = e.get("hits", 0) + 1
     return f
@@ -91,8 +105,14 @@ def cache_store(idx, key, src_file):
     rel = f"{key[:2]}/{key}"
     dst = cache_root() / "objects" / rel
     dst.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(src_file, dst)
-    idx["entries"][key] = {"path": rel, "size": dst.stat().st_size,
+    with tempfile.NamedTemporaryFile(dir=dst.parent, prefix=".object-", delete=False) as temp:
+        temp_name = temp.name
+    try:
+        shutil.copyfile(src_file, temp_name)
+        os.replace(temp_name, dst)
+    finally:
+        if os.path.exists(temp_name): os.unlink(temp_name)
+    idx["entries"][key] = {"path": rel, "size": dst.stat().st_size, "sha256": sha256_file(dst),
                            "created": time.time(), "last_used": time.time(), "hits": 0}
     # eviction — LRU حتى نسعة الحد (لا يمس SDK أبدًا — الكاش مستقل بالكامل)
     total = sum(e["size"] for e in idx["entries"].values())
@@ -100,7 +120,8 @@ def cache_store(idx, key, src_file):
     if total > cap:
         for k, e in sorted(idx["entries"].items(), key=lambda kv: kv[1]["last_used"]):
             if total <= cap: break
-            (cache_root() / "objects" / e["path"]).unlink(missing_ok=True)
+            if re.fullmatch(r"[a-f0-9]{64}", k):
+                (cache_root() / "objects" / k[:2] / k).unlink(missing_ok=True)
             total -= e["size"]; idx["entries"].pop(k, None)
 
 # ---------------------------------------------------------------- create
@@ -258,14 +279,9 @@ def cmd_sdk(args):
         sdk = sdk_dir()
         if not sdk: die("no SDK installed")
         sj = sdk_manifest(sdk)
-        bad, checked = [], 0
-        for rel, meta in sj.get("files", {}).items():
-            f = sdk / rel
-            checked += 1
-            if not f.is_file(): bad.append((rel, "missing")); continue
-            if sha256_file(f) != meta["sha256"]: bad.append((rel, "sha256 mismatch"))
-        for rel, why in bad: print(f"CORRUPT {rel}: {why}")
-        print(f"sdk verify: {checked - len(bad)}/{checked} files OK ({sdk})")
+        checked, bad = verify_files(sdk, sj.get("files"))
+        for reason in bad: print("CORRUPT " + reason)
+        print(f"sdk verify: checked={checked}, errors={len(bad)} ({sdk})")
         return 1 if bad else 0
     die(f"unknown sdk subcommand: {args.sdk_cmd}")
 
@@ -306,6 +322,14 @@ def build_flags(config, sdk_includes):
                    f"-I{sdk_includes}"]
 
 def cmd_build(args):
+    # Cache index, restore and eviction are one transaction across CLI processes.
+    with output_lock(cache_root()):
+        try:
+            return _cmd_build(args)
+        except BuildError as exc:
+            die(str(exc), 1)
+
+def _cmd_build(args):
     app_dir = Path.cwd()
     manifest_path = app_dir / "ultra.app.json"
     if not manifest_path.is_file():
@@ -321,6 +345,8 @@ def cmd_build(args):
     pkg_id = sdk_pkg_id(sj)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     name = manifest.get("name") or die("ultra.app.json missing 'name'")
+    if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name):
+        die("invalid application name")
     app_id = manifest.get("app_id", "com.example.app")
     entry = manifest.get("entry", "main.js")
     version = manifest.get("version", "0.1.0")
@@ -346,7 +372,11 @@ def cmd_build(args):
     embed_cpp.write_text("\n".join(lines), encoding="utf-8")
 
     flags = build_flags(config, sdk / "include")
-    cid = compiler_id(config)
+    tool = shlex.split(os.environ.get("CXX", "g++"))
+    if not tool: die("CXX must not be empty")
+    prefix = tool + [std_flag("c++20", tool[0])] + flags
+    session = BuildSession(str(app_dir), str(build_dir), log)
+    sdk_hash = sha256_file(sdk / "sdk.json")
     link_kind = "shared" if args.shared else "static"
 
     objects, compile_report = [], []
@@ -356,8 +386,7 @@ def cmd_build(args):
     for src, label in jobs:
         if not src.is_file(): die(f"missing source: {src}")
         src_bytes = src.read_bytes()
-        key = hashlib.sha256((cid + "|" + " ".join(flags) + "|" + hashlib.sha256(src_bytes).hexdigest()
-                              + "|" + pkg_id + "|" + link_kind).encode()).hexdigest()
+        key, inputs, inventory = fingerprint(session, prefix, src, sdk_hash)
         cached = cache_lookup(idx, key)
         if cached is not None:
             obj = obj_dir / (Path(label).stem + ".o")
@@ -366,9 +395,7 @@ def cmd_build(args):
             compile_report.append({"src": label, "sha256": hashlib.sha256(src_bytes).hexdigest(), "cache": "hit"})
         else:
             obj = obj_dir / (Path(label).stem + ".o")
-            cmd = ["g++", "-std=c++20", *flags, "-c", str(src), "-o", str(obj)]
-            r = subprocess.run(cmd, capture_output=True, text=True)
-            if r.returncode != 0: die(f"compile failed: {label}\n{r.stderr}")
+            compile_checked(session, prefix, src, obj, inputs, inventory)
             cache_store(idx, key, obj)
             cache_misses += 1; idx["stats"]["misses"] += 1
             compile_report.append({"src": label, "sha256": hashlib.sha256(src_bytes).hexdigest(), "cache": "miss"})
@@ -377,7 +404,7 @@ def cmd_build(args):
 
     system_deps = sj.get("link", {}).get("system_dependencies", ["dl", "pthread", "m"])
     output = build_dir / name
-    link_cmd = ["g++"] + [str(o) for o in objects]
+    link_cmd = tool + [str(o) for o in objects]
     if link_kind == "static":
         link_cmd += [str(sdk / "lib" / "libultra_runtime.a")]
     else:
@@ -386,8 +413,11 @@ def cmd_build(args):
                   "-Wl,--gc-sections", "-o", str(output)]
     if config == "release": link_cmd.insert(-2, "-s")
     t_link = time.time()
-    r = subprocess.run(link_cmd, capture_output=True, text=True)
-    if r.returncode != 0: die(f"link failed:\n{r.stderr}")
+    # Publish the linked executable only after a successful link.
+    with tempfile.TemporaryDirectory(prefix=".sdk-link-", dir=build_dir) as directory:
+        linked = Path(directory) / name
+        session.run([str(linked) if arg == str(output) else arg for arg in link_cmd])
+        os.replace(linked, output)
     link_s = time.time() - t_link
 
     assets = app_dir / manifest.get("assets", "assets")
@@ -402,7 +432,9 @@ def cmd_build(args):
     child_peak_kb = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
     child_peak_mb = child_peak_kb / 1024.0
     report = {
-        "platform": plat, "config": config, "sdk": pkg_id, "link": link_kind,
+        "platform": plat, "config": config, "sdk": pkg_id, "sdk_manifest_sha256": sdk_hash,
+        "sdk_library_sha256": sha256_file(sdk / "lib" / ("libultra_runtime.a" if link_kind == "static" else "libultra_runtime.so")),
+        "link": link_kind,
         "app": {"name": name, "app_id": app_id, "version": version, "entry": entry, "entry_sha256": ehash},
         "framework": {"detected": framework, "all_detected": frameworks,
                       "runtime_support": "BLOCKED (no DOM/CSS/Layout until Blink lands with L1/L2)" if framework else "vanilla-js (logic only)"},
@@ -528,6 +560,10 @@ def cmd_pack(args):
 
 # ---------------------------------------------------------------- cache/clean
 def cmd_cache(args):
+    with output_lock(cache_root()):
+        return _cmd_cache(args)
+
+def _cmd_cache(args):
     if args.cache_cmd == "stats":
         idx = cache_load()
         total = sum(e["size"] for e in idx["entries"].values())
@@ -549,7 +585,7 @@ def cmd_cache(args):
                 if p.is_dir():
                     try: p.rmdir()
                     except OSError: pass
-        cache_save({"format": 1, "entries": {}, "stats": {"hits": 0, "misses": 0}})
+        cache_save({"format": 2, "entries": {}, "stats": {"hits": 0, "misses": 0}})
         log(f"cache cleaned — freed {freed:,} bytes (SDK untouched at {ultra_home()/'sdk'})")
         return 0
     die(f"unknown cache subcommand: {args.cache_cmd}")

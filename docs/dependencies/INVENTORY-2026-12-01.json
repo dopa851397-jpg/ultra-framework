@@ -227,5 +227,27 @@
       "performance": "NOT MEASURED",
       "replacement": "No proven replacement; preserve boundary"
     }
-  ]
+  ],
+  "round_result": {
+    "removed_upstream_dependencies": [],
+    "native_static_v0_runtime_modules": [
+      "ultra_core",
+      "ucl",
+      "gfx_ultra"
+    ],
+    "native_static_v0_codegen": "Python stdlib frontend; host GCC/binutils bootstrap, not UltraCC",
+    "application_sdk_roots": [
+      "gfx_ultra",
+      "webrt_ultra",
+      "upal_ultra",
+      "gfxvulkan_ultra",
+      "icu_ultra"
+    ],
+    "application_sdk_exclusion": "optional v8_ultra retained in repo but excluded from this QuickJS SDK; separate engine pipeline unchanged",
+    "license_payloads_added": [
+      "LICENSES/QuickJS-MIT.txt",
+      "LICENSES/ICU-Unicode-3.txt"
+    ],
+    "security_status": "bounded redirect/registry/cache regressions repaired; no complete vulnerability or transitive SBOM clearance"
+  }
 }

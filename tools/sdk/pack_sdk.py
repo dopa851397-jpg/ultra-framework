@@ -10,7 +10,7 @@
 #
 # الاستخدام:
 #   ULTRA_RENDERER_ROOT=... python3 tools/sdk/pack_sdk.py --out-dir sdk-dist
-import argparse, hashlib, json, os, platform, re, shutil, subprocess, sys, tarfile, time
+import argparse, hashlib, json, os, platform, re, shutil, subprocess, sys, tarfile, time, gzip, shlex
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -22,6 +22,29 @@ import uboot as ub  # noqa: E402  (إعادة استخدام اكتشاف الو
 ICU_MAGIC = b"\xda\x27"   # icudtl.dat magic at bytes 2..3 (كما يفحصه hello_ultra)
 ICU_VERSION_STRING = "78.2"
 QUICKJS_VERSION_STRING = "2024-01-13"
+
+# Public SDK flavor contract. Optional V8 belongs to the separate engine SDK.
+# New repository libraries are NOT automatically shipped or represented as built.
+SDK_ROOT_MODULES = ("gfx_ultra", "webrt_ultra", "upal_ultra", "gfxvulkan_ultra", "icu_ultra")
+
+
+def sdk_module_closure(modules):
+    selected = set()
+    def add(name):
+        if name in selected: return
+        if name not in modules: raise ValueError("required SDK module missing: " + name)
+        if modules[name].kind != "static_lib": raise ValueError("SDK closure requires static library: " + name)
+        selected.add(name)
+        for dependency in modules[name].deps: add(dependency)
+    for name in SDK_ROOT_MODULES: add(name)
+    return ub.topo_order({name: modules[name] for name in selected})
+
+
+def link_shared(objects, destination, link_union):
+    command = shlex.split(os.environ.get("CXX", "g++"))
+    return subprocess.run(command + ["-shared", "-Wl,-z,defs", "-Wl,-soname,libultra_runtime.so", "-o", str(destination)]
+                          + list(map(str, objects)) + ["-l" + lib for lib in link_union]
+                          + ["-ldl", "-lpthread", "-lm"], capture_output=True, text=True)
 
 def log(msg): print(f"[pack-sdk] {msg}")
 def die(msg, code=2): print(f"[pack-sdk] ERROR: {msg}", file=sys.stderr); sys.exit(code)
@@ -71,15 +94,16 @@ def collect_headers(dst_include):
         dst.mkdir(parents=True, exist_ok=True)
         for f in sorted(src.rglob("*")):
             if f.is_file():
+                (dst / f.relative_to(src)).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(f, dst / f.relative_to(src))
                 count += 1
     return count
 
-def compile_objects(renderer, config):
+def compile_objects(renderer, config, obj_dir, parallel_jobs):
     modules = ub.discover_modules(str(ROOT))
-    lib_names = [n for n in ub.topo_order(modules) if modules[n].kind == "static_lib"]
+    lib_names = sdk_module_closure(modules)
     log(f"static_lib modules: {', '.join(lib_names)}")
-    obj_dir = Path(args_global.obj_dir); obj_dir.mkdir(parents=True, exist_ok=True)
+    obj_dir = Path(obj_dir); obj_dir.mkdir(parents=True, exist_ok=True)
     link_union, seen = [], set()
     jobs = []
     for n in lib_names:
@@ -92,17 +116,19 @@ def compile_objects(renderer, config):
         defs = [f"-D{d}" for d in m.defines]
         opt = ["-O2"] if config == "release" else ["-O0", "-g"]
         for src in m.resolve_sources(renderer):
-            obj = obj_dir / (n + "_" + Path(src).stem + "_" + hashlib.sha1(src.encode()).hexdigest()[:8] + ".o")
+            obj = obj_dir / (n + "_" + Path(src).stem + "_" + hashlib.sha256(os.path.relpath(src, ROOT).encode()).hexdigest()[:20] + ".o")
             if src.endswith(".c"):
-                cmd = ["gcc", ub.std_flag("c11"), *ub.COMMON_WARNINGS, *cc_, *opt, "-fPIC", *defs, *inc, "-c", src, "-o", str(obj)]
+                tool = shlex.split(os.environ.get("CC", "gcc"))
+                cmd = [*tool, ub.std_flag("c11", tool[0]), *ub.COMMON_WARNINGS, *cc_, *opt, "-fPIC", *defs, *inc, "-c", src, "-o", str(obj)]
             else:
-                cmd = ["g++", ub.std_flag(m.std), *ub.COMMON_WARNINGS, *cxx, *opt, "-fPIC", *defs, *inc, "-c", src, "-o", str(obj)]
+                tool = shlex.split(os.environ.get("CXX", "g++"))
+                cmd = [*tool, ub.std_flag(m.std, tool[0]), *ub.COMMON_WARNINGS, *cxx, *opt, "-fPIC", *defs, *inc, "-c", src, "-o", str(obj)]
             jobs.append((n, src, obj, cmd))
     log(f"compiling {len(jobs)} object(s) (-fvisibility=default -fPIC) ...")
     t0 = time.time()
     failures = 0
     objects = []
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    with ThreadPoolExecutor(max_workers=parallel_jobs) as pool:
         for n, src, obj, rc, stderr in _run_jobs(pool, jobs):
             if rc != 0:
                 failures += 1
@@ -111,7 +137,7 @@ def compile_objects(renderer, config):
                 objects.append(str(obj))
     if failures: die(f"{failures} object(s) failed to compile")
     log(f"compiled {len(objects)} object(s) in {time.time()-t0:.1f}s")
-    return objects, link_union
+    return objects, link_union, lib_names
 
 def _run_jobs(pool, jobs):
     def run(job):
@@ -121,15 +147,15 @@ def _run_jobs(pool, jobs):
     return pool.map(run, jobs)
 
 def main():
-    global args_global
     ap = argparse.ArgumentParser(description="Build an Ultra SDK package from source (Linux only)")
     ap.add_argument("--out-dir", default=str(ROOT / "sdk-dist"))
     ap.add_argument("--obj-dir", default=None, help="override object cache dir (default: <out>/tmp-obj)")
     ap.add_argument("--config", default="release", choices=["release", "debug"])
+    ap.add_argument("--jobs", type=int, default=min(2, os.cpu_count() or 1))
     ap.add_argument("--prefix", default="/usr/local", help="prefix baked into libultra_runtime.pc / cmake config (default /usr/local)")
     ap.add_argument("--renderer", default=os.environ.get("ULTRA_RENDERER_ROOT", "/home/user/my-web-renderer"))
     args = ap.parse_args()
-    args_global = args
+    if args.jobs < 1: die("--jobs must be positive")
     out_dir = Path(args.out_dir); out_dir.mkdir(parents=True, exist_ok=True)
     args.obj_dir = args.obj_dir or str(out_dir / "tmp-obj")
 
@@ -143,14 +169,12 @@ def main():
     (stage / "include").mkdir(parents=True)
 
     # 1) المكتبات من المصادر الحالية (إعادة استخدام كاملة لنمط UBuild)
-    objects, link_union = compile_objects(args.renderer, args.config)
+    objects, link_union, module_names = compile_objects(args.renderer, args.config, args.obj_dir, args.jobs)
     so = stage / "lib" / "libultra_runtime.so"
-    r = subprocess.run(["g++", "-shared", "-Wl,-soname,libultra_runtime.so", "-o", str(so)] + objects +
-                      [f"-l{l}" for l in link_union] + ["-ldl", "-lpthread", "-lm"],
-                      capture_output=True, text=True)
+    r = link_shared(objects, so, link_union)
     if r.returncode != 0: die(f"shared link failed:\n{r.stderr}")
     a = stage / "lib" / "libultra_runtime.a"
-    r = subprocess.run(["ar", "rcs", str(a)] + objects, capture_output=True, text=True)
+    r = subprocess.run(shlex.split(os.environ.get("AR", "ar")) + ["rcsD", str(a)] + objects, capture_output=True, text=True)
     if r.returncode != 0: die(f"static archive failed:\n{r.stderr}")
     log(f"libultra_runtime.so = {so.stat().st_size:,} B ; libultra_runtime.a = {a.stat().st_size:,} B")
 
@@ -161,7 +185,8 @@ def main():
     # 3) ICU data (نقطة تشغيل ICU في التطبيقات — 10.8MB، تُشحن داخل SDK)
     icu_src = Path(args.renderer) / "icu" / "common" / "icudtl.dat"
     if not icu_src.is_file(): die(f"icudtl.dat not found at {icu_src} (set ULTRA_RENDERER_ROOT)")
-    head = icu_src.open("rb").read(4)
+    with icu_src.open("rb") as stream:
+        head = stream.read(4)
     if head[2:4] != ICU_MAGIC: die(f"icudtl.dat magic mismatch at {icu_src} — refusing to ship corrupt ICU data")
     icu_dst = stage / "share" / "ultra" / "icudtl.dat"
     shutil.copy2(icu_src, icu_dst)
@@ -205,6 +230,11 @@ endif()
     # 5) ترخيص + ملاحظات طرف ثالث
     notices = ROOT / "THIRD-PARTY-NOTICES.md"
     if notices.is_file(): shutil.copy2(notices, stage / "THIRD-PARTY-NOTICES.md")
+    (stage / "LICENSES").mkdir()
+    for origin, filename in [(ROOT / "third_party/quickjs/LICENSE", "QuickJS-MIT.txt"),
+                             (Path(args.renderer) / "icu/LICENSE", "ICU-Unicode-3.txt")]:
+        if not origin.is_file(): die("missing license text: " + str(origin))
+        shutil.copy2(origin, stage / "LICENSES" / filename)
     (stage / "VERSION").write_text(ver + "\n", encoding="utf-8")
     (stage / "SDK-MANIFEST-NOTES.txt").write_text(
         "Blink/V8: NOT_INCLUDED في هذا الـ SDK. QuickJS هو محرك JS الفعلي.\n"
@@ -224,8 +254,11 @@ endif()
         "platform": plat,
         "arch": arch,
         "config": args.config,
-        "built_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "build_host": {"os": "linux", "arch": arch, "toolchain": "gcc/g++ (system Debian 13)"},
+        "built_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(int(os.environ.get("SOURCE_DATE_EPOCH", time.time())))),
+        "build_host": {"os": platform.platform(), "arch": arch,
+                       "toolchain": subprocess.check_output(shlex.split(os.environ.get("CXX", "g++")) + ["--version"], text=True).splitlines()[0]},
+        "module_roots": list(SDK_ROOT_MODULES), "module_closure": module_names,
+        "shared_undefined_symbols_allowed": False,
         "components": {
             "ultra_core": {"version": ver, "included": True},
             "ucl": {"version": "1.0.0", "included": True},
@@ -254,14 +287,15 @@ endif()
 
     # 7) أرشفة + بصمة
     tarball = out_dir / f"{sdk_id}.tar.gz"
-    with tarfile.open(tarball, "w:gz") as tar:
-        for f in sorted(stage.rglob("*")):
-            ti = tar.gettarinfo(str(f), arcname=str(Path(sdk_id) / f.relative_to(stage)))
-            ti.mtime = 0; ti.uid = 0; ti.gid = 0; ti.uname = ""; ti.gname = ""
-            if f.is_file():
-                with open(f, "rb") as fh: tar.addfile(ti, fh)
-            else:
-                tar.addfile(ti)
+    with open(tarball, "wb") as stream, gzip.GzipFile(filename="", mode="wb", fileobj=stream, mtime=0) as compressed:
+        with tarfile.open(fileobj=compressed, mode="w") as tar:
+            for f in sorted(stage.rglob("*")):
+                ti = tar.gettarinfo(str(f), arcname=str(Path(sdk_id) / f.relative_to(stage)))
+                ti.mtime = 0; ti.uid = 0; ti.gid = 0; ti.uname = ""; ti.gname = ""
+                if f.is_file():
+                    with open(f, "rb") as fh: tar.addfile(ti, fh)
+                else:
+                    tar.addfile(ti)
     digest = sha256_file(tarball)
     (out_dir / f"{sdk_id}.tar.gz.sha256").write_text(f"{digest}  {sdk_id}.tar.gz\n", encoding="utf-8")
 
