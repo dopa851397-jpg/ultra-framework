@@ -1,0 +1,13 @@
+[uboot] skipping optional module v8_js_tests: missing /home/user/ultra-framework/v8_ultra/core/build/libultra_v8core.a, /home/user/ultra-prep/v8/out/Release/obj/libv8_monolith.a, /home/user/ultra-prep/v8/out/Release/icudtl.dat
+[uboot] ucl: up to date (compiled=0 reused=6 linked=0) in 0.395s
+[uboot] ultra_core: up to date (compiled=0 reused=10 linked=0) in 0.131s
+[uboot] quickjs: up to date (compiled=0 reused=5 linked=0) in 0.140s
+[uboot] js_ultra: up to date (compiled=0 reused=3 linked=0) in 0.117s
+[uboot] net_ultra: built (compiled=1 reused=4 linked=1) in 3.159s
+[uboot] net_tests: built (compiled=0 reused=1 linked=1) in 0.281s
+[uboot] webrt_ultra: up to date (compiled=0 reused=2 linked=0) in 0.124s
+[uboot] webrt_tests: built (compiled=0 reused=1 linked=1) in 0.280s
+[uboot] build OK (8 module(s))
+[uboot] test net_tests: PASS
+[uboot] test webrt_tests: PASS
+[uboot] tests: 2 passed, 0 partial, 0 skipped, 0 failed -> /home/user/ultra-framework/build/test-report.json

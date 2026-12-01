@@ -154,7 +154,7 @@ int main() {
   Fixture fx;
   if (!StartFixture(&fx)) {
     std::fprintf(stderr, "net_tests: SKIP — fixture unavailable; 0 checks run, nothing verified\n");
-    return 0;  // SKIP صريح يسبق أي PASS وهمي
+    return 77;  // UBuild records SKIP, never PASS, when no fixture ran.
   }
   const std::string base_http = UrlOf(fx, "http");
   const std::string base_https = UrlOf(fx, "https");
@@ -260,6 +260,30 @@ int main() {
     HttpRequest req; req.url = base_http + "/redirect-loop"; req.timeout_ms = 10000;
     const HttpResponse r = ExecuteRequest(req);
     CHECK(!r.transport_ok && r.error == NetError::kRedirectLoop, "http: redirect loop rejected after cap");
+  }
+
+  // Redirect credentials are origin-bound (scheme + normalized host + port).
+  // These are disposable test sentinels, not real credentials.
+  for (const char* kind : {"same", "host", "port", "tls"}) {
+    HttpRequest req; req.url = base_http + "/redirect-auth-" + kind;
+    req.timeout_ms = 5000; req.extra_ca_file = fx.ca_pem;
+    req.headers = {{"aUtHoRiZaTiOn", "test-auth"}, {"Cookie", "test-cookie=1"},
+                   {"Cookie2", "test-cookie2=1"}, {"Proxy-Authorization", "test-proxy"},
+                   {"X-Probe", "kept"}};
+    const auto r = ExecuteRequest(req);
+    CHECK(r.transport_ok && r.status == 200, "redirect credential test reaches actual peer");
+    const bool same = std::strcmp(kind, "same") == 0;
+    const std::string expected = same
+        ? "authorization=test-auth\ncookie=test-cookie=1\ncookie2=test-cookie2=1\nproxy-authorization=test-proxy\nx-probe=kept\n"
+        : "authorization=\ncookie=\ncookie2=\nproxy-authorization=\nx-probe=kept\n";
+    CHECK(r.body == expected, same ? "same-origin redirect keeps explicit credentials"
+                                  : "cross-origin redirect strips credentials, retains non-sensitive headers");
+  }
+  for (const char* kind : {"userinfo", "scheme"}) {
+    HttpRequest req; req.url = base_http + "/redirect-auth-" + kind; req.timeout_ms = 5000;
+    const auto r = ExecuteRequest(req);
+    CHECK(!r.transport_ok && r.error == NetError::kHttpError,
+          "redirect cannot inject userinfo or switch out of HTTP(S)");
   }
 
   // ===== الأخطاء/المهلات =====

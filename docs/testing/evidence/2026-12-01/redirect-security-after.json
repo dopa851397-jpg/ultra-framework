@@ -1,0 +1,41 @@
+{
+  "failed": 0,
+  "partial": 0,
+  "passed": 2,
+  "skipped": 0,
+  "tests": [
+    {
+      "duration_s": 1.324,
+      "exit": 0,
+      "name": "net_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "net_tests: 68 check(s), 0 failure(s), 0 skip(s)"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 4.863,
+      "exit": 0,
+      "name": "webrt_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "[ERR webrt] WebSocket connect failed: handshake refused: HTTP 200",
+        "[ERR webrt] localStorage file was corrupt \u2014 renamed to /tmp/ultra-ls-persist-Og9UN4/storage.json.corrupt; starting empty",
+        "[ERR webrt] fetch blocked by CORS: ACAO='' origin='null'",
+        "[ERR webrt] fetch blocked by CORS: ACAO='http://example-not-us.com' origin='null'",
+        "[ERR webrt] fetch blocked by CORS preflight: preflight ACAO mismatch",
+        "[ERR webrt] fetch blocked by CORS preflight: preflight ACAO mismatch",
+        "[ERR webrt] fetch blocked by CORS: ACAO='*' origin='null'",
+        "[ERR webrt] fetch: Permission::kNetwork denied by attached policy",
+        "[ERR webrt] ws: Permission::kNetwork denied by attached policy",
+        "95 check(s), 0 failure(s)"
+      ],
+      "stdout_tail": []
+    }
+  ]
+}

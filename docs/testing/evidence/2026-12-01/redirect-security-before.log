@@ -1,0 +1,16 @@
+FAIL [279]: cross-origin redirect strips credentials, retains non-sensitive headers
+FAIL [279]: cross-origin redirect strips credentials, retains non-sensitive headers
+FAIL [279]: cross-origin redirect strips credentials, retains non-sensitive headers
+FAIL [285]: redirect cannot inject userinfo or switch out of HTTP(S)
+FAIL [285]: redirect cannot inject userinfo or switch out of HTTP(S)
+net_tests: 68 check(s), 5 failure(s), 0 skip(s)
+
+[uboot] skipping optional module v8_js_tests: missing /home/user/ultra-framework/v8_ultra/core/build/libultra_v8core.a, /home/user/ultra-prep/v8/out/Release/obj/libv8_monolith.a, /home/user/ultra-prep/v8/out/Release/icudtl.dat
+[uboot] ucl: up to date (compiled=0 reused=6 linked=0) in 0.345s
+[uboot] ultra_core: up to date (compiled=0 reused=10 linked=0) in 0.163s
+[uboot] net_ultra: up to date (compiled=0 reused=5 linked=0) in 0.140s
+[uboot] net_tests: built (compiled=1 reused=0 linked=1) in 1.644s
+[uboot] build OK (4 module(s))
+[uboot] test net_tests: FAIL
+
+[uboot] tests: 0 passed, 0 partial, 0 skipped, 1 failed -> /home/user/ultra-framework/build/test-report.json

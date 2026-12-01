@@ -128,6 +128,21 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, b"hello-ultra-http")
         elif p == "/status/404":
             self._send(404, b"not found")
+        elif p == "/echo-auth":
+            body = "\n".join(k.lower() + "=" + (self.headers.get(k) or "")
+                             for k in ("Authorization", "Cookie", "Cookie2", "Proxy-Authorization", "X-Probe")) + "\n"
+            self._send(200, body.encode())
+        elif p.startswith("/redirect-auth-"):
+            kind = p.removeprefix("/redirect-auth-")
+            locations = {
+                "same": "/echo-auth",
+                "host": f"http://localhost:{http_port}/echo-auth",
+                "port": f"http://127.0.0.1:{http_peer_port}/echo-auth",
+                "tls": f"https://localhost:{https_port}/echo-auth",
+                "userinfo": f"http://injected:credential@127.0.0.1:{http_port}/echo-auth",
+                "scheme": f"ws://127.0.0.1:{http_port}/echo-auth",
+            }
+            self._send(302, b"", extra=[("Location", locations[kind])])
         elif p == "/redirect":
             self._send(302, b"", extra=[("Location", "/get")])
         elif p == "/redirect-loop":
@@ -311,6 +326,12 @@ httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
 httpd.daemon_threads = True
 http_port = httpd.server_address[1]
 threading.Thread(target=httpd.serve_forever, daemon=True).start()
+
+# Second real HTTP origin (different port) for redirect security regressions.
+http_peer = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+http_peer.daemon_threads = True
+http_peer_port = http_peer.server_address[1]
+threading.Thread(target=http_peer.serve_forever, daemon=True).start()
 
 ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 ctx.load_cert_chain(SRV, SRV_KEY)

@@ -299,6 +299,25 @@ HttpResponse ExecuteRequest(const HttpRequest& req_in) {
       out.error_detail = "bad Location header: " + err;
       return out;
     }
+    // A redirect is not authority to introduce URL credentials or another protocol.
+    // ParseUrl also accepts ws/wss for WebSocket, but this is an HTTP client.
+    if ((next.scheme != "http" && next.scheme != "https") || !next.userinfo.empty()) {
+      out.transport_ok = false;
+      out.error = NetError::kHttpError;
+      out.error_detail = "redirect requires HTTP(S) without userinfo";
+      return out;
+    }
+    // Origin includes the port and scheme, not just the hostname. ParseUrl has
+    // normalized scheme/host and resolved default ports. Never forward an
+    // application's credentials to a different origin, even on a local redirect.
+    if (current.scheme != next.scheme || current.host != next.host || current.port != next.port) {
+      req.headers.erase(std::remove_if(req.headers.begin(), req.headers.end(),
+          [](const auto& header) {
+            const auto name = ToLower(header.first);
+            return name == "authorization" || name == "proxy-authorization" ||
+                   name == "cookie" || name == "cookie2";
+          }), req.headers.end());
+    }
     // 303 → GET دائمًا؛ 301/302 تُحوِّل أي شيء إلا GET/HEAD إلى GET (ممارسة متصفحات شائعة)؛
     // 307/308 تحافظ على الدالة والجسم.
     if (s == 303 || ((s == 301 || s == 302) && req.method != HttpMethod::kGet &&
