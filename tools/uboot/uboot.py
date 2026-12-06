@@ -235,11 +235,24 @@ def cmd_test(modules, names, root, out_dir, config, jobs, renderer, verbose,
         process = subprocess.Popen([binary], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                    text=True, cwd=root, env=env, start_new_session=True)
         timed_out = False
+        stacks = ""
         try:
             stdout, stderr = process.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
             import signal
             timed_out = True
+            # A hang is only diagnosable with the thread stacks: ask gdb for them
+            # before the process group is destroyed (best effort, never fatal).
+            gdb = shutil.which("gdb")
+            if gdb:
+                try:
+                    dump = subprocess.run(
+                        [gdb, "-p", str(process.pid), "-batch", "-nx",
+                         "-ex", "set pagination off", "-ex", "thread apply all bt 24"],
+                        capture_output=True, text=True, timeout=90)
+                    stacks = dump.stdout.strip()
+                except Exception as error:  # gdb missing, refused, or too slow
+                    stacks = f"(no stack dump: {error})"
             os.killpg(process.pid, signal.SIGKILL)
             stdout, stderr = process.communicate()
         exit_code = process.returncode
@@ -254,10 +267,14 @@ def cmd_test(modules, names, root, out_dir, config, jobs, renderer, verbose,
                                 "exit": exit_code, "skip_reasons": skip_reasons,
                                 "stdout_tail": stdout.strip().splitlines()[-10:],
                                 "stderr_tail": stderr.strip().splitlines()[-10:],
+                                "timeout_stacks": stacks[-20000:],
                                 "duration_s": round(time.monotonic() - start, 3)})
         log(f"test {name}: {status}")
         if verbose or status != "PASS":
             print(stdout); print(stderr, file=sys.stderr)
+            if stacks:
+                print("--- thread stacks at timeout (gdb) ---")
+                print(stacks[-20000:])
     atomic_json(os.path.join(out_dir, "test-report.json"), report)
     log(f"tests: {report['passed']} passed, {report['partial']} partial, "
         f"{report['skipped']} skipped, {report['failed']} failed -> {out_dir}/test-report.json")

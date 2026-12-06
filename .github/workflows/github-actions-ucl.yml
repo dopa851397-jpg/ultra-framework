@@ -83,6 +83,17 @@ jobs:
             tail -c 60000 /tmp/gates-asan.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          # The job log is served from blob storage; annotations are readable
+          # through the API, so publish the tail of the gate log there too.
+          GATE_STATUS="$status" python3 - <<'PY'
+          import os
+          lines = [l for l in open("/tmp/gates-asan.log", errors="replace").read().splitlines() if l.strip()][-90:]
+          chunks = [lines[i:i + 15] for i in range(0, len(lines), 15)][:6]
+          level = "error" if os.environ["GATE_STATUS"] != "0" else "notice"
+          for index, chunk in enumerate(chunks, 1):
+              text = "\n".join(chunk).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print(f"::{level} title=ASan gate log {index}/{len(chunks)}::{text}")
+          PY
           exit "$status"
       - name: TSan
         run: |
@@ -96,6 +107,15 @@ jobs:
             tail -c 60000 /tmp/gates-tsan.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          GATE_STATUS="$status" python3 - <<'PY'
+          import os
+          lines = [l for l in open("/tmp/gates-tsan.log", errors="replace").read().splitlines() if l.strip()][-90:]
+          chunks = [lines[i:i + 15] for i in range(0, len(lines), 15)][:6]
+          level = "error" if os.environ["GATE_STATUS"] != "0" else "notice"
+          for index, chunk in enumerate(chunks, 1):
+              text = "\n".join(chunk).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print(f"::{level} title=TSan gate log {index}/{len(chunks)}::{text}")
+          PY
           exit "$status"
       - name: Print sanitizer reports (always)
         if: always()
