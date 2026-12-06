@@ -67,14 +67,36 @@ jobs:
     # output directory, so the plain build products are not affected.
     runs-on: ubuntu-22.04
     timeout-minutes: 60
+    env:
+      # A suite that hangs must fail the gate in minutes, not in 25.
+      TEST_TIMEOUT: 600
     steps:
       - uses: actions/checkout@v4
       - name: ASan + UBSan + LSan
-        run: bash tools/testing/run_gates.sh asan
+        run: |
+          set -o pipefail
+          status=0
+          bash tools/testing/run_gates.sh asan 2>&1 | tee /tmp/gates-asan.log || status=$?
+          {
+            echo "## ASan + UBSan + LSan gate (exit $status)"
+            echo '```'
+            tail -c 60000 /tmp/gates-asan.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
       - name: TSan
         run: |
+          set -o pipefail
           sudo sysctl -w vm.mmap_rnd_bits=28 || true
-          bash tools/testing/run_gates.sh tsan
+          status=0
+          bash tools/testing/run_gates.sh tsan 2>&1 | tee /tmp/gates-tsan.log || status=$?
+          {
+            echo "## TSan gate (exit $status)"
+            echo '```'
+            tail -c 60000 /tmp/gates-tsan.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
       - name: Print sanitizer reports (always)
         if: always()
         run: |
