@@ -1,0 +1,52 @@
+# difftest_html corpus only (final code)
+difftest_html: fixed=414 random=0 compared=359 skipped_known_gap=7 skipped_reference_deviation=54
+difftest_html: mismatches=0 attributed_reference_deviations=0 crashes=0
+
+# seed=1 samples=20000
+exit=0
+difftest_html: fixed=414 random=20000 compared=19511 skipped_known_gap=7 skipped_reference_deviation=902
+difftest_html: mismatches=0 attributed_reference_deviations=0 crashes=0
+
+# seed=2 samples=20000
+exit=0
+difftest_html: fixed=414 random=20000 compared=19530 skipped_known_gap=7 skipped_reference_deviation=883
+difftest_html: mismatches=0 attributed_reference_deviations=0 crashes=0
+
+# seed=3 samples=20000
+exit=0
+difftest_html: fixed=414 random=20000 compared=19521 skipped_known_gap=7 skipped_reference_deviation=892
+difftest_html: mismatches=0 attributed_reference_deviations=0 crashes=0
+
+# seed=7 samples=20000
+exit=0
+difftest_html: fixed=414 random=20000 compared=19516 skipped_known_gap=7 skipped_reference_deviation=897
+difftest_html: mismatches=0 attributed_reference_deviations=0 crashes=0
+
+# seed=42 samples=20000
+exit=0
+difftest_html: fixed=414 random=20000 compared=19533 skipped_known_gap=7 skipped_reference_deviation=880
+difftest_html: mismatches=0 attributed_reference_deviations=1 crashes=0
+--- attributed deviation #7765 (random): parse5 legacy in-row section end tag
+  sample:    '<caption a=b c=d><a b=c/><figure disabled><tt id><article a="<b>&amp;">😀<table></figure><!-- c -->&amp;é<!--&amp;--><legend href=\'?a=1&b=2\'></legend></<table><html data-x=1><tbody id=x><col type=checkbox/>  <tt lang=ar></tt>x<tfoot type=hidden/><td a="<b>&amp;"><code href=\'?a=1&b=2\'><!doctype html SYSTEM "about:legacy-compat"><footer A=B a=c/></code></td></tbody><td type=checkbox></td></html></table></table></article></tt></caption>'
+  ultra:     doc(html[data-x=1](head,body(a[b=c/](figure[disabled=](tt[id=](article[a=<b>&](#😀&é,legend[href=?a=1&b=2],tt[lang=ar],#x,table(<!-- c -->,<!--&amp;-->,<!--<table-->,tbody[id=x],colgroup(col[type=checkbox/],#  ),tfoot[type=hidden/](tr(td[a=<b>&](code[href=?a=1&b=2],footer[a=B](code[href=?a=1&b=2])),td[type=checkbox]))))))))))
+  reference: doc(html[data-x=1](head,body(a[b=c/](figure[disabled=](tt[id=](article[a=<b>&](#😀&é,legend[href=?a=1&b=2],tt[lang=ar],#x,table(<!-- c -->,<!--&amp;-->,<!--<table-->,tbody[id=x],colgroup(col[type=checkbox/],#  ),tfoot[type=hidden/](tr(td[a=<b>&](code[href=?a=1&b=2],footer[a=B](code[href=?a=1&b=2]))),tr(td[type=checkbox]))))))))))
+
+# seed=99 samples=20000
+exit=0
+difftest_html: fixed=414 random=20000 compared=19535 skipped_known_gap=7 skipped_reference_deviation=878
+difftest_html: mismatches=0 attributed_reference_deviations=0 crashes=0
+
+# seed=2026 samples=20000
+exit=0
+difftest_html: fixed=414 random=20000 compared=19541 skipped_known_gap=7 skipped_reference_deviation=872
+difftest_html: mismatches=0 attributed_reference_deviations=1 crashes=0
+--- attributed deviation #12205 (random): parse5 legacy in-row section end tag
+  sample:    '<!-- c --><th href=\'?a=1&b=2\'><th id=></th> </th>\x00<tfoot id=><a b= c><table><th><h2>😀</h2></th></tfoot>]]><!----><table a=b c=d/><title a="<b>&amp;"></title></table><header href=\'?a=1&b=2\'><footer id=x><<!--<!----></header></footer>&notit;</><h2></h2>'
+  ultra:     doc(<!-- c -->,html(head,body(# ,a[b=c](#]]>,table(tbody(tr(th(h2(#😀)),<!---->))),title[a=<b>&],table[a=b][c=d/],header[href=?a=1&b=2](footer[id=x](#<,<!--<!---->)),#¬it;,h2))))
+  reference: doc(<!-- c -->,html(head,body(# ,a[b=c](#]]>,table(tbody(tr(th(h2(#😀))),<!---->)),title[a=<b>&],table[a=b][c=d/],header[href=?a=1&b=2](footer[id=x](#<,<!--<!---->)),#¬it;,h2))))
+
+# seed=12345 samples=20000
+exit=0
+difftest_html: fixed=414 random=20000 compared=19541 skipped_known_gap=7 skipped_reference_deviation=872
+difftest_html: mismatches=0 attributed_reference_deviations=0 crashes=0
+

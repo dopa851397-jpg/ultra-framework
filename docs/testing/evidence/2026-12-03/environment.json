@@ -1,0 +1,22 @@
+{
+  "date_utc": "2026-12-03",
+  "branch": "arena/82488859-ultra-framework",
+  "base_commit": "f2f74094837211149931f61bc8b71f36f5645842",
+  "os": "Linux 6.1.158+ x86_64",
+  "libc": "ldd (Debian GLIBC 2.36-9+deb12u14) 2.36",
+  "cxx": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
+  "python": "Python 3.11.2",
+  "node": "v22.22.3",
+  "parse5": "8.1.1",
+  "cpus": 2,
+  "ram_gib": 3.85,
+  "commands": {
+    "unit_tests": "python3 tools/uboot/uboot.py --jobs 2 test engine_html_tests",
+    "differential": "python3 tools/engine/difftest_html.py --samples 20000 --seed 7",
+    "sanitizers": "g++ -std=c++20 -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined -Iengine/include engine/src/html/*.cpp engine/tools/html_dump.cpp -o /tmp/difftest/html_dump_asan"
+  },
+  "notes": [
+    "parse5 is a development-only reference for the differential test; it is not a dependency of the engine.",
+    "The reference parser lives outside the repository (/tmp/oracle8) and is not committed."
+  ]
+}
