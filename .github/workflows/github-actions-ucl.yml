@@ -35,7 +35,7 @@ jobs:
       - name: Unit tests
         # upal_tests تُعيد تنفيذ نفسها تحت Xvfb لو لم توجد جلسة X (لا PASS صامت)
         # gfxvulkan_tests ترسم offscreen على lavapipe — لا تحتاج X
-        run: python3 tools/uboot/uboot.py --jobs "$(nproc)" test core_tests gfx_tests js_tests ucl_tests net_tests webrt_tests upal_tests gfxvulkan_tests
+        run: python3 tools/uboot/uboot.py --jobs "$(nproc)" test core_tests gfx_tests js_tests ucl_tests net_tests webrt_tests upal_tests gfxvulkan_tests engine_html_tests
       - name: Pack distributable (SBOM-backed)
         run: |
           python3 tools/uboot/uboot.py sbom
@@ -59,6 +59,28 @@ jobs:
             build/test-report.json
             sbom.cdx.json
             build/dist/*.tar.gz
+
+  sanitizers-linux:
+    # ASan+UBSan+LSan on every native suite, TSan on the concurrent ones.
+    # Same UBuild entry point as the normal job; tools/testing/run_gates.sh only
+    # puts a sanitizer-flag compiler wrapper in front of PATH and uses its own
+    # output directory, so the plain build products are not affected.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: ASan + UBSan + LSan
+        run: bash tools/testing/run_gates.sh asan
+      - name: TSan
+        run: |
+          sudo sysctl -w vm.mmap_rnd_bits=28 || true
+          bash tools/testing/run_gates.sh tsan
+      - name: Print sanitizer reports (always)
+        if: always()
+        run: |
+          for d in /tmp/ultra-build-asan /tmp/ultra-build-tsan; do
+            echo "== $d/test-report.json =="; cat "$d/test-report.json" || true
+          done
 
   msv-symbol-gate-ubuntu2004:
     # MSV enforcement: nothing newer than glibc 2.31 / GLIBCXX 3.4.28 / CXXABI 1.3.12.

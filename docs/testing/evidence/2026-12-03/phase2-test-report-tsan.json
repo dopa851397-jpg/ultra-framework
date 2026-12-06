@@ -1,0 +1,64 @@
+{
+  "failed": 0,
+  "partial": 0,
+  "passed": 4,
+  "skipped": 0,
+  "tests": [
+    {
+      "duration_s": 0.043,
+      "exit": 0,
+      "name": "core_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "[loop order] a,b,timer,quit,",
+        "[INF app] memory: peak=0 B live=0 B allocs=0 frees=0 rss=15810560 B",
+        "ALL CORE TESTS PASSED"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 1.88,
+      "exit": 0,
+      "name": "net_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "net_tests: 68 check(s), 0 failure(s), 0 skip(s)"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 1.3,
+      "exit": 0,
+      "name": "runtime_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "[ERR app] initialize failed: native window creation/show failed",
+        "[ERR app] initialize failed: injected Show failure",
+        "[ERR app] initialize failed: unsupported/invalid initial grant",
+        "runtime_tests: 1972 checks plus C ABI, 0 failures; 500 restart cycles, 20000 concurrent tasks"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 10.202,
+      "exit": 0,
+      "name": "webrt_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "[t] ledger delta after 100 API rounds + gc: 0",
+        "[ERR webrt] WebSocket connect failed: handshake refused: HTTP 200",
+        "[ERR webrt] ws: Permission::kNetwork denied by attached policy",
+        "95 check(s), 0 failure(s)"
+      ],
+      "stdout_tail": []
+    }
+  ]
+}

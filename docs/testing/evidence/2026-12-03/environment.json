@@ -18,5 +18,17 @@
   "notes": [
     "parse5 is a development-only reference for the differential test; it is not a dependency of the engine.",
     "The reference parser lives outside the repository (/tmp/oracle8) and is not committed."
-  ]
+  ],
+  "phase2_reverification": {
+    "date_utc": "2026-12-06",
+    "commit": "70681e619634d2d2959ee967172c27dde158ff4d",
+    "openssl": "3.0.2 built from source into /home/user/ultra-deps/openssl (static); the sandbox has libssl.so.3 but no headers",
+    "openssl_env": "CPATH=/home/user/ultra-deps/openssl/include LIBRARY_PATH=/home/user/ultra-deps/openssl/lib64",
+    "gate_command": "bash tools/testing/run_gates.sh all",
+    "not_runnable_here": [
+      "upal_tests: X11/Wayland/xkbcommon headers missing, no Xvfb and no Wayland compositor",
+      "gfxvulkan_tests: vulkan/vulkan.h missing, no Vulkan driver",
+      "tests/sdk/sdk_flow_test.sh: registry/blobs is not in git and repacking needs ICU data plus UPAL/Vulkan headers"
+    ]
+  }
 }

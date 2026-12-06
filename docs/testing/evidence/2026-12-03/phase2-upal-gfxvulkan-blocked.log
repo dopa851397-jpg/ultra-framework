@@ -1,0 +1,35 @@
+# upal_tests / gfxvulkan_tests — not runnable in this sandbox (2026-12-03)
+# command: python3 tools/uboot/uboot.py --jobs 2 build upal_ultra
+[uboot] ERROR: command failed (1): g++ -std=c++20 -Wall -Wextra -fvisibility=hidden -O2 -fvisibility=hidden -I/home/user/ultra-framework/upal/include -I/home/user/ultra-framework/core/include -I/home/user/ultra-framework/upal/src -M -MF /home/user/ultra-framework/build/upal_ultra/.compile-pctph706/input.d -MT ultra_object /home/user/ultra-framework/upal/src/wl_window.cpp
+/home/user/ultra-framework/upal/src/wl_window.cpp:9:10: fatal error: wayland-client.h: No such file or directory
+    9 | #include <wayland-client.h>
+      |          ^~~~~~~~~~~~~~~~~~
+compilation terminated.
+
+[uboot] skipping optional module v8_js_tests: missing /home/user/ultra-framework/v8_ultra/core/build/libultra_v8core.a, /home/user/ultra-prep/v8/out/Release/obj/libv8_monolith.a, /home/user/ultra-prep/v8/out/Release/icudtl.dat
+[uboot] ucl: built (compiled=6 reused=0 linked=1) in 1.722s
+[uboot] ultra_core: built (compiled=12 reused=0 linked=1) in 4.657s
+EXIT=1
+# command: python3 tools/uboot/uboot.py --jobs 2 build gfxvulkan_ultra
+[uboot] ERROR: command failed (1): g++ -std=c++20 -Wall -Wextra -O2 -fvisibility=hidden -I/home/user/ultra-framework/gfxvulkan/include -I/home/user/ultra-framework/core/include -I/home/user/ultra-framework/gfx/include -M -MF /home/user/ultra-framework/build/gfxvulkan_ultra/.compile-9mtxu4hw/input.d -MT ultra_object /home/user/ultra-framework/gfxvulkan/src/vulkan_device.cpp
+In file included from /home/user/ultra-framework/gfxvulkan/src/vulkan_device.cpp:3:
+/home/user/ultra-framework/gfxvulkan/include/ultra/gfxvulkan/vulkan_device.hpp:10:10: fatal error: vulkan/vulkan.h: No such file or directory
+   10 | #include <vulkan/vulkan.h>
+      |          ^~~~~~~~~~~~~~~~~
+compilation terminated.
+
+[uboot] skipping optional module v8_js_tests: missing /home/user/ultra-framework/v8_ultra/core/build/libultra_v8core.a, /home/user/ultra-prep/v8/out/Release/obj/libv8_monolith.a, /home/user/ultra-prep/v8/out/Release/icudtl.dat
+[uboot] ucl: up to date (compiled=0 reused=6 linked=0) in 0.200s
+[uboot] ultra_core: up to date (compiled=0 reused=12 linked=0) in 0.106s
+EXIT=1
+# header probe
+X11/Xlib.h                   missing
+wayland-client.h             missing
+xkbcommon/xkbcommon.h        missing
+vulkan/vulkan.h              missing
+openssl/ssl.h                missing
+# runtime tools
+Xvfb         missing
+weston       missing
+vulkaninfo   missing
+pkg-config   missing

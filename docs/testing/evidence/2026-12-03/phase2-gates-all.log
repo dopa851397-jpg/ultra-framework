@@ -1,0 +1,124 @@
+[gates] OpenSSL headers: using /home/user/ultra-deps/openssl
+[gates] plain: building and running: core_tests gfx_tests js_tests ucl_tests runtime_tests runtime_regression_tests runtime_security_tests net_tests webrt_tests runtime_fuzz_tests engine_html_tests
+[uboot] skipping optional module v8_js_tests: missing /home/user/ultra-framework/v8_ultra/core/build/libultra_v8core.a, /home/user/ultra-prep/v8/out/Release/obj/libv8_monolith.a, /home/user/ultra-prep/v8/out/Release/icudtl.dat
+[uboot] ucl: up to date (compiled=0 reused=6 linked=0) in 0.188s
+[uboot] ultra_core: up to date (compiled=0 reused=12 linked=0) in 0.099s
+[uboot] core_tests: up to date (compiled=0 reused=1 linked=0) in 0.062s
+[uboot] ultra_engine: up to date (compiled=0 reused=3 linked=0) in 0.046s
+[uboot] engine_html_tests: up to date (compiled=0 reused=1 linked=0) in 0.036s
+[uboot] gfx_ultra: up to date (compiled=0 reused=2 linked=0) in 0.044s
+[uboot] gfx_tests: up to date (compiled=0 reused=1 linked=0) in 0.048s
+[uboot] quickjs: up to date (compiled=0 reused=5 linked=0) in 0.051s
+[uboot] js_ultra: up to date (compiled=0 reused=3 linked=0) in 0.054s
+[uboot] js_tests: up to date (compiled=0 reused=1 linked=0) in 0.049s
+[uboot] net_ultra: up to date (compiled=0 reused=8 linked=0) in 0.080s
+[uboot] net_tests: up to date (compiled=0 reused=1 linked=0) in 0.056s
+[uboot] webrt_ultra: up to date (compiled=0 reused=2 linked=0) in 0.050s
+[uboot] runtime_fuzz_tests: up to date (compiled=0 reused=1 linked=0) in 0.055s
+[uboot] runtime_regression_tests: up to date (compiled=0 reused=1 linked=0) in 0.042s
+[uboot] runtime_security_tests: up to date (compiled=0 reused=1 linked=0) in 0.053s
+[uboot] runtime_tests: up to date (compiled=0 reused=2 linked=0) in 0.043s
+[uboot] ucl_tests: up to date (compiled=0 reused=1 linked=0) in 0.035s
+[uboot] webrt_tests: up to date (compiled=0 reused=1 linked=0) in 0.046s
+[uboot] build OK (19 module(s))
+[uboot] test core_tests: PASS
+[uboot] test engine_html_tests: PASS
+[uboot] test gfx_tests: PASS
+[uboot] test js_tests: PASS
+[uboot] test net_tests: PASS
+[uboot] test runtime_fuzz_tests: PASS
+[uboot] test runtime_regression_tests: PASS
+[uboot] test runtime_security_tests: PASS
+[uboot] test runtime_tests: PASS
+[uboot] test ucl_tests: PASS
+[uboot] test webrt_tests: PASS
+[uboot] tests: 11 passed, 0 partial, 0 skipped, 0 failed -> /home/user/ultra-framework/build/test-report.json
+[gates] plain: passed=11 partial=0 skipped=0 failed=0
+[gates]   core_tests                 PASS    exit=0 0.029s  ALL CORE TESTS PASSED
+[gates]   engine_html_tests          PASS    exit=0 0.024s  engine_html_tests: checks=275 failed=0
+[gates]   gfx_tests                  PASS    exit=0 0.002s  ALL GFX TESTS PASSED
+[gates]   js_tests                   PASS    exit=0 0.258s  ALL JS ENGINE TESTS PASSED
+[gates]   net_tests                  PASS    exit=0 1.461s  net_tests: 68 check(s), 0 failure(s), 0 skip(s)
+[gates]   runtime_fuzz_tests         PASS    exit=0 0.308s  runtime_fuzz_tests: seed=0x504832 iterations=100000, URL=4711 origin=1743 HTTP-head=1906 storage=1657 accepted, no invar
+[gates]   runtime_regression_tests   PASS    exit=0 0.002s  PASS duplicate initialization is rejected without replacing components
+[gates]   runtime_security_tests     PASS    exit=0 2.318s  runtime_security_tests: 590 checks, 0 failures; real HTTP/HTTPS/CORS, 100 JS lifetimes, 10 full app restarts
+[gates]   runtime_tests              PASS    exit=0 0.529s  runtime_tests: 1972 checks plus C ABI, 0 failures; 500 restart cycles, 20000 concurrent tasks
+[gates]   ucl_tests                  PASS    exit=0 0.002s  ALL UCL TESTS PASSED
+[gates]   webrt_tests                PASS    exit=0 9.362s  95 check(s), 0 failure(s)
+[gates] asan+ubsan+lsan: building and running: core_tests gfx_tests js_tests ucl_tests runtime_tests runtime_regression_tests runtime_security_tests net_tests webrt_tests runtime_fuzz_tests engine_html_tests
+[uboot] skipping optional module v8_js_tests: missing /home/user/ultra-framework/v8_ultra/core/build/libultra_v8core.a, /home/user/ultra-prep/v8/out/Release/obj/libv8_monolith.a, /home/user/ultra-prep/v8/out/Release/icudtl.dat
+[uboot] ucl: built (compiled=6 reused=0 linked=1) in 4.339s
+[uboot] ultra_core: built (compiled=12 reused=0 linked=1) in 13.639s
+[uboot] core_tests: built (compiled=1 reused=0 linked=1) in 2.587s
+[uboot] ultra_engine: built (compiled=3 reused=0 linked=1) in 12.274s
+[uboot] engine_html_tests: built (compiled=1 reused=0 linked=1) in 8.593s
+[uboot] gfx_ultra: built (compiled=2 reused=0 linked=1) in 1.332s
+[uboot] gfx_tests: built (compiled=1 reused=0 linked=1) in 1.263s
+[uboot] quickjs: built (compiled=5 reused=0 linked=1) in 64.514s
+[uboot] js_ultra: built (compiled=3 reused=0 linked=1) in 10.018s
+[uboot] js_tests: built (compiled=1 reused=0 linked=1) in 4.574s
+[uboot] net_ultra: built (compiled=8 reused=0 linked=1) in 19.223s
+[uboot] net_tests: built (compiled=1 reused=0 linked=1) in 5.330s
+[uboot] webrt_ultra: built (compiled=2 reused=0 linked=1) in 14.054s
+[uboot] runtime_fuzz_tests: built (compiled=1 reused=0 linked=1) in 4.018s
+[uboot] runtime_regression_tests: built (compiled=1 reused=0 linked=1) in 1.230s
+[uboot] runtime_security_tests: built (compiled=1 reused=0 linked=1) in 10.385s
+[uboot] runtime_tests: built (compiled=2 reused=0 linked=1) in 7.139s
+[uboot] ucl_tests: built (compiled=1 reused=0 linked=1) in 0.927s
+[uboot] webrt_tests: built (compiled=1 reused=0 linked=1) in 5.422s
+[uboot] build OK (19 module(s))
+[uboot] test core_tests: PASS
+[uboot] test engine_html_tests: PASS
+[uboot] test gfx_tests: PASS
+[uboot] test js_tests: PASS
+[uboot] test net_tests: PASS
+[uboot] test runtime_fuzz_tests: PASS
+[uboot] test runtime_regression_tests: PASS
+[uboot] test runtime_security_tests: PASS
+[uboot] test runtime_tests: PASS
+[uboot] test ucl_tests: PASS
+[uboot] test webrt_tests: PASS
+[uboot] tests: 11 passed, 0 partial, 0 skipped, 0 failed -> /tmp/ultra-build-asan/test-report.json
+[gates] asan+ubsan+lsan: passed=11 partial=0 skipped=0 failed=0
+[gates]   core_tests                 PASS    exit=0 0.039s  ALL CORE TESTS PASSED
+[gates]   engine_html_tests          PASS    exit=0 0.2s  engine_html_tests: checks=275 failed=0
+[gates]   gfx_tests                  PASS    exit=0 0.009s  ALL GFX TESTS PASSED
+[gates]   js_tests                   PASS    exit=0 0.713s  ALL JS ENGINE TESTS PASSED
+[gates]   net_tests                  PASS    exit=0 1.476s  net_tests: 68 check(s), 0 failure(s), 0 skip(s)
+[gates]   runtime_fuzz_tests         PASS    exit=0 2.998s  runtime_fuzz_tests: seed=0x504832 iterations=100000, URL=4711 origin=1743 HTTP-head=1906 storage=1657 accepted, no invar
+[gates]   runtime_regression_tests   PASS    exit=0 0.015s  PASS duplicate initialization is rejected without replacing components
+[gates]   runtime_security_tests     PASS    exit=0 3.493s  runtime_security_tests: 590 checks, 0 failures; real HTTP/HTTPS/CORS, 100 JS lifetimes, 10 full app restarts
+[gates]   runtime_tests              PASS    exit=0 0.996s  runtime_tests: 1972 checks plus C ABI, 0 failures; 500 restart cycles, 20000 concurrent tasks
+[gates]   ucl_tests                  PASS    exit=0 0.01s  ALL UCL TESTS PASSED
+[gates]   webrt_tests                PASS    exit=0 9.502s  95 check(s), 0 failure(s)
+[gates] tsan: building and running: core_tests net_tests runtime_tests webrt_tests
+[uboot] skipping optional module v8_js_tests: missing /home/user/ultra-framework/v8_ultra/core/build/libultra_v8core.a, /home/user/ultra-prep/v8/out/Release/obj/libv8_monolith.a, /home/user/ultra-prep/v8/out/Release/icudtl.dat
+[uboot] ucl: built (compiled=6 reused=0 linked=1) in 2.337s
+[uboot] ultra_core: built (compiled=12 reused=0 linked=1) in 6.946s
+[uboot] core_tests: built (compiled=1 reused=0 linked=1) in 1.609s
+[uboot] quickjs: built (compiled=5 reused=0 linked=1) in 25.991s
+[uboot] js_ultra: built (compiled=3 reused=0 linked=1) in 4.276s
+[uboot] net_ultra: built (compiled=8 reused=0 linked=1) in 10.143s
+[uboot] net_tests: built (compiled=1 reused=0 linked=1) in 2.539s
+[uboot] webrt_ultra: built (compiled=2 reused=0 linked=1) in 5.966s
+[uboot] runtime_tests: built (compiled=2 reused=0 linked=1) in 4.083s
+[uboot] webrt_tests: built (compiled=1 reused=0 linked=1) in 2.585s
+[uboot] build OK (10 module(s))
+[uboot] test core_tests: PASS
+[uboot] test net_tests: PASS
+[uboot] test runtime_tests: PASS
+[uboot] test webrt_tests: PASS
+[uboot] tests: 4 passed, 0 partial, 0 skipped, 0 failed -> /tmp/ultra-build-tsan/test-report.json
+[gates] tsan: passed=4 partial=0 skipped=0 failed=0
+[gates]   core_tests                 PASS    exit=0 0.043s  ALL CORE TESTS PASSED
+[gates]   net_tests                  PASS    exit=0 1.88s  net_tests: 68 check(s), 0 failure(s), 0 skip(s)
+[gates]   runtime_tests              PASS    exit=0 1.3s  runtime_tests: 1972 checks plus C ABI, 0 failures; 500 restart cycles, 20000 concurrent tasks
+[gates]   webrt_tests                PASS    exit=0 10.202s  95 check(s), 0 failure(s)
+[gates] python: tests/ubuild
+[gates] python tests/ubuild: Ran 31 tests in 10.912s — OK
+[gates] python: tests/compiler
+[gates] python tests/compiler: Ran 23 tests in 17.126s — OK
+[gates] python: tests/sdk
+[gates] python tests/sdk: Ran 20 tests in 5.574s — OK
+[gates] all requested gates passed (mode=all)
+GATES_EXIT=0

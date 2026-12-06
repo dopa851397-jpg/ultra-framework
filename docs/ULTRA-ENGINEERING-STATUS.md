@@ -32,6 +32,8 @@
 | SDK closure/cache/registry bounds | IMPLEMENTED ضمن النطاق المختبر | 18 اختبار أداة وأمان؛ 494 object حقيقي في SDK، 33 payload files، تدفق fresh install/build/run/pack/shared بـ32 PASS/0 FAIL. كاش يعتمد محتوى headers وSDK لا version/size فقط. |
 | Package authentication / complete SBOM / release certification | PARTIAL | hashes/path checks ليست توقيع ناشر؛ SBOM القديم لا يزال ناقصًا؛ لا ترخيص Ultra مختار، لا شهادة MSV أو cross-platform. |
 | runtime/Linux/ICU القائم | PARTIAL على مستوى المنتج | 7 suites PASS، UPAL PARTIAL: X11=20/0 وWayland SKIP؛ Vulkan14/0؛ hello الحقيقي PASS مجددًا. مشكلات lifecycle/signal/permission policy لم تُغلق. |
+| محرك HTML5 (WHATWG tokenizer + tree construction) | IMPLEMENTED ضمن النطاق المحدد | `engine/src/html` يُبنى بـUBuild بلا Blink/V8: 275 فحصًا ذاتيًا (0 إخفاق)، ASan+UBSan+LSan نظيفة، واختبار تفاضلي مقابل parse5 (أداة تطوير فقط): 156,228 مقارنة، 0 اختلاف. **فجوات:** محتويات template، المحتوى الأجنبي SVG/MathML، تحليل الأجزاء، `noscript` مع تعطيل السكربت. لا CSS ولا Layout ولا تنفيذ JS. التقرير: `ULTRA-HTML-ENGINE-REPORT.md`. |
+| مجموعات المرحلة الثانية (إعادة تحقق 2026-12-03) | IMPLEMENTED ضمن النطاق المحدد | `tools/testing/run_gates.sh all`: 11/11 عادي، 11/11 ASan+UBSan+LSan، 4/4 TSan، Python 31+23+20. `upal_tests`/`gfxvulkan_tests` لم تُشغَّل محليًا (لا X/Wayland/Vulkan) ونتيجتهما معتمدة على CI؛ `sdk_flow` لم يُشغَّل (registry blobs غير موجودة). التقرير: `ULTRA-PHASE2-VERIFICATION-2026-12-03.md`. |
 
 تفاصيل التغييرات والأوامر: `testing/PHASE-E1-BUILD-GATES.md`، `testing/PHASE-E3-NATIVE-COMPILER.md`، `testing/PHASE-E4-SDK.md`، `security/`، `language/NATIVE-STATIC-V0.md`. جميع النتائج **محلية**؛ لا push ولا GitHub CI لتغييرات الجولة. القياسات المضبوطة ومعايير حدودها في `benchmarks/`.
 
@@ -42,7 +44,7 @@
 | Application lifecycle / EventLoop / ThreadPool / resources / logging | PARTIAL | `core/src`، `core_tests` ناجح؛ ليست عزلة عمليات أو إدارة ذاكرة شاملة. signal handler يستدعي `Quit()` التي تستدعي condition_variable، وليست async-signal-safe رغم التعليق. `Context()` قبل initialize قد يفك مراجع null. دورة التقاط shared_ptr في frame pump تحتاج فحص sanitizers. |
 | MemoryLedger: تخصيصات متتبعة وميزانية | IMPLEMENTED | اختبارات core وQuickJS وhello؛ لا يعني صفر تسريب لكل malloc/new أو GPU في العملية. |
 | UCL probe + pure backend selector | IMPLEMENTED | Linux probe حقيقي + اختبارات حالات مصطنعة للقرار. اختيار اسم `dawn-vulkan`/bit WebGPU ليس ربط Dawn ولا تشغيل WebGPU. |
-| Ultra HTML lexer/parser/AST/semantics/types/modules | MISSING | لا شفرة frontend في ملفات Git أو تاريخ المسارات المتاح؛ الرؤية بالمرجع فقط. |
+| Ultra HTML lexer/parser/AST/semantics/types/modules | MISSING | لا شفرة frontend للغة Ultra (AST/دلالات/أنواع/وحدات) في ملفات Git أو تاريخ المسارات المتاح؛ الرؤية بالمرجع فقط. هذا الصف لا يتناول محرك HTML5 (WHATWG) المدرج في جدول الحالة الحالية أعلاه. |
 | Ultra IR / optimizer / lowering / native language backend | MISSING | يوجد C++ runtime مبني بـGCC، وليس مترجم Ultra HTML. |
 | UltraCC | MISSING | لا مسارات أو مصدر أو اختبار في أي من المستودعين المتاحين؛ تقرير bits.cc التاريخي لا يمكن إعادة إنتاجه من هذين الـcommits. |
 | UBuild manifests / graph / parallel compilation / profiles | PARTIAL | `tools/uboot/uboot.py` يستخدم GCC/ar وThreadPoolExecutor؛ الرسم على مستوى الوحدة، تسلسل الوحدات. 24 وحدة مكتشفة محليًا؛ v8_js_tests اختياري مستبعد. |
