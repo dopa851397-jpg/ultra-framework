@@ -120,6 +120,9 @@ enum class Tokenizer::State : std::uint8_t {
   kSelfClosingStartTag,
   kBogusComment,
   kMarkupDeclarationOpen,
+  kCdataSection,
+  kCdataSectionBracket,
+  kCdataSectionEnd,
   kCommentStart,
   kCommentStartDash,
   kComment,
@@ -367,6 +370,15 @@ bool Tokenizer::MatchAscii(std::string_view lower_case_word) const {
   if (pos_ + lower_case_word.size() > input_.size()) return false;
   for (std::size_t i = 0; i < lower_case_word.size(); ++i) {
     if (ToAsciiLower(input_[pos_ + i]) != static_cast<char32_t>(lower_case_word[i])) return false;
+  }
+  return true;
+}
+
+// Case-sensitive match at a fixed offset from the current position ("[CDATA[").
+bool Tokenizer::MatchAsciiAt(std::size_t offset, std::string_view word) const {
+  if (pos_ + offset + word.size() > input_.size()) return false;
+  for (std::size_t i = 0; i < word.size(); ++i) {
+    if (input_[pos_ + offset + i] != static_cast<char32_t>(word[i])) return false;
   }
   return true;
 }
@@ -1046,10 +1058,50 @@ void Tokenizer::Run() {
         } else if (MatchAscii("doctype")) {
           pos_ += 7;
           state_ = State::kDoctype;
+        } else if (At(0) == '[' && MatchAsciiAt(1, "CDATA[") &&
+                   sink_.IsAdjustedCurrentNodeForeign()) {
+          // "<![CDATA[" is only a CDATA section when the adjusted current node
+          // is not an element in the HTML namespace.
+          pos_ += 7;
+          state_ = State::kCdataSection;
         } else {
           Error("incorrectly-opened-comment");
           comment_data_.clear();
           state_ = State::kBogusComment;  // reconsume
+        }
+        break;
+
+      case State::kCdataSection:
+        if (c == ']') {
+          ++pos_;
+          state_ = State::kCdataSectionBracket;
+        } else {
+          EmitCodePoint(c);
+          ++pos_;
+        }
+        break;
+
+      case State::kCdataSectionBracket:
+        if (c == ']') {
+          ++pos_;
+          state_ = State::kCdataSectionEnd;
+        } else {
+          EmitCodePoint(']');
+          state_ = State::kCdataSection;  // reconsume
+        }
+        break;
+
+      case State::kCdataSectionEnd:
+        if (c == '>') {
+          ++pos_;
+          state_ = State::kData;
+        } else if (c == ']') {
+          EmitCodePoint(']');
+          ++pos_;
+        } else {
+          EmitCodePoint(']');
+          EmitCodePoint(']');
+          state_ = State::kCdataSection;  // reconsume
         }
         break;
 
@@ -1593,6 +1645,12 @@ void Tokenizer::HandleEof() {
       case State::kScriptDataDoubleEscapedDash:
       case State::kScriptDataDoubleEscapedDashDash:
         Error("eof-in-script-html-comment-like-text");
+        break;
+
+      case State::kCdataSection:
+      case State::kCdataSectionBracket:
+      case State::kCdataSectionEnd:
+        Error("eof-in-cdata");
         break;
 
       case State::kTagOpen:

@@ -33,6 +33,8 @@ void Node::SetOwnerDocument(Document* document) {
   for (const std::unique_ptr<Node>& child : children_) child->SetOwnerDocument(document);
 }
 
+void Node::AdoptInto(Document* document) { SetOwnerDocument(document); }
+
 Node* Node::AppendChild(std::unique_ptr<Node> child) {
   return InsertBefore(std::move(child), nullptr);
 }
@@ -107,26 +109,61 @@ Node* DocumentType::CloneNode(bool deep) const {
   return copy;
 }
 
+Element::~Element() = default;
+
+void Element::SetOwnerDocument(Document* document) {
+  Node::SetOwnerDocument(document);
+  if (content_ != nullptr) content_->SetOwnerDocument(document);
+}
+
+DocumentFragment* Element::EnsureTemplateContent() {
+  if (content_ == nullptr) {
+    content_ = std::make_unique<DocumentFragment>();
+    content_->host_ = this;
+    content_->SetOwnerDocument(document_);
+  }
+  return content_.get();
+}
+
 const std::string* Element::FindAttribute(std::string_view name) const {
   for (const Attribute& attribute : attributes_) {
-    if (attribute.name == name) return &attribute.value;
+    if (attribute.QualifiedName() == name) return &attribute.value;
   }
   return nullptr;
 }
 
 void Element::SetAttribute(std::string name, std::string value) {
   for (Attribute& attribute : attributes_) {
-    if (attribute.name == name) {
+    if (attribute.ns == AttributeNamespace::kNone && attribute.name == name) {
       attribute.value = std::move(value);
       return;
     }
   }
-  attributes_.push_back(Attribute{std::move(name), std::move(value)});
+  Attribute attribute;
+  attribute.name = std::move(name);
+  attribute.value = std::move(value);
+  attributes_.push_back(std::move(attribute));
+}
+
+void Element::SetAttributeNs(AttributeNamespace ns, std::string prefix, std::string local_name,
+                             std::string value) {
+  for (Attribute& attribute : attributes_) {
+    if (attribute.ns == ns && attribute.name == local_name) {
+      attribute.value = std::move(value);
+      return;
+    }
+  }
+  Attribute attribute;
+  attribute.name = std::move(local_name);
+  attribute.value = std::move(value);
+  attribute.prefix = std::move(prefix);
+  attribute.ns = ns;
+  attributes_.push_back(std::move(attribute));
 }
 
 bool Element::RemoveAttribute(std::string_view name) {
   auto it = std::find_if(attributes_.begin(), attributes_.end(),
-                         [name](const Attribute& a) { return a.name == name; });
+                         [name](const Attribute& a) { return a.QualifiedName() == name; });
   if (it == attributes_.end()) return false;
   attributes_.erase(it);
   return true;
@@ -157,9 +194,15 @@ bool Element::HasClass(std::string_view token) const {
 }
 
 Node* Element::CloneNode(bool deep) const {
-  auto* copy = new Element(tag_name_);
+  auto* copy = new Element(tag_name_, namespace_);
   copy->attributes_ = attributes_;
-  if (deep) CloneChildrenInto(*this, *copy);
+  if (deep) {
+    CloneChildrenInto(*this, *copy);
+    if (content_ != nullptr) {
+      DocumentFragment* fragment = copy->EnsureTemplateContent();
+      CloneChildrenInto(*content_, *fragment);
+    }
+  }
   return copy;
 }
 
@@ -176,9 +219,11 @@ namespace {
 Element* FirstChildElementNamed(const Node* parent, std::string_view name) {
   if (parent == nullptr) return nullptr;
   for (const std::unique_ptr<Node>& child : parent->children()) {
-    if (child->type() == NodeType::kElement &&
-        static_cast<const Element*>(child.get())->tag_name() == name) {
-      return static_cast<Element*>(child.get());
+    if (child->type() == NodeType::kElement) {
+      const Element* element = static_cast<const Element*>(child.get());
+      if (element->IsHtmlElement() && element->tag_name() == name) {
+        return static_cast<Element*>(child.get());
+      }
     }
   }
   return nullptr;

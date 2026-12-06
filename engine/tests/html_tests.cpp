@@ -105,6 +105,23 @@ std::string TokensInTextMode(std::string_view html, TokenizerState state) {
   return Describe(collector.tokens);
 }
 
+void Dump(const Node& node, std::string& out);
+
+void DumpChildren(const Node& node, std::string& out) {
+  if (!node.has_children()) return;
+  out += "(";
+  bool first = true;
+  for (const std::unique_ptr<Node>& child : node.children()) {
+    if (!first) out += ",";
+    first = false;
+    Dump(*child, out);
+  }
+  out += ")";
+}
+
+// Compact tree dump: "doc(html(head,body(p[#text])))". Foreign elements are
+// prefixed with their namespace ("svg:", "math:"), namespaced attributes use
+// their qualified name, and a template element lists its template contents.
 void Dump(const Node& node, std::string& out) {
   switch (node.type()) {
     case NodeType::kDocument:
@@ -124,21 +141,24 @@ void Dump(const Node& node, std::string& out) {
       return;
     case NodeType::kElement: {
       const Element& element = static_cast<const Element&>(node);
+      switch (element.namespace_uri()) {
+        case Namespace::kHtml: break;
+        case Namespace::kSvg: out += "svg:"; break;
+        case Namespace::kMathML: out += "math:"; break;
+      }
       out += element.tag_name();
-      for (const Attribute& a : element.attributes()) out += "[" + a.name + "=" + a.value + "]";
+      for (const Attribute& a : element.attributes()) {
+        out += "[" + a.QualifiedName() + "=" + a.value + "]";
+      }
+      if (element.IsHtmlElement() && element.tag_name() == "template" &&
+          element.template_content() != nullptr) {
+        DumpChildren(*element.template_content(), out);
+        return;
+      }
       break;
     }
   }
-  if (node.has_children()) {
-    out += "(";
-    bool first = true;
-    for (const std::unique_ptr<Node>& child : node.children()) {
-      if (!first) out += ",";
-      first = false;
-      Dump(*child, out);
-    }
-    out += ")";
-  }
+  DumpChildren(node, out);
 }
 
 std::string Tree(std::string_view html) {
@@ -148,7 +168,34 @@ std::string Tree(std::string_view html) {
   return out;
 }
 
+std::string TreeNoScripting(std::string_view html) {
+  ParseOptions options;
+  options.scripting = false;
+  ParseResult result = ParseDocument(html, options);
+  std::string out;
+  Dump(*result.document, out);
+  return out;
+}
+
 bool HasError(const ParseResult& result, const char* code) {
+  for (const ParseError& error : result.errors) {
+    if (std::string_view(error.code) == code) return true;
+  }
+  return false;
+}
+
+// Parses `html` as a fragment with an HTML context element and returns the
+// dump of the fragment's children ("(p(#a))", or "" when empty).
+std::string Fragment(std::string_view html, std::string_view context_tag,
+                     Namespace ns = Namespace::kHtml) {
+  const Element context(std::string(context_tag), ns);
+  FragmentParseResult result = ParseFragment(html, context);
+  std::string out;
+  DumpChildren(*result.fragment, out);
+  return out;
+}
+
+bool HasError(const FragmentParseResult& result, const char* code) {
   for (const ParseError& error : result.errors) {
     if (std::string_view(error.code) == code) return true;
   }
@@ -523,7 +570,8 @@ static void TestParserTablesAndSelect() {
            "doc(html(head,body(table(tbody(tr(td(#a)),tr(td(#b)))))))", "explicit end tags");
   CHECK_EQ(Tree("<table><td>a</table>"), "doc(html(head,body(table(tbody(tr(td(#a)))))))",
            "td without tr creates tr and tbody");
-  CHECK_EQ(Tree("<table><p>x</p></table>"), "doc(html(head,body(p(#x),table)))", "non-table content is foster parented");
+  CHECK_EQ(Tree("<table><p>x</p></table>"), "doc(html(head,body(p(#x),table)))",
+           "non-table content is foster parented");
   CHECK_EQ(Tree("<select><option>a<option>b</select>"),
            "doc(html(head,body(select(option(#a),option(#b)))))", "option closes option");
   CHECK_EQ(Tree("<select><option>a<optgroup><option>b</select>"),
@@ -599,6 +647,433 @@ static void TestParserLimits() {
   CHECK(wide_result.document->GetElementsByTagName("span").size() == 20000, "20k sibling elements parse");
 }
 
+// --------------------------------------------------------------- template
+
+static void TestParserTemplate() {
+  CHECK_EQ(Tree("<template><p>x</p></template>"), "doc(html(head(template(p(#x))),body))",
+           "template contents hold ordinary in-body content");
+  CHECK_EQ(Tree("<template><tr><td>a</td></tr></template>"),
+           "doc(html(head(template(tr(td(#a)))),body))", "in template: tr switches to in table body");
+  CHECK_EQ(Tree("<table><template><tr><td>a</td></tr></template></table>"),
+           "doc(html(head,body(table(template(tr(td(#a)))))))", "template inside a table");
+  CHECK_EQ(Tree("<template><td>x</td>"), "doc(html(head(template(td(#x))),body))",
+           "in template: td switches to in row");
+  CHECK_EQ(Tree("<template><caption>x</caption></template>"),
+           "doc(html(head(template(caption(#x))),body))", "in template: caption switches to in table");
+  CHECK_EQ(Tree("<template><col>"), "doc(html(head(template(col)),body))",
+           "in template: col switches to in column group");
+  CHECK_EQ(Tree("<template><tbody><tr><td>x</td></tr></tbody></template>"),
+           "doc(html(head(template(tbody(tr(td(#x))))),body))", "in template: tbody switches to in table");
+  CHECK_EQ(Tree("<template><template><p>x</p></template></template>"),
+           "doc(html(head(template(template(p(#x)))),body))", "nested templates");
+  CHECK_EQ(Tree("<template><p>a</p><template><p>b</p></template><p>c</p></template>"),
+           "doc(html(head(template(p(#a),template(p(#b)),p(#c))),body))",
+           "a nested template does not disturb the outer template mode");
+  CHECK_EQ(Tree("<template><p>x</template>y"), "doc(html(head(template(p(#x))),body(#y)))",
+           "content after </template> is parsed in the restored mode");
+  CHECK_EQ(Tree("<template><script>x</script></template>"),
+           "doc(html(head(template(script(#x))),body))", "in template: script uses the in head rules");
+  CHECK_EQ(Tree("<template><table><tr><td>x</td></tr></table><p>y</p></template>"),
+           "doc(html(head(template(table(tbody(tr(td(#x)))),p(#y))),body))",
+           "closing the table restores in template, then p switches to in body");
+  CHECK_EQ(Tree("<template><thead><tr><th>h</th></tr></thead><tfoot><tr><td>f</td></tr></tfoot></template>"),
+           "doc(html(head(template(thead(tr(th(#h))),tfoot(tr(td(#f))))),body))",
+           "each table section start tag pushes its own template insertion mode");
+  CHECK_EQ(Tree("<template><tr><td>a<td>b<tr><td>c</table></template>"),
+           "doc(html(head(template(tr(td(#a),td(#b)),tr(td(#c)))),body))",
+           "rows and cells inside a template");
+  CHECK_EQ(Tree("<template><b><p>x</b>y</p></template>"),
+           "doc(html(head(template(b,p(b(#x),#y))),body))", "adoption agency inside template contents");
+  CHECK_EQ(Tree("<p><template><p>x</p></template></p>"),
+           "doc(html(head,body(p(template(p(#x))))))", "template inside a p element");
+  CHECK_EQ(Tree("<template><frameset></frameset></template>"), "doc(html(head(template),body))",
+           "frameset is ignored inside a template");
+  CHECK_EQ(Tree("<template><body>x</body></template>"), "doc(html(head(template(#x)),body))",
+           "body start tag is ignored inside a template");
+  CHECK_EQ(Tree("<template><html lang=x></html></template>"), "doc(html(head(template),body))",
+           "html start tag is ignored while a template is on the stack");
+  CHECK_EQ(Tree("<template><head></head></template>"), "doc(html(head(template),body))",
+           "head start tag is ignored in body");
+  CHECK_EQ(Tree("<table><tr><td>a</td></tr><template>"), "doc(html(head,body(table(tbody(tr(td(#a)),template)))))",
+           "an unclosed template inside a table cell stays open");
+
+  // Template contents are a DocumentFragment owned by the template element.
+  ParseResult result = ParseDocument("<template><p>x</p></template>");
+  Element* html = result.document->document_element();
+  Element* head = result.document->head();
+  CHECK(html != nullptr && head != nullptr, "document has html and head");
+  Element* template_element = nullptr;
+  for (const std::unique_ptr<Node>& child : head->children()) {
+    if (child->type() == NodeType::kElement &&
+        static_cast<const Element*>(child.get())->tag_name() == "template") {
+      template_element = static_cast<Element*>(child.get());
+    }
+  }
+  CHECK(template_element != nullptr, "template element is in head");
+  if (template_element != nullptr) {
+    DocumentFragment* content = template_element->template_content();
+    CHECK(content != nullptr && content->host() == template_element, "template contents have the template as host");
+    CHECK(!template_element->has_children(), "a template element has no element children of its own");
+    CHECK(content != nullptr && content->has_children() &&
+              content->first_child()->type() == NodeType::kElement,
+          "template contents hold the parsed nodes");
+    Element* inner = content != nullptr ? FirstElementChild(content) : nullptr;
+    CHECK(inner != nullptr && inner->owner_document() == result.document.get(),
+          "nodes in template contents belong to the document");
+    // Deep clone copies the namespace and the template contents.
+    std::unique_ptr<Node> clone = std::unique_ptr<Node>(template_element->CloneNode(true));
+    Element* cloned = static_cast<Element*>(clone.get());
+    CHECK(cloned->template_content() != nullptr && cloned->template_content()->host() == cloned &&
+              cloned->template_content()->has_children(),
+          "CloneNode(true) clones the template contents");
+    CHECK(cloned->template_content() != content, "the cloned contents are a new fragment");
+  }
+
+  // Parse errors of the template rules.
+  CHECK(HasError(ParseDocument("</template>"), "unexpected-end-tag"), "stray </template> is a parse error");
+  CHECK(HasError(ParseDocument("<template></table>"), "unexpected-end-tag"),
+        "an end tag other than template is ignored in template");
+  CHECK(HasError(ParseDocument("<template>"), "eof-in-template"), "EOF inside a template is a parse error");
+  CHECK(HasError(ParseDocument("<template><p>x</p></template></template>"), "unexpected-end-tag"),
+        "a second </template> is a parse error");
+  CHECK(!HasError(ParseDocument("<template><p>x</p></template>"), "eof-in-template"),
+        "a closed template is not an error");
+
+  // The form element pointer is not used while parsing template contents.
+  CHECK_EQ(Tree("<template><form></form></template><form></form>"),
+           "doc(html(head(template(form)),body(form)))", "forms inside and after a template");
+  CHECK_EQ(Tree("<template><form><form></form></template>"),
+           "doc(html(head(template(form(form))),body))", "nested forms are allowed in template contents");
+  CHECK_EQ(Tree("<table><form></form></table>"), "doc(html(head,body(table(form))))",
+           "a form inside a table is inserted and popped");
+  CHECK_EQ(Tree("<template><table><form></form></table></template>"),
+           "doc(html(head(template(table(form))),body))",
+           "a form inside a table inside a template is inserted");
+  CHECK_EQ(Tree("<form><template><form></form></template></form>"),
+           "doc(html(head,body(form(template(form)))))",
+           "the form pointer of the outer form is ignored in template contents");
+  // A template inside a table cell does not leak its mode.
+  CHECK_EQ(Tree("<table><tr><td><template><td>x</td></template></td></tr></table>"),
+           "doc(html(head,body(table(tbody(tr(td(template(td(#x)))))))))", "template in a cell");
+
+  // Serialization: a template is serialized through its contents.
+  CHECK_EQ(SerializeHtml(*ParseDocument("<template><p>x</p></template>").document),
+           "<html><head><template><p>x</p></template></head><body></body></html>",
+           "template contents are serialized in place of the template's children");
+}
+
+// --------------------------------------------------------- foreign content
+
+static void TestParserForeignContent() {
+  CHECK_EQ(Tree("<svg><circle cx=\"1\"/></svg>"), "doc(html(head,body(svg:svg(svg:circle[cx=1]))))",
+           "SVG elements are created in the SVG namespace");
+  CHECK_EQ(Tree("<math><mi>x</mi></math>"), "doc(html(head,body(math:math(math:mi(#x)))))",
+           "MathML elements are created in the MathML namespace");
+  CHECK_EQ(Tree("<svg><g><clippath><altglyph></altglyph></clippath></g></svg>"),
+           "doc(html(head,body(svg:svg(svg:g(svg:clipPath(svg:altGlyph))))))",
+           "SVG tag names are adjusted");
+  CHECK_EQ(Tree("<svg><g><lineargradient><feblend></feblend></lineargradient></g></svg>"),
+           "doc(html(head,body(svg:svg(svg:g(svg:linearGradient(svg:feBlend))))))",
+           "SVG filter and gradient tag names are adjusted");
+  CHECK_EQ(Tree("<svg><textpath viewbox=\"0 0 1 1\" preserveaspectratio=\"none\"></textpath></svg>"),
+           "doc(html(head,body(svg:svg(svg:textPath[viewBox=0 0 1 1][preserveAspectRatio=none]))))",
+           "SVG attribute names are adjusted");
+  CHECK_EQ(Tree("<math><mi definitionurl=\"x\"></mi></math>"),
+           "doc(html(head,body(math:math(math:mi[definitionURL=x]))))", "MathML attribute name is adjusted");
+  CHECK_EQ(Tree("<svg><a xlink:href=\"#a\" xml:lang=\"en\" xmlns=\"http://www.w3.org/2000/svg\" "
+               "xmlns:xlink=\"http://www.w3.org/1999/xlink\"></a></svg>"),
+           "doc(html(head,body(svg:svg(svg:a[xlink:href=#a][xml:lang=en]"
+           "[xmlns=http://www.w3.org/2000/svg][xmlns:xlink=http://www.w3.org/1999/xlink]))))",
+           "foreign attributes keep their qualified names");
+
+  // Namespaced attributes on the DOM.
+  ParseResult namespaced = ParseDocument("<svg><a xlink:href=\"#a\" xml:lang=\"en\" xmlns=\"x\"></a></svg>");
+  std::vector<Element*> anchors = namespaced.document->GetElementsByTagName("a");
+  CHECK(anchors.size() == 1 && anchors[0]->IsSvgElement(), "the anchor is an SVG element");
+  if (anchors.size() == 1) {
+    const Element* anchor = anchors[0];
+    CHECK(anchor->GetAttribute("xlink:href") != nullptr && *anchor->GetAttribute("xlink:href") == "#a",
+          "xlink:href is readable by qualified name");
+    CHECK(anchor->GetAttribute("href") == nullptr, "the local name alone does not match");
+    CHECK(anchor->GetAttribute("xml:lang") != nullptr, "xml:lang is readable by qualified name");
+    CHECK(anchor->GetAttribute("xmlns") != nullptr, "xmlns is kept");
+    const std::vector<Attribute>& attributes = anchor->attributes();
+    CHECK(attributes.size() == 3 && attributes[0].ns == AttributeNamespace::kXLink &&
+              attributes[0].prefix == "xlink" && attributes[0].name == "href",
+          "xlink:href is stored with its prefix and namespace");
+    CHECK(attributes.size() == 3 && attributes[1].ns == AttributeNamespace::kXml,
+          "xml:lang is stored in the XML namespace");
+    CHECK(attributes.size() == 3 && attributes[2].ns == AttributeNamespace::kXmlns &&
+              attributes[2].prefix.empty(),
+          "xmlns is stored in the XMLNS namespace without a prefix");
+  }
+
+  // Integration points.
+  CHECK_EQ(Tree("<svg><foreignObject><div>x</div></foreignObject></svg>"),
+           "doc(html(head,body(svg:svg(svg:foreignObject(div(#x))))))",
+           "SVG foreignObject is an HTML integration point");
+  CHECK_EQ(Tree("<svg><title><p>x</p></title></svg>"), "doc(html(head,body(svg:svg(svg:title(p(#x))))))",
+           "SVG title is an HTML integration point");
+  CHECK_EQ(Tree("<svg><g><title><p>x</p></title></g></svg>"),
+           "doc(html(head,body(svg:svg(svg:g(svg:title(p(#x)))))))",
+           "a title inside g is still an HTML integration point");
+  CHECK_EQ(Tree("<math><mtext><b>x</b></mtext></math>"), "doc(html(head,body(math:math(math:mtext(b(#x))))))",
+           "MathML mtext is a text integration point");
+  CHECK_EQ(Tree("<math><annotation-xml encoding=\"text/html\"><p>x</p></annotation-xml></math>"),
+           "doc(html(head,body(math:math(math:annotation-xml[encoding=text/html](p(#x))))))",
+           "annotation-xml with encoding=text/html is an HTML integration point");
+  CHECK_EQ(Tree("<math><annotation-xml encoding=\"TEXT/HTML\"><p>x</p></annotation-xml></math>"),
+           "doc(html(head,body(math:math(math:annotation-xml[encoding=TEXT/HTML](p(#x))))))",
+           "the encoding attribute is compared ASCII case-insensitively");
+  CHECK_EQ(Tree("<math><annotation-xml encoding=\"text/xml\"><p>x</p></annotation-xml></math>"),
+           "doc(html(head,body(math:math(math:annotation-xml[encoding=text/xml]),p(#x))))",
+           "annotation-xml with another encoding is not an integration point");
+  CHECK_EQ(Tree("<math><annotation-xml><svg><circle/></svg></annotation-xml></math>"),
+           "doc(html(head,body(math:math(math:annotation-xml(svg:svg(svg:circle))))))",
+           "an svg start tag inside annotation-xml uses the HTML rules");
+  CHECK_EQ(Tree("<math><mi><mglyph></mglyph></mi></math>"),
+           "doc(html(head,body(math:math(math:mi(math:mglyph)))))",
+           "mglyph inside mi stays in the MathML namespace");
+  CHECK_EQ(Tree("<math><mtext><mglyph></mglyph><malignmark></malignmark></mtext></math>"),
+           "doc(html(head,body(math:math(math:mtext(math:mglyph,math:malignmark)))))",
+           "mglyph and malignmark inside mtext stay in the MathML namespace");
+  CHECK_EQ(Tree("<math><mi><b>x</b></mi></math>"), "doc(html(head,body(math:math(math:mi(b(#x))))))",
+           "other start tags inside mi use the HTML rules");
+  CHECK_EQ(Tree("<math><mi><table><tr><td>x</td></tr></table></mi></math>"),
+           "doc(html(head,body(math:math(math:mi(table(tbody(tr(td(#x)))))))))",
+           "a table inside mi is parsed with the HTML rules");
+  CHECK_EQ(Tree("<svg><desc><svg><circle/></svg></desc></svg>"),
+           "doc(html(head,body(svg:svg(svg:desc(svg:svg(svg:circle))))))",
+           "an svg start tag inside desc is foreign content again");
+  CHECK_EQ(Tree("<svg><foreignObject><math><mi><p>x</p></mi></math></foreignObject></svg>"),
+           "doc(html(head,body(svg:svg(svg:foreignObject(math:math(math:mi(p(#x))))))))",
+           "nested integration points");
+
+  // Breakout.
+  CHECK_EQ(Tree("<svg><p>x</p></svg>"), "doc(html(head,body(svg:svg,p(#x))))", "p breaks out of SVG");
+  CHECK_EQ(Tree("<svg><font color=red>x</font></svg>"),
+           "doc(html(head,body(svg:svg,font[color=red](#x))))", "font with color breaks out of SVG");
+  CHECK_EQ(Tree("<svg><font>x</font></svg>"), "doc(html(head,body(svg:svg(svg:font(#x)))))",
+           "font without color, face or size stays in SVG");
+  CHECK_EQ(Tree("<svg><g></br></g></svg>"), "doc(html(head,body(svg:svg(svg:g),br)))",
+           "</br> in foreign content becomes a br element outside the SVG");
+  CHECK_EQ(Tree("<svg><g></p></g></svg>"), "doc(html(head,body(svg:svg(svg:g),p)))",
+           "</p> in foreign content becomes a p element outside the SVG");
+  CHECK_EQ(Tree("<svg><g><li>a<li>b</g></svg>"),
+           "doc(html(head,body(svg:svg(svg:g),li(#a),li(#b))))", "li breaks out of SVG");
+  CHECK_EQ(Tree("<math><mi><li>a<li>b</mi></math>"),
+           "doc(html(head,body(math:math(math:mi(li(#a),li(#b))))))", "li inside mi is HTML content");
+  CHECK_EQ(Tree("<math><mi><svg><p>x</p></svg></mi></math>"),
+           "doc(html(head,body(math:math(math:mi(svg:svg,p(#x))))))", "breakout inside a nested SVG");
+  CHECK(HasError(ParseDocument("<svg><p>x</p></svg>"), "unexpected-start-tag-in-foreign-content"),
+        "breakout reports a parse error");
+  // Breakout pops to the nearest integration point, not past it.
+  CHECK_EQ(Tree("<svg><foreignObject><svg><g><p>x</p></g></svg></foreignObject></svg>"),
+           "doc(html(head,body(svg:svg(svg:foreignObject(svg:svg(svg:g),p(#x))))))",
+           "breakout stops at the HTML integration point");
+
+  // End tags in foreign content.
+  CHECK_EQ(Tree("<svg><g><circle></g></svg>"), "doc(html(head,body(svg:svg(svg:g(svg:circle)))))",
+           "an end tag pops through foreign elements with other names");
+  CHECK_EQ(Tree("<svg><g></circle></g></svg>"), "doc(html(head,body(svg:svg(svg:g))))",
+           "an end tag without a match is ignored");
+  CHECK(HasError(ParseDocument("<svg><g></circle></g></svg>"), "unexpected-end-tag-in-foreign-content"),
+        "a foreign end tag without a match is a parse error");
+  CHECK_EQ(Tree("<svg><desc><b></desc>x</b>"), "doc(html(head,body(svg:svg(svg:desc(b(#x))))))",
+           "a special foreign element bounds the in-body any-other-end-tag loop");
+  CHECK_EQ(Tree("<svg><script>x</script></svg>"), "doc(html(head,body(svg:svg(svg:script(#x)))))",
+           "an SVG script element is popped by its end tag");
+  CHECK_EQ(Tree("<svg><SCRIPT>x</SCRIPT></svg>"), "doc(html(head,body(svg:svg(svg:script(#x)))))",
+           "the SVG script name is matched ASCII case-insensitively");
+
+  // Self-closing tags, comments, DOCTYPE, NUL and CDATA.
+  CHECK_EQ(Tree("<svg/>x"), "doc(html(head,body(svg:svg,#x)))", "self-closing svg is acknowledged");
+  CHECK_EQ(Tree("<math><mi/></math>"), "doc(html(head,body(math:math(math:mi))))",
+           "self-closing MathML element is acknowledged");
+  CHECK_EQ(Tree("<svg><!--c--></svg>"), "doc(html(head,body(svg:svg(<!--c-->))))", "comment in foreign content");
+  CHECK(HasError(ParseDocument("<svg><!doctype html></svg>"), "unexpected-doctype"),
+        "a DOCTYPE in foreign content is a parse error");
+  CHECK_EQ(Tree("<svg><g><![CDATA[x<y]]></g></svg>"), "doc(html(head,body(svg:svg(svg:g(#x<y)))))",
+           "CDATA sections are recognized in foreign content");
+  CHECK_EQ(Tree("<svg><g><![CDATA[]]></g></svg>"), "doc(html(head,body(svg:svg(svg:g))))",
+           "an empty CDATA section");
+  CHECK_EQ(Tree("<svg><g><![CDATA[a]]b]]></g></svg>"), "doc(html(head,body(svg:svg(svg:g(#a]]b)))))",
+           "only the first ]]> closes a CDATA section");
+  CHECK_EQ(Tree("<svg><g><![CDATA[x</g></svg>"), "doc(html(head,body(svg:svg(svg:g(#x</g></svg>)))))",
+           "an unterminated CDATA section runs to the end of the input");
+  CHECK_EQ(Tree("<svg><g><![cdata[x]]></g></svg>"), "doc(html(head,body(svg:svg(svg:g(<!--[cdata[x]]-->)))))",
+           "CDATA is case-sensitive");
+  CHECK(HasError(ParseDocument("<svg><g><![CDATA[x</g></svg>"), "eof-in-cdata"),
+        "EOF inside a CDATA section is a parse error");
+  CHECK_EQ(Tree("<p><![CDATA[x]]></p>"), "doc(html(head,body(p(<!--[CDATA[x]]-->))))",
+           "CDATA in HTML content is a bogus comment");
+  CHECK_EQ(Tree(std::string_view("<svg><g>\0</g></svg>", 19)),
+           "doc(html(head,body(svg:svg(svg:g(#\xEF\xBF\xBD)))))", "NUL in foreign content becomes U+FFFD");
+  CHECK_EQ(Tree(std::string_view("<math><mi>\0</mi></math>", 24)),
+           "doc(html(head,body(math:math(math:mi))))", "NUL at a text integration point is ignored");
+  CHECK_EQ(Tree(std::string_view("<svg><foreignObject>\0</foreignObject></svg>", 42)),
+           "doc(html(head,body(svg:svg(svg:foreignObject))))",
+           "NUL at an HTML integration point is ignored");
+  CHECK_EQ(Tree(std::string_view("<math><annotation-xml>\0</annotation-xml></math>", 46)),
+           "doc(html(head,body(math:math(math:annotation-xml(#\xEF\xBF\xBD)))))",
+           "NUL inside annotation-xml without an encoding becomes U+FFFD");
+
+  // The breakout start tags with the wrong nesting do not pop HTML elements.
+  CHECK_EQ(Tree("<svg><b><p>x</b>y</p></svg>"), "doc(html(head,body(svg:svg,b,p(b(#x),#y))))",
+           "after the breakout the adoption agency runs");
+  CHECK_EQ(Tree("<table><svg><g><tr><td>x</td></tr></g></svg></table>"),
+           "doc(html(head,body(svg:svg(svg:g(svg:tr(svg:td(#x)))),table)))",
+           "an SVG element foster parented out of a table keeps its foreign children");
+  CHECK_EQ(Tree("<table><tr><td><svg><g><tr><td>x</td></tr></g></svg></td></tr></table>"),
+           "doc(html(head,body(table(tbody(tr(td(svg:svg(svg:g(svg:tr(svg:td(#x)))))))))))",
+           "tr inside an SVG inside a cell is foreign content");
+}
+
+// --------------------------------------------------------------- noscript
+
+static void TestParserNoscript() {
+  // Scripting enabled: noscript is raw text.
+  CHECK_EQ(Tree("<head><noscript><link></noscript></head>"),
+           "doc(html(head(noscript(#<link>)),body))", "noscript in head is raw text with scripting enabled");
+  CHECK_EQ(Tree("<body><noscript><p>x</p></noscript>"),
+           "doc(html(head,body(noscript(#<p>x</p>))))", "noscript in body is raw text with scripting enabled");
+  // Scripting disabled: noscript is parsed as markup.
+  CHECK_EQ(TreeNoScripting("<head><noscript><link></noscript></head>"),
+           "doc(html(head(noscript(link)),body))", "noscript in head is markup with scripting disabled");
+  CHECK_EQ(TreeNoScripting("<head><noscript><style>a</style></noscript></head>"),
+           "doc(html(head(noscript(style(#a))),body))", "in head noscript: style uses the in head rules");
+  CHECK_EQ(TreeNoScripting("<head><noscript><p>x</noscript></head>"),
+           "doc(html(head(noscript),body(p(#x))))",
+           "in head noscript: a p start tag closes noscript and head");
+  CHECK_EQ(TreeNoScripting("<head><noscript><head></head></noscript>"),
+           "doc(html(head(noscript),body))", "in head noscript: a head start tag is ignored");
+  CHECK_EQ(TreeNoScripting("<head><noscript></head>"), "doc(html(head(noscript),body))",
+           "in head noscript: </head> is ignored");
+  CHECK_EQ(TreeNoScripting("<head><noscript></noscript><link></head>"),
+           "doc(html(head(noscript,link),body))", "</noscript> returns to in head");
+  CHECK_EQ(TreeNoScripting("<body><noscript><p>x</p></noscript>"),
+           "doc(html(head,body(noscript(p(#x)))))", "noscript in body is ordinary markup with scripting disabled");
+  CHECK_EQ(TreeNoScripting("<body><noscript><b>x</noscript>"),
+           "doc(html(head,body(noscript(b(#x)))))", "noscript in body keeps formatting elements open");
+  CHECK(HasError(ParseDocument("<head><noscript><p>x</noscript></head>", ParseOptions{512, false}),
+                 "unexpected-token-in-head-noscript"),
+        "in head noscript: anything else is a parse error");
+  CHECK(HasError(ParseDocument("<head><noscript><head></head></noscript>", ParseOptions{512, false}),
+                 "unexpected-start-tag"),
+        "in head noscript: a head start tag is a parse error");
+  CHECK(HasError(ParseDocument("<head><noscript></head>", ParseOptions{512, false}), "unexpected-end-tag"),
+        "in head noscript: </head> is a parse error");
+  CHECK(!HasError(ParseDocument("<head><noscript><link></noscript></head>", ParseOptions{512, false}),
+                  "unexpected-token-in-head-noscript"),
+        "in head noscript: link is not an error");
+  // The document records the scripting flag, which the serializer uses for noscript.
+  ParseOptions disabled;
+  disabled.scripting = false;
+  ParseResult noscript_disabled = ParseDocument("<body><noscript></noscript>", disabled);
+  ParseResult noscript_enabled = ParseDocument("<body><noscript></noscript>");
+  std::vector<Element*> disabled_nodes = noscript_disabled.document->GetElementsByTagName("noscript");
+  std::vector<Element*> enabled_nodes = noscript_enabled.document->GetElementsByTagName("noscript");
+  CHECK(disabled_nodes.size() == 1 && enabled_nodes.size() == 1, "both documents have a noscript element");
+  if (disabled_nodes.size() == 1 && enabled_nodes.size() == 1) {
+    disabled_nodes[0]->AppendChild(std::make_unique<Text>("a<b"));
+    enabled_nodes[0]->AppendChild(std::make_unique<Text>("a<b"));
+    CHECK_EQ(SerializeHtml(*noscript_disabled.document),
+             "<html><head></head><body><noscript>a&lt;b</noscript></body></html>",
+             "noscript text is escaped when scripting is disabled");
+    CHECK_EQ(SerializeHtml(*noscript_enabled.document),
+             "<html><head></head><body><noscript>a<b</noscript></body></html>",
+             "noscript text is literal when scripting is enabled");
+  }
+  CHECK(ParseDocument("").document->scripting_enabled(), "scripting is enabled by default");
+  CHECK(!ParseDocument("", disabled).document->scripting_enabled(), "the scripting flag is recorded");
+}
+
+// --------------------------------------------------------------- fragments
+
+static void TestParserFragment() {
+  CHECK_EQ(Fragment("<p>a", "div"), "(p(#a))", "fragment with a div context");
+  CHECK_EQ(Fragment("", "div"), "", "an empty fragment");
+  CHECK_EQ(Fragment("a<b>c", "div"), "(#a,b(#c))", "an unclosed element in a fragment");
+  CHECK_EQ(Fragment("<tr><td>a", "table"), "(tbody(tr(td(#a))))", "fragment with a table context");
+  CHECK_EQ(Fragment("<td>a", "tr"), "(td(#a))", "fragment with a tr context");
+  CHECK_EQ(Fragment("<p>a</p><td>b", "td"), "(p(#a),#b)", "fragment with a td context");
+  CHECK_EQ(Fragment("<tr><td>a", "template"), "(tr(td(#a)))", "fragment with a template context");
+  CHECK_EQ(Fragment("<template><p>x</p></template>", "div"), "(template(p(#x)))",
+           "a template inside a fragment keeps its contents");
+  CHECK_EQ(Fragment("<body>a</body></html><!-- c -->", "html"), "(head,body(#a),<!-- c -->)",
+           "fragment with an html context: after-body comment goes to the fragment");
+  CHECK_EQ(Fragment("<frameset><frame></frameset><frameset>", "frameset"), "(frameset(frame),frameset)",
+           "fragment with a frameset context stays in frameset");
+  CHECK_EQ(Fragment("<option>a", "select"), "(option(#a))", "fragment with a select context");
+  CHECK_EQ(Fragment("<select><option>a", "select"), "(option(#a))",
+           "a select start tag is ignored in a select context");
+  CHECK_EQ(Fragment("<input>", "select"), "", "an input start tag is ignored in a select context");
+  CHECK_EQ(Fragment("<b>x</b>", "title"), "(#<b>x</b>)", "a title context selects RCDATA");
+  CHECK_EQ(Fragment("<b>x", "textarea"), "(#<b>x)", "a textarea context selects RCDATA");
+  CHECK_EQ(Fragment("<b>x", "style"), "(#<b>x)", "a style context selects RAWTEXT");
+  CHECK_EQ(Fragment("<b>x", "script"), "(#<b>x)", "a script context selects script data");
+  CHECK_EQ(Fragment("<b>x", "plaintext"), "(#<b>x)", "a plaintext context selects PLAINTEXT");
+  CHECK_EQ(Fragment("<circle><rect/></circle>", "g", Namespace::kSvg), "(svg:circle(svg:rect))",
+           "an SVG context element is foreign content");
+  CHECK_EQ(Fragment("<b>x</b>", "g", Namespace::kSvg), "(b(#x))",
+           "a breakout start tag with an SVG context element is HTML content");
+  CHECK_EQ(Fragment("<p>x", "title", Namespace::kSvg), "(p(#x))",
+           "an SVG title context is an HTML integration point and leaves the tokenizer in the data state");
+  CHECK_EQ(Fragment("<circle/>", "svg", Namespace::kSvg), "(svg:circle)", "fragment with an SVG context");
+  CHECK_EQ(Fragment("<b>x</b>", "mi", Namespace::kMathML), "(b(#x))",
+           "fragment with a MathML text integration point context");
+  CHECK_EQ(Fragment("<![CDATA[x<y]]>", "svg", Namespace::kSvg), "(#x<y)",
+           "CDATA with a foreign fragment context");
+  CHECK_EQ(Fragment("<![CDATA[x]]>", "div"), "(<!--[CDATA[x]]-->)", "CDATA with an HTML fragment context");
+  CHECK_EQ(Fragment("<mi>x", "math", Namespace::kMathML), "(math:mi(#x))", "fragment with a MathML context");
+
+  // The fragment's nodes are adopted into the context element's document.
+  ParseResult document = ParseDocument("<form id=f><div id=c></div></form>");
+  Element* context = document.document->GetElementById("c");
+  CHECK(context != nullptr, "the context element exists");
+  if (context != nullptr) {
+    FragmentParseResult result = ParseFragment("<p>x</p><template><b>y</b></template>", *context);
+    CHECK(result.fragment->has_children(), "the fragment has children");
+    CHECK(result.fragment->owner_document() == document.document.get(),
+          "the fragment is owned by the context's document");
+    const Node* paragraph = result.fragment->first_child();
+    CHECK(paragraph != nullptr && paragraph->owner_document() == document.document.get(),
+          "fragment children are adopted into the context's document");
+    Element* inner_template = nullptr;
+    for (const std::unique_ptr<Node>& child : result.fragment->children()) {
+      if (child->type() == NodeType::kElement &&
+          static_cast<const Element*>(child.get())->tag_name() == "template") {
+        inner_template = static_cast<Element*>(child.get());
+      }
+    }
+    CHECK(inner_template != nullptr && inner_template->template_content() != nullptr &&
+              inner_template->template_content()->owner_document() == document.document.get(),
+          "template contents inside a fragment are adopted too");
+
+    // The form element pointer is set from the nearest form ancestor.
+    FragmentParseResult nested = ParseFragment("<form><input>", *context);
+    CHECK(HasError(nested, "unexpected-start-tag"), "a form start tag is ignored when a form ancestor exists");
+    CHECK_EQ(Fragment("<form><input>", "div"), "(form(input))", "a form start tag is allowed without a form ancestor");
+  }
+
+  // Quirks mode is inherited from the context document.
+  ParseResult quirks = ParseDocument("<p>x");
+  CHECK(quirks.document->quirks_mode() == QuirksMode::kQuirks, "a document without a DOCTYPE is in quirks mode");
+  Element context_in_quirks("div");
+  context_in_quirks.AdoptInto(quirks.document.get());
+  FragmentParseResult inherited = ParseFragment("<p>", context_in_quirks);
+  CHECK(inherited.fragment->owner_document() == quirks.document.get(), "the fragment is adopted");
+  // A standalone context element (no document) is allowed.
+  const Element standalone("div");
+  FragmentParseResult orphan = ParseFragment("<p>a", standalone);
+  CHECK_EQ(orphan.fragment->has_children() ? "has-children" : "empty", "has-children",
+           "a standalone context element parses");
+  // Errors are reported for fragments as well.
+  const Element table_context("table");
+  CHECK(HasError(ParseFragment("x", table_context), "unexpected-token-in-table"),
+        "foster-parented text in a table fragment is a parse error");
+}
+
 static void TestSerializer() {
   CHECK_EQ(SerializeHtml(*ParseDocument("<p title=\"a&quot;b&amp;c\">x &lt; y &nbsp; z</p><br>").document),
            "<html><head></head><body><p title=\"a&quot;b&amp;c\">x &lt; y &nbsp; z</p><br></body></html>",
@@ -614,7 +1089,8 @@ static void TestSerializer() {
         "raw text element predicate");
   // Round trip: parse -> serialize -> parse -> serialize is stable.
   const char* samples[] = {
-      "<!doctype html><html lang=ar><head><title>t &amp; u</title></head><body><p>a<b>b</p><ul><li>x</ul></body></html>",
+      "<!doctype html><html lang=ar><head><title>t &amp; u</title></head>"
+      "<body><p>a<b>b</p><ul><li>x</ul></body></html>",
       "<table><tr><td>a<td>b</table>",
       "<p><b>bold <i>both</b> italic</i></p>",
       "<div><script>if (a < b) {}</script><style>x & y</style><textarea>&lt;tag&gt;</textarea></div>",
@@ -701,6 +1177,140 @@ static void TestDomMutation() {
 
 // ---------------------------------------------------------- real document
 
+static void TestDomNamespaces() {
+  // Elements carry a namespace; HTML is the default.
+  Element html_element("div");
+  CHECK(html_element.IsHtmlElement() && !html_element.IsSvgElement() && !html_element.IsMathMlElement(),
+        "an element is in the HTML namespace by default");
+  Element svg_element("circle", Namespace::kSvg);
+  Element math_element("mi", Namespace::kMathML);
+  CHECK(svg_element.IsSvgElement() && math_element.IsMathMlElement(), "explicit namespaces");
+
+  // Namespaced attributes are stored with their prefix and namespace.
+  Element anchor("a", Namespace::kSvg);
+  anchor.SetAttributeNs(AttributeNamespace::kXLink, "xlink", "href", "#a");
+  anchor.SetAttribute("href", "plain");
+  anchor.SetAttributeNs(AttributeNamespace::kXml, "xml", "lang", "en");
+  CHECK(anchor.attributes().size() == 3, "namespaced and plain attributes are separate");
+  CHECK(anchor.GetAttribute("xlink:href") != nullptr && *anchor.GetAttribute("xlink:href") == "#a",
+        "a namespaced attribute is found by qualified name");
+  CHECK(anchor.GetAttribute("href") != nullptr && *anchor.GetAttribute("href") == "plain",
+        "the plain attribute keeps its local name");
+  anchor.SetAttributeNs(AttributeNamespace::kXLink, "xlink", "href", "#b");
+  CHECK(anchor.attributes().size() == 3 && *anchor.GetAttribute("xlink:href") == "#b",
+        "SetAttributeNs replaces an attribute in the same namespace");
+  anchor.SetAttribute("xlink:href", "literal");
+  CHECK(anchor.attributes().size() == 4 && *anchor.GetAttribute("xlink:href") == "#b",
+        "a plain attribute may use a qualified name without joining the namespace");
+  CHECK(anchor.RemoveAttribute("xlink:href") && anchor.attributes().size() == 3 &&
+            anchor.GetAttribute("xlink:href") != nullptr && *anchor.GetAttribute("xlink:href") == "literal",
+        "RemoveAttribute removes the first attribute with the qualified name");
+  CHECK(anchor.RemoveAttribute("xml:lang") && anchor.attributes().size() == 2,
+        "RemoveAttribute removes a namespaced attribute");
+
+  // Deep clone keeps the namespace and the namespaced attributes.
+  anchor.AppendChild(std::make_unique<Element>("circle", Namespace::kSvg));
+  std::unique_ptr<Node> clone = std::unique_ptr<Node>(anchor.CloneNode(true));
+  Element* cloned = static_cast<Element*>(clone.get());
+  CHECK(cloned->IsSvgElement(), "CloneNode keeps the namespace");
+  CHECK(cloned->attributes().size() == 2 && cloned->GetAttribute("href") != nullptr,
+        "CloneNode keeps namespaced attributes");
+  CHECK(cloned->children().size() == 1 && static_cast<Element*>(cloned->first_child())->IsSvgElement(),
+        "CloneNode keeps the namespace of children");
+
+  // Template contents: created on demand, hosted by the template, adopted with it.
+  Element template_element("template");
+  CHECK(template_element.template_content() == nullptr, "a new template has no contents");
+  DocumentFragment* content = template_element.EnsureTemplateContent();
+  CHECK(content != nullptr && template_element.template_content() == content &&
+            content->host() == &template_element,
+        "EnsureTemplateContent creates the contents once");
+  content->AppendChild(std::make_unique<Element>("p"));
+  CHECK(template_element.EnsureTemplateContent() == content && content->children().size() == 1,
+        "EnsureTemplateContent is idempotent");
+  Document document;
+  template_element.AdoptInto(&document);
+  CHECK(template_element.owner_document() == &document && content->owner_document() == &document,
+        "AdoptInto reaches the template contents");
+  Element* inner = FirstElementChild(content);
+  CHECK(inner != nullptr && inner->owner_document() == &document,
+        "AdoptInto reaches the nodes inside the template contents");
+  // Attaching a template to a document also adopts its contents.
+  auto second = std::make_unique<Element>("template");
+  DocumentFragment* second_content = second->EnsureTemplateContent();
+  second_content->AppendChild(std::make_unique<Element>("b"));
+  Element* second_raw = second.get();
+  document.AppendChild(std::move(second));
+  CHECK(second_raw->template_content()->owner_document() == &document &&
+            FirstElementChild(second_content)->owner_document() == &document,
+        "AppendChild adopts the template contents");
+
+  // Document flags.
+  Document flags;
+  CHECK(flags.scripting_enabled() && flags.quirks_mode() == QuirksMode::kNoQuirks, "document defaults");
+  flags.set_scripting_enabled(false);
+  flags.set_quirks_mode(QuirksMode::kQuirks);
+  CHECK(!flags.scripting_enabled() && flags.quirks_mode() == QuirksMode::kQuirks, "document flags are settable");
+}
+
+// --------------------------------------------- template as a scope boundary
+
+// The standard lists "template in the HTML namespace" among the element types
+// that bound the table scope, so a table structure token inside a template
+// cannot reach the table, section or row that is open outside the template.
+static void TestParserTemplateTableScope() {
+  CHECK_EQ(Tree("<table><tr><template><td>x</td><col></template></tr></table>"),
+           "doc(html(head,body(table(tbody(tr(template(td(#x))))))))",
+           "col inside a template does not see the row outside the template");
+  CHECK_EQ(Tree("<table><tr><template><td>x</td><caption>y</caption></template></tr></table>"),
+           "doc(html(head,body(table(tbody(tr(template(td(#x),#y)))))))",
+           "caption inside a template does not see the row outside the template");
+  CHECK_EQ(Tree("<table><tr><template><td>x</td></tr></template></table>"),
+           "doc(html(head,body(table(tbody(tr(template(td(#x))))))))",
+           "</tr> inside a template does not close the row outside the template");
+  CHECK_EQ(Tree("<table><tr><template><td>x</td><table><tr><td>y</td></tr></table></template></tr></table>"),
+           "doc(html(head,body(table(tbody(tr(template(td(#x),td(#y))))))))",
+           "table inside a template does not see the table outside the template");
+  CHECK_EQ(Tree("<table><tbody><template><td>x</td></table></template></tbody></table>"),
+           "doc(html(head,body(table(tbody(template(td(#x)))))))",
+           "</table> inside a template does not close the table outside the template");
+  CHECK_EQ(Tree("<table><tr><template><td>x</td></template><col></tr></table>"),
+           "doc(html(head,body(table(tbody(tr(template(td(#x)))),colgroup(col)))))",
+           "after </template> the table scope is intact again");
+  CHECK_EQ(Fragment("<tr><template><td>x</td><col></template></tr>", "table"),
+           "(tbody(tr(template(td(#x)))))", "template bounds the table scope in a fragment");
+  CHECK_EQ(Fragment("<tr><template><td>x</td></template><col></tr>", "table"),
+           "(tbody(tr(template(td(#x)))),colgroup(col))",
+           "the table scope is intact after </template> in a fragment");
+}
+
+// ----------------------------------------------------------- frameset-ok
+
+// The block-level start tags of the "in body" mode leave the frameset-ok flag
+// alone, so a frameset can still replace the body element after them. The
+// standard then removes the body element from its parent node.
+static void TestParserFramesetOk() {
+  CHECK_EQ(Tree("<div><frameset><frame></frameset>"), "doc(html(head,frameset(frame)))",
+           "a div does not set frameset-ok to not ok");
+  CHECK_EQ(Tree("<p><frameset></frameset>"), "doc(html(head,frameset))",
+           "a p does not set frameset-ok to not ok");
+  CHECK_EQ(Tree("<div><frameset><frameset></frameset></frameset>"), "doc(html(head,frameset(frameset)))",
+           "a nested frameset");
+  CHECK_EQ(Tree("<div><frameset><frame></frameset><noframes>x</noframes>"),
+           "doc(html(head,frameset(frame),noframes(#x)))", "after frameset");
+  CHECK_EQ(Tree("x<frameset>"), "doc(html(head,body(#x)))",
+           "a character token sets frameset-ok to not ok");
+  CHECK_EQ(Tree("<body><div><frameset><frame></frameset>"), "doc(html(head,body(div)))",
+           "a body start tag sets frameset-ok to not ok");
+  CHECK_EQ(Tree("<image type=hidden><frameset></frameset>"), "doc(html(head,body(img[type=hidden])))",
+           "image is reprocessed as img, which always sets frameset-ok to not ok");
+  CHECK_EQ(Tree("<head><body><frameset></frameset>"), "doc(html(head,body))",
+           "frameset is ignored when the second element is not a body element");
+  CHECK_EQ(Tree("<template></template><frameset><frame></frameset>"),
+           "doc(html(head(template),frameset(frame)))",
+           "after </template> in head a frameset follows the after head rules");
+}
+
 static void TestHelloHtml() {
   const char* path = std::getenv("ULTRA_HELLO_HTML");
   const std::string html = ReadFile(path != nullptr ? path : "apps/hello-html/index.html");
@@ -780,9 +1390,16 @@ int main() {
   TestParserFormPointer();
   TestParserQuirksMode();
   TestParserTablesAndSelect();
+  TestParserTemplate();
+  TestParserForeignContent();
+  TestParserNoscript();
+  TestParserFragment();
   TestParserLimits();
   TestSerializer();
   TestDomMutation();
+  TestDomNamespaces();
+  TestParserTemplateTableScope();
+  TestParserFramesetOk();
   TestHelloHtml();
   std::printf("engine_html_tests: checks=%d failed=%d\n", g_checks, g_fail);
   return g_fail == 0 ? 0 : 1;

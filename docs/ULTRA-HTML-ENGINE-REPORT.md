@@ -6,6 +6,8 @@
 **نقطة الأساس (Base):** `f2f74094837211149931f61bc8b71f36f5645842` (الفرع الرئيسي `main` عند `447fab7e5d8a2ea6631cbb1bc0087a0de100d9d6` لم يُعدَّل)  
 **الأدلة الخام:** [`docs/testing/evidence/2026-12-03/`](testing/evidence/2026-12-03/)
 
+> **ملاحظة:** الأقسام 1–8 تصف حالة المرحلة 3 كما كانت وقت كتابتها. القسم 9 يحدّث الحالة بعد المرحلة 4 (template، المحتوى الأجنبي، تحليل الأجزاء، `noscript`).
+
 ---
 
 ## 1. ملخص تنفيذي وتصنيف الحالة
@@ -127,3 +129,53 @@ parse5@8.1.1 ما زال يطبّق سلوكًا أقدم في ثلاث نقاط
 3. بوابة مطابقة مع html5lib-tests (tree-construction) بعد تحديث توقعات select/plaintext إلى المواصفة الحالية.
 4. ربط المحرك بـ `apps/hello-html` (L2) ثم CSS/layout (L3/L4) — خارج هذا التقرير.
 5. توسيع الاختبار العشوائي ليشمل أوضاع frameset وبعد-body بقوالب مولَّدة، وإضافة اختبار طفرات (mutation) للمحلل.
+
+---
+
+## 9. تحديث المرحلة 4 (2026-12-03): template، المحتوى الأجنبي، تحليل الأجزاء، `noscript`
+
+### 9.1 ما نُفِّذ
+
+| المكوّن | التصنيف | الدليل |
+|---|---|---|
+| فضاءات الأسماء والسمات المُqualified | `IMPLEMENTED` | `dom.hpp` / `dom.cpp`: `Namespace`، `AttributeNamespace`، `prefix` / `ns` / `QualifiedName()`، و`Element::CloneNode` ينسخ الفضاء ومحتويات القالب |
+| محتويات template ومكدس أوضاع template | `IMPLEMENTED` | `parser.cpp` (21 وضعًا): `template_content()` / `EnsureTemplateContent()`، `DocumentFragment::host()`، إعادة توجيه الإدراج، `HasTemplateOnStack()`، `IsParsingTemplateContents()`، حدود scope مع `select` |
+| المحتوى الأجنبي (SVG / MathML) | `IMPLEMENTED` | adjusted current node، نقاط تكامل MathML النصية وHTML، تعديل أسماء الوسوم والسمات، `xlink` / `xml` / `xmlns`، self-closing، breakout، قواعد end tags الأجنبية |
+| تحليل الأجزاء (fragment parsing) | `IMPLEMENTED` | `ParseFragment(utf8, context, options)` → `FragmentParseResult`؛ حالة المُجزّئ حسب السياق، مؤشر form من أسلاف السياق، التبني في document السياق |
+| `<noscript>` مع تعطيل السكربت | `IMPLEMENTED` | `ParseOptions.scripting` (افتراضيًا `true`)، `Document::scripting_enabled()` |
+| أقسام CDATA في المُجزّئ | `IMPLEMENTED` | حالات `kCdataSection` / `kCdataSectionBracket` / `kCdataSectionEnd`، `MatchAsciiAt`، `TokenSink::IsAdjustedCurrentNodeForeign()`، `eof-in-cdata` |
+| التسلسل | `IMPLEMENTED` | أسماء سمات مُqualified، void / raw text لعناصر HTML فقط، محتويات template مكان الأبناء، `noscript` حسب علم السكربت |
+
+إصلاحات إضافية في هذه الجولة: `<form>` في "in table" عبر `IsParsingTemplateContents()`؛ `</html>` في "after body" داخل fragment؛ `</frameset>` في "in frameset"؛ `HasUnexpectedNodeBeforeBodyEnd()` لـ`</body>` و`</html>`؛ `</br>` و`</p>` في المحتوى الأجنبي عبر `PopOutOfForeignContent()`؛ وإدراج التعليقات في أوضاع الجدول داخل template عبر `AppropriatePlace` (كان يُسقطها في #2612).
+
+### 9.2 التحقق
+
+| البند | النتيجة |
+|---|---|
+| `python3 tools/uboot/uboot.py test engine_html_tests` | `PASS` — `checks=472 failed=0` (`phase4-html-engine-uboot-test.log`) |
+| الاختبار التفاضلي — العيّنة الثابتة (988 عيّنة × 46 وضعًا) | 41,400 مقارنة، **0 اختلاف**، 0 انهيار، 327 انحرافًا منسوبًا (`phase4-html-engine-difftest-corpus.log`) |
+| الاختبار التفاضلي — بذرة 1 (3000 عيّنة) | 163,530 مقارنة، **0 اختلاف**، 0 انهيار، 1,289 انحرافًا منسوبًا |
+| الاختبار التفاضلي — بذرة 20261203 (4000 عيّنة) | 202,860 مقارنة، **0 اختلاف**، 0 انهيار، 1,531 انحرافًا منسوبًا |
+| الاختبار التفاضلي — بذرة 424242 (6000 عيّنة) | 285,255 مقارنة، **0 اختلاف**، 0 انهيار، 2,185 انحرافًا منسوبًا |
+| ASan + UBSan + LSan على الاختبارات الذاتية | خروج 0، `checks=472 failed=0` (`phase4-html-engine-unit-tests-asan-ubsan.log`) |
+| ASan + UBSan + LSan على المفكّك (بذرة 9001، 2500 عيّنة) | 142,875 مقارنة، **0 اختلاف**، 0 انهيار، بلا بلاغات منقّح (`phase4-html-engine-difftest-asan-ubsan.log`) |
+| `bash tools/testing/run_gates.sh all` | `GATES_EXIT=0`: plain 11/11، ASan+UBSan+LSan 11/11، TSan 4/4، Python 31/23/20 (`phase4-gates-all.log`) |
+
+الأدلة الخام في [`docs/testing/evidence/2026-12-03/`](testing/evidence/2026-12-03/) بالاسم `phase4-*`.
+
+### 9.3 الانحرافات المرجعية (parse5@8.1.1)
+
+إضافةً إلى ما في القسم 6، تنسب الأداة الاختلافات إلى انحرافات parse5 التالية (كل واحد منها موثّق في `tools/engine/difftest_html.py`، ومغطى باختبارات ذاتية مشتقة من المواصفة وChromium):
+
+4. قاعدة form القديمة داخل template contents ("if there is a template element on the stack")؛ النص الحالي يقول "if the parser is not parsing template contents".
+5. `<![CDATA[` في تحليل الأجزاء بسياق أجنبي: parse5 لا يتعرّفه؛ المواصفة تعتمد adjusted current node.
+6. NULان متتاليان في تحليل الأجزاء بسياق أجنبي: parse5 يدمجهما في U+FFFD واحد.
+7. frameset-ok: parse5 يضبطه "not ok" لوسوم البداية الكتلية (address … ul)؛ المواصفة لا تضبطه، فيبقى `<frameset>` قادرًا على استبدال body.
+8. حدود table scope: parse5 تتوقف عند html وtable فقط؛ المواصفة وChromium تتوقفان أيضًا عند template (`TestParserTemplateTableScope`).
+
+### 9.4 الفجوات المتبقية بعد المرحلة 4
+
+- declarative shadow roots وtemplate `for` content patching.
+- streaming hooks وخطافات sanitizer وتنفيذ السكربت.
+- الترميز: المدخل UTF-8 فقط؛ لا كشف ترميز ولا `<meta charset>`.
+- DOM: بلا أحداث أو selectors أو `innerHTML`؛ وhello-html بلا عرض (L3/L4).

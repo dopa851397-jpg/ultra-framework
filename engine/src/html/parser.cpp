@@ -26,30 +26,6 @@ bool IsHeading(std::string_view name) {
   return IsOneOf(name, {"h1", "h2", "h3", "h4", "h5", "h6"});
 }
 
-// "Special" category (WHATWG HTML Standard §13.2.4.2) without the foreign
-// content entries, which this engine version does not support.
-bool IsSpecialElement(std::string_view name) {
-  return IsOneOf(name, {"address", "applet", "area", "article", "aside", "base", "basefont", "bgsound",
-                        "blockquote", "body", "br", "button", "caption", "center", "col", "colgroup",
-                        "dd", "details", "dir", "div", "dl", "dt", "embed", "fieldset", "figcaption",
-                        "figure", "footer", "form", "frame", "frameset", "h1", "h2", "h3", "h4", "h5",
-                        "h6", "head", "header", "hgroup", "hr", "html", "iframe", "img", "input",
-                        "keygen", "li", "link", "listing", "main", "marquee", "menu", "meta", "nav",
-                        "noembed", "noframes", "noscript", "object", "ol", "p", "param", "plaintext",
-                        "pre", "script", "search", "section", "select", "source", "style", "summary",
-                        "table", "tbody", "td", "template", "textarea", "tfoot", "th", "thead", "title",
-                        "tr", "track", "ul", "wbr", "xmp"});
-}
-
-bool IsScopeBoundary(std::string_view name) {
-  return IsOneOf(name, {"applet", "caption", "html", "table", "td", "th", "marquee", "object",
-                        "template"});
-}
-
-bool IsTableContext(std::string_view name) {
-  return IsOneOf(name, {"table", "tbody", "tfoot", "thead", "tr"});
-}
-
 // ASCII case-insensitive comparison: both sides are lowercased before comparing,
 // so the patterns may be written in their canonical mixed case.
 bool EqualsIgnoreCase(std::string_view value, std::string_view other) {
@@ -66,6 +42,254 @@ bool EqualsIgnoreCase(std::string_view value, std::string_view other) {
 bool StartsWithIgnoreCase(std::string_view value, std::string_view prefix) {
   return value.size() >= prefix.size() &&
          EqualsIgnoreCase(value.substr(0, prefix.size()), prefix);
+}
+
+// "Special" category (WHATWG HTML Standard §13.2.4.2): the HTML names plus the
+// MathML and SVG elements the standard lists.
+bool IsSpecialHtmlName(std::string_view name) {
+  return IsOneOf(name, {"address", "applet", "area", "article", "aside", "base", "basefont", "bgsound",
+                        "blockquote", "body", "br", "button", "caption", "center", "col", "colgroup",
+                        "dd", "details", "dir", "div", "dl", "dt", "embed", "fieldset", "figcaption",
+                        "figure", "footer", "form", "frame", "frameset", "h1", "h2", "h3", "h4", "h5",
+                        "h6", "head", "header", "hgroup", "hr", "html", "iframe", "img", "input",
+                        "keygen", "li", "link", "listing", "main", "marquee", "menu", "meta", "nav",
+                        "noembed", "noframes", "noscript", "object", "ol", "p", "param", "plaintext",
+                        "pre", "script", "search", "section", "select", "source", "style", "summary",
+                        "table", "tbody", "td", "template", "textarea", "tfoot", "th", "thead", "title",
+                        "tr", "track", "ul", "wbr", "xmp"});
+}
+
+bool IsHtmlElementNamed(const Element* element, std::string_view name) {
+  return element != nullptr && element->IsHtmlElement() && element->tag_name() == name;
+}
+
+bool IsHtmlElementOneOf(const Element* element, std::initializer_list<std::string_view> names) {
+  return element != nullptr && element->IsHtmlElement() && IsOneOf(element->tag_name(), names);
+}
+
+bool IsSpecialElement(const Element* element) {
+  if (element == nullptr) return false;
+  switch (element->namespace_uri()) {
+    case Namespace::kHtml:
+      return IsSpecialHtmlName(element->tag_name());
+    case Namespace::kMathML:
+      return IsOneOf(element->tag_name(), {"mi", "mo", "mn", "ms", "mtext", "annotation-xml"});
+    case Namespace::kSvg:
+      return IsOneOf(element->tag_name(), {"foreignObject", "desc", "title"});
+  }
+  return false;
+}
+
+// A node is a MathML text integration point if it is a MathML mi, mo, mn, ms
+// or mtext element (WHATWG HTML Standard §13.2.6 "tree construction dispatcher").
+bool IsMathmlTextIntegrationPoint(const Element* element) {
+  return element != nullptr && element->IsMathMlElement() &&
+         IsOneOf(element->tag_name(), {"mi", "mo", "mn", "ms", "mtext"});
+}
+
+// A node is an HTML integration point if it is a MathML annotation-xml element
+// whose encoding attribute is text/html or application/xhtml+xml, or an SVG
+// foreignObject, desc or title element.
+bool IsHtmlIntegrationPoint(const Element* element) {
+  if (element == nullptr) return false;
+  if (element->IsMathMlElement() && element->tag_name() == "annotation-xml") {
+    const std::string* encoding = element->GetAttribute("encoding");
+    return encoding != nullptr && (EqualsIgnoreCase(*encoding, "text/html") ||
+                                   EqualsIgnoreCase(*encoding, "application/xhtml+xml"));
+  }
+  return element->IsSvgElement() && IsOneOf(element->tag_name(), {"foreignObject", "desc", "title"});
+}
+
+// The element types that bound "has an element in scope" (HTML Standard
+// §13.2.4.2). Select is a boundary since the "in select" modes were removed.
+bool IsDefaultScopeBoundary(const Element* element) {
+  if (element == nullptr) return false;
+  switch (element->namespace_uri()) {
+    case Namespace::kHtml:
+      return IsOneOf(element->tag_name(), {"applet", "caption", "html", "table", "td", "th", "marquee",
+                                           "object", "select", "template"});
+    case Namespace::kMathML:
+      return IsOneOf(element->tag_name(), {"mi", "mo", "mn", "ms", "mtext", "annotation-xml"});
+    case Namespace::kSvg:
+      return IsOneOf(element->tag_name(), {"foreignObject", "desc", "title"});
+  }
+  return false;
+}
+
+bool IsTableContextName(std::string_view name) {
+  return IsOneOf(name, {"table", "tbody", "tfoot", "thead", "tr"});
+}
+
+bool IsTableContext(const Element* element) {
+  return element != nullptr && element->IsHtmlElement() && IsTableContextName(element->tag_name());
+}
+
+std::string ToAsciiLowerString(std::string_view value) {
+  std::string out(value);
+  for (char& c : out) c = static_cast<char>(ToAsciiLower(static_cast<unsigned char>(c)));
+  return out;
+}
+
+struct NameMapping {
+  std::string_view from;
+  std::string_view to;
+};
+
+// SVG element names whose canonical case differs from the lowercased token
+// (WHATWG HTML Standard §13.2.6.5, "any other start tag").
+constexpr NameMapping kSvgTagNames[] = {
+    {"altglyph", "altGlyph"},
+    {"altglyphdef", "altGlyphDef"},
+    {"altglyphitem", "altGlyphItem"},
+    {"animatecolor", "animateColor"},
+    {"animatemotion", "animateMotion"},
+    {"animatetransform", "animateTransform"},
+    {"clippath", "clipPath"},
+    {"feblend", "feBlend"},
+    {"fecolormatrix", "feColorMatrix"},
+    {"fecomponenttransfer", "feComponentTransfer"},
+    {"fecomposite", "feComposite"},
+    {"feconvolvematrix", "feConvolveMatrix"},
+    {"fediffuselighting", "feDiffuseLighting"},
+    {"fedisplacementmap", "feDisplacementMap"},
+    {"fedistantlight", "feDistantLight"},
+    {"fedropshadow", "feDropShadow"},
+    {"feflood", "feFlood"},
+    {"fefunca", "feFuncA"},
+    {"fefuncb", "feFuncB"},
+    {"fefuncg", "feFuncG"},
+    {"fefuncr", "feFuncR"},
+    {"fegaussianblur", "feGaussianBlur"},
+    {"feimage", "feImage"},
+    {"femerge", "feMerge"},
+    {"femergenode", "feMergeNode"},
+    {"femorphology", "feMorphology"},
+    {"feoffset", "feOffset"},
+    {"fepointlight", "fePointLight"},
+    {"fespecularlighting", "feSpecularLighting"},
+    {"fespotlight", "feSpotLight"},
+    {"fetile", "feTile"},
+    {"feturbulence", "feTurbulence"},
+    {"foreignobject", "foreignObject"},
+    {"glyphref", "glyphRef"},
+    {"lineargradient", "linearGradient"},
+    {"radialgradient", "radialGradient"},
+    {"textpath", "textPath"},
+};
+
+// SVG attribute names whose canonical case differs from the lowercased token
+// (WHATWG HTML Standard §13.2.6.5, "adjust SVG attributes").
+constexpr NameMapping kSvgAttributeNames[] = {
+    {"attributename", "attributeName"},
+    {"attributetype", "attributeType"},
+    {"basefrequency", "baseFrequency"},
+    {"baseprofile", "baseProfile"},
+    {"calcmode", "calcMode"},
+    {"clippathunits", "clipPathUnits"},
+    {"diffuseconstant", "diffuseConstant"},
+    {"edgemode", "edgeMode"},
+    {"filterunits", "filterUnits"},
+    {"glyphref", "glyphRef"},
+    {"gradienttransform", "gradientTransform"},
+    {"gradientunits", "gradientUnits"},
+    {"kernelmatrix", "kernelMatrix"},
+    {"kernelunitlength", "kernelUnitLength"},
+    {"keypoints", "keyPoints"},
+    {"keysplines", "keySplines"},
+    {"keytimes", "keyTimes"},
+    {"lengthadjust", "lengthAdjust"},
+    {"limitingconeangle", "limitingConeAngle"},
+    {"markerheight", "markerHeight"},
+    {"markerunits", "markerUnits"},
+    {"markerwidth", "markerWidth"},
+    {"maskcontentunits", "maskContentUnits"},
+    {"maskunits", "maskUnits"},
+    {"numoctaves", "numOctaves"},
+    {"pathlength", "pathLength"},
+    {"patterncontentunits", "patternContentUnits"},
+    {"patterntransform", "patternTransform"},
+    {"patternunits", "patternUnits"},
+    {"pointsatx", "pointsAtX"},
+    {"pointsaty", "pointsAtY"},
+    {"pointsatz", "pointsAtZ"},
+    {"preservealpha", "preserveAlpha"},
+    {"preserveaspectratio", "preserveAspectRatio"},
+    {"primitiveunits", "primitiveUnits"},
+    {"refx", "refX"},
+    {"refy", "refY"},
+    {"repeatcount", "repeatCount"},
+    {"repeatdur", "repeatDur"},
+    {"requiredextensions", "requiredExtensions"},
+    {"requiredfeatures", "requiredFeatures"},
+    {"specularconstant", "specularConstant"},
+    {"specularexponent", "specularExponent"},
+    {"spreadmethod", "spreadMethod"},
+    {"startoffset", "startOffset"},
+    {"stddeviation", "stdDeviation"},
+    {"stitchtiles", "stitchTiles"},
+    {"surfacescale", "surfaceScale"},
+    {"systemlanguage", "systemLanguage"},
+    {"tablevalues", "tableValues"},
+    {"targetx", "targetX"},
+    {"targety", "targetY"},
+    {"textlength", "textLength"},
+    {"viewbox", "viewBox"},
+    {"viewtarget", "viewTarget"},
+    {"xchannelselector", "xChannelSelector"},
+    {"ychannelselector", "yChannelSelector"},
+    {"zoomandpan", "zoomAndPan"},
+};
+
+void AdjustSvgTagName(Token* token) {
+  for (const NameMapping& mapping : kSvgTagNames) {
+    if (token->name == mapping.from) {
+      token->name = std::string(mapping.to);
+      return;
+    }
+  }
+}
+
+void AdjustSvgAttributes(Token* token) {
+  for (Attribute& attribute : token->attributes) {
+    for (const NameMapping& mapping : kSvgAttributeNames) {
+      if (attribute.name == mapping.from) {
+        attribute.name = std::string(mapping.to);
+        break;
+      }
+    }
+  }
+}
+
+void AdjustMathmlAttributes(Token* token) {
+  for (Attribute& attribute : token->attributes) {
+    if (attribute.name == "definitionurl") attribute.name = "definitionURL";
+  }
+}
+
+// "Adjust foreign attributes": xlink:*, xml:*, xmlns and xmlns:xlink become
+// namespaced attributes (WHATWG HTML Standard §13.2.6.5).
+void AdjustForeignAttributes(Token* token) {
+  for (Attribute& attribute : token->attributes) {
+    if (attribute.name == "xlink:actuate" || attribute.name == "xlink:arcrole" ||
+        attribute.name == "xlink:href" || attribute.name == "xlink:role" ||
+        attribute.name == "xlink:show" || attribute.name == "xlink:title" ||
+        attribute.name == "xlink:type") {
+      attribute.prefix = "xlink";
+      attribute.name = attribute.name.substr(6);
+      attribute.ns = AttributeNamespace::kXLink;
+    } else if (attribute.name == "xml:lang" || attribute.name == "xml:space") {
+      attribute.prefix = "xml";
+      attribute.name = attribute.name.substr(4);
+      attribute.ns = AttributeNamespace::kXml;
+    } else if (attribute.name == "xmlns") {
+      attribute.prefix.clear();
+      attribute.ns = AttributeNamespace::kXmlns;
+    } else if (attribute.name == "xmlns:xlink") {
+      attribute.prefix = "xmlns";
+      attribute.name = "xlink";
+      attribute.ns = AttributeNamespace::kXmlns;
+    }
+  }
 }
 
 // Document mode for a DOCTYPE token (WHATWG HTML Standard, "initial" insertion
@@ -192,6 +416,7 @@ enum class Mode : std::uint8_t {
   kBeforeHtml,
   kBeforeHead,
   kInHead,
+  kInHeadNoscript,
   kAfterHead,
   kInBody,
   kText,
@@ -202,6 +427,7 @@ enum class Mode : std::uint8_t {
   kInTableBody,
   kInRow,
   kInCell,
+  kInTemplate,
   kAfterBody,
   kInFrameset,
   kAfterFrameset,
@@ -209,7 +435,7 @@ enum class Mode : std::uint8_t {
   kAfterAfterFrameset,
 };
 
-enum class Scope : std::uint8_t { kDefault, kButton, kListItem, kTable, kSelect };
+enum class Scope : std::uint8_t { kDefault, kButton, kListItem, kTable };
 
 struct InsertionLocation {
   Node* parent = nullptr;
@@ -222,6 +448,7 @@ class TreeBuilder final : public TokenSink {
 
   ParseResult Parse(std::string_view utf8) {
     document_ = std::make_unique<Document>();
+    document_->set_scripting_enabled(options_.scripting);
     Tokenizer tokenizer(utf8, *this);
     tokenizer_ = &tokenizer;
     tokenizer.Run();
@@ -229,6 +456,65 @@ class TreeBuilder final : public TokenSink {
     tokenizer_ = nullptr;
     ParseResult result;
     result.document = std::move(document_);
+    result.errors = std::move(errors_);
+    return result;
+  }
+
+  // HTML fragment parsing algorithm (WHATWG HTML Standard §13.2.7.3).
+  FragmentParseResult ParseFragment(std::string_view utf8, const Element& context) {
+    document_ = std::make_unique<Document>();
+    document_->set_scripting_enabled(options_.scripting);
+    const Document* context_document = context.owner_document();
+    if (context_document != nullptr) document_->set_quirks_mode(context_document->quirks_mode());
+    fragment_context_ = &context;
+    fragment_ = std::make_unique<DocumentFragment>();
+
+    // The stack starts with a single html element; every insertion into it is
+    // redirected to the fragment (insertion target redirection map).
+    auto root = std::make_unique<Element>("html");
+    root_element_ = root.get();
+    document_->AppendChild(std::move(root));
+    open_.push_back(root_element_);
+
+    // "Set the state of parser's tokenization stage as follows, switching on
+    // contextElement": only HTML elements select a text state, so an SVG title
+    // or script context leaves the tokenizer in the data state.
+    TokenizerState state = TokenizerState::kData;
+    const std::string& name = context.tag_name();
+    if (context.IsHtmlElement()) {
+      if (name == "title" || name == "textarea") {
+        state = TokenizerState::kRCDATA;
+      } else if (IsOneOf(name, {"style", "xmp", "iframe", "noembed", "noframes"})) {
+        state = TokenizerState::kRAWTEXT;
+      } else if (name == "script") {
+        state = TokenizerState::kScriptData;
+      } else if (name == "noscript") {
+        state = options_.scripting ? TokenizerState::kRAWTEXT : TokenizerState::kData;
+      } else if (name == "plaintext") {
+        state = TokenizerState::kPlaintext;
+      }
+    }
+
+    if (IsHtmlElementNamed(&context, "template")) template_modes_.push_back(Mode::kInTemplate);
+    ResetInsertionMode();
+    for (const Node* node = &context; node != nullptr; node = node->parent()) {
+      if (node->type() == NodeType::kElement && IsHtmlElementNamed(static_cast<const Element*>(node), "form")) {
+        form_ = const_cast<Element*>(static_cast<const Element*>(node));
+        break;
+      }
+    }
+
+    Tokenizer tokenizer(utf8, *this);
+    tokenizer_ = &tokenizer;
+    if (state != TokenizerState::kData) tokenizer.SetState(state);
+    tokenizer.Run();
+    errors_.insert(errors_.end(), tokenizer.errors().begin(), tokenizer.errors().end());
+    tokenizer_ = nullptr;
+
+    // Adopt the fragment into the context element's node document.
+    fragment_->AdoptInto(context.owner_document());
+    FragmentParseResult result;
+    result.fragment = std::move(fragment_);
     result.errors = std::move(errors_);
     return result;
   }
@@ -248,19 +534,66 @@ class TreeBuilder final : public TokenSink {
     Dispatch(token);
   }
 
+  // CDATA sections are recognized only when the adjusted current node is not
+  // an element in the HTML namespace.
+  bool IsAdjustedCurrentNodeForeign() const override {
+    const Element* node = AdjustedCurrentNode();
+    return node != nullptr && !node->IsHtmlElement();
+  }
+
   void Dispatch(const Token& token) {
+    bool force_html = false;
     for (int guard = 0; guard < 32; ++guard) {
-      if (Handle(token)) return;
+      const bool handled = force_html ? HandleHtml(token) : Handle(token);
+      if (handled) return;
+      // A handler that returned false asks for the token to be reprocessed.
+      // The foreign content rules can additionally require the HTML rules for
+      // that reprocessing even when the dispatcher would choose foreign again.
+      force_html = force_html_next_;
+      force_html_next_ = false;
     }
     Error("tree-construction-reprocessing-limit");
   }
 
+  // Tree construction dispatcher (WHATWG HTML Standard §13.2.6).
   bool Handle(const Token& token) {
+    if (UsesHtmlRules(token)) return HandleHtml(token);
+    return HandleForeign(token);
+  }
+
+  bool UsesHtmlRules(const Token& token) const {
+    if (open_.empty()) return true;
+    const Element* node = AdjustedCurrentNode();
+    if (node == nullptr || node->IsHtmlElement()) return true;
+    if (token.type == TokenType::kEndOfFile) return true;
+    const bool start_tag = token.type == TokenType::kStartTag;
+    const bool character = token.type == TokenType::kCharacter;
+    if (IsMathmlTextIntegrationPoint(node)) {
+      if (start_tag && token.name != "mglyph" && token.name != "malignmark") return true;
+      if (character) return true;
+    }
+    if (start_tag && token.name == "svg" && node->IsMathMlElement() &&
+        node->tag_name() == "annotation-xml") {
+      return true;
+    }
+    if (IsHtmlIntegrationPoint(node) && (start_tag || character)) return true;
+    return false;
+  }
+
+  // The adjusted current node is the fragment context element when the stack
+  // holds exactly one element, otherwise the current node.
+  const Element* AdjustedCurrentNode() const {
+    if (fragment_context_ != nullptr && open_.size() == 1) return fragment_context_;
+    return CurrentNode();
+  }
+
+  bool HandleHtml(const Token& token) {
     switch (mode_) {
       case Mode::kInitial: return HandleInitial(token);
       case Mode::kBeforeHtml: return HandleBeforeHtml(token);
       case Mode::kBeforeHead: return HandleBeforeHead(token);
       case Mode::kInHead: return HandleInHead(token);
+      case Mode::kInHeadNoscript: return HandleInHeadNoscript(token);
       case Mode::kAfterHead: return HandleAfterHead(token);
       case Mode::kInBody: return HandleInBody(token);
       case Mode::kText: return HandleText(token);
@@ -271,6 +604,7 @@ class TreeBuilder final : public TokenSink {
       case Mode::kInTableBody: return HandleInTableBody(token);
       case Mode::kInRow: return HandleInRow(token);
       case Mode::kInCell: return HandleInCell(token);
+      case Mode::kInTemplate: return HandleInTemplate(token);
       case Mode::kAfterBody: return HandleAfterBody(token);
       case Mode::kInFrameset: return HandleInFrameset(token);
       case Mode::kAfterFrameset: return HandleAfterFrameset(token);
@@ -278,6 +612,119 @@ class TreeBuilder final : public TokenSink {
       case Mode::kAfterAfterFrameset: return HandleAfterAfterFrameset(token);
     }
     return true;
+  }
+
+  // The rules for parsing tokens in foreign content (WHATWG HTML Standard
+  // §13.2.6.5). They are not an insertion mode: mode_ is left unchanged.
+  bool HandleForeign(const Token& token) {
+    switch (token.type) {
+      case TokenType::kCharacter:
+        if (IsNullCharacterToken(token)) {
+          Error("unexpected-null-character");
+          InsertCharacter("\xEF\xBF\xBD");  // U+FFFD REPLACEMENT CHARACTER
+          return true;
+        }
+        InsertCharacter(token.data);
+        if (!IsWhitespaceCharacterToken(token)) frameset_ok_ = false;
+        return true;
+      case TokenType::kComment:
+        InsertComment(token);
+        return true;
+      case TokenType::kDoctype:
+        Error("unexpected-doctype");
+        return true;
+      case TokenType::kStartTag:
+        return HandleForeignStartTag(token);
+      case TokenType::kEndTag:
+        return HandleForeignEndTag(token);
+      case TokenType::kEndOfFile:
+        return HandleHtml(token);  // the dispatcher never sends EOF here
+    }
+    return true;
+  }
+
+  bool HandleForeignStartTag(const Token& token) {
+    const std::string& name = token.name;
+    const bool font_with_legacy_attributes =
+        name == "font" && (FindAttribute(token, "color") != nullptr ||
+                           FindAttribute(token, "face") != nullptr ||
+                           FindAttribute(token, "size") != nullptr);
+    if (IsOneOf(name, {"b", "big", "blockquote", "body", "br", "center", "code", "dd", "div", "dl",
+                       "dt", "em", "embed", "h1", "h2", "h3", "h4", "h5", "h6", "head", "hr", "i",
+                       "img", "li", "listing", "menu", "meta", "nobr", "ol", "p", "pre", "ruby", "s",
+                       "small", "span", "strong", "strike", "sub", "sup", "table", "tt", "u", "ul",
+                       "var"}) ||
+        font_with_legacy_attributes) {
+      Error("unexpected-start-tag-in-foreign-content");
+      PopOutOfForeignContent();
+      force_html_next_ = true;
+      return false;  // reprocess with the rules for the current insertion mode
+    }
+
+    Token adjusted = token;
+    const Element* node = AdjustedCurrentNode();
+    const Namespace ns = node->namespace_uri();
+    if (ns == Namespace::kMathML) AdjustMathmlAttributes(&adjusted);
+    if (ns == Namespace::kSvg) {
+      AdjustSvgTagName(&adjusted);
+      AdjustSvgAttributes(&adjusted);
+    }
+    AdjustForeignAttributes(&adjusted);
+    Element* element = InsertForeignElement(adjusted, ns);
+    if (adjusted.self_closing) {
+      // Self-closing is acknowledged in foreign content: the element is popped.
+      if (adjusted.name == "script" && element != nullptr && element->IsSvgElement()) {
+        PopCurrent();
+      } else {
+        PopCurrent();
+      }
+    }
+    return true;
+  }
+
+  bool HandleForeignEndTag(const Token& token) {
+    if (token.name == "br" || token.name == "p") {
+      // Like the breakout start tags: pop out of foreign content, then process
+      // the end tag with the rules for the current insertion mode ("in body"
+      // turns </br> and </p> into the matching start tag).
+      Error("unexpected-end-tag-in-foreign-content");
+      PopOutOfForeignContent();
+      force_html_next_ = true;
+      return false;
+    }
+    if (token.name == "script" && CurrentNode() != nullptr && CurrentNode()->IsSvgElement() &&
+        CurrentNode()->tag_name() == "script") {
+      PopCurrent();
+      return true;
+    }
+    Element* node = CurrentNode();
+    if (node == nullptr) return true;
+    if (ToAsciiLowerString(node->tag_name()) != token.name) Error("unexpected-end-tag-in-foreign-content");
+    for (;;) {
+      if (node == open_.front()) return true;  // topmost element (fragment case)
+      if (ToAsciiLowerString(node->tag_name()) == token.name) {
+        while (open_.size() > 1) {
+          Element* popped = open_.back();
+          open_.pop_back();
+          if (popped == node) break;
+        }
+        return true;
+      }
+      const int index = IndexInStack(node);
+      if (index <= 0) return true;
+      node = open_[static_cast<std::size_t>(index) - 1];
+      if (!node->IsHtmlElement()) continue;
+      force_html_next_ = true;
+      return false;  // process with the rules for the current insertion mode
+    }
+  }
+
+  // Pops until the current node is an HTML element or an integration point.
+  void PopOutOfForeignContent() {
+    while (CurrentNode() != nullptr && !CurrentNode()->IsHtmlElement() &&
+           !IsMathmlTextIntegrationPoint(CurrentNode()) && !IsHtmlIntegrationPoint(CurrentNode())) {
+      open_.pop_back();
+    }
   }
 
   // ------------------------------------------------------------------ modes
@@ -290,7 +737,7 @@ class TreeBuilder final : public TokenSink {
         mode_ = Mode::kBeforeHtml;
         return true;
       case TokenType::kComment:
-        InsertComment(document_.get(), token);
+        InsertCommentAt(document_.get(), token);
         return true;
       case TokenType::kCharacter:
         if (IsWhitespaceCharacterToken(token)) return true;
@@ -310,7 +757,7 @@ class TreeBuilder final : public TokenSink {
         Error("unexpected-doctype");
         return true;
       case TokenType::kComment:
-        InsertComment(document_.get(), token);
+        InsertCommentAt(document_.get(), token);
         return true;
       case TokenType::kCharacter:
         if (IsWhitespaceCharacterToken(token)) return true;
@@ -346,7 +793,7 @@ class TreeBuilder final : public TokenSink {
         if (IsWhitespaceCharacterToken(token)) return true;
         break;
       case TokenType::kComment:
-        InsertComment(CurrentNode(), token);
+        InsertCommentAt(CurrentNode(), token);
         return true;
       case TokenType::kDoctype:
         Error("unexpected-doctype");
@@ -380,11 +827,14 @@ class TreeBuilder final : public TokenSink {
         }
         break;
       case TokenType::kComment:
-        InsertComment(CurrentNode(), token);
+        InsertComment(token);
         return true;
       case TokenType::kDoctype:
         Error("unexpected-doctype");
         return true;
+      case TokenType::kEndOfFile:
+        if (IsHtmlElementNamed(CurrentNode(), "template")) return HandleInTemplate(token);
+        break;  // "anything else": pop the head element and reprocess
       case TokenType::kStartTag: {
         const std::string& name = token.name;
         if (name == "html") return HandleInBody(token);
@@ -401,16 +851,23 @@ class TreeBuilder final : public TokenSink {
           SwitchToText(TokenizerState::kRCDATA, mode_);
           return true;
         }
-        if (name == "style" || name == "noscript" || name == "noframes") {
+        if (name == "noscript") {
+          if (options_.scripting) {
+            InsertHtmlElement(token);
+            SwitchToText(TokenizerState::kRAWTEXT, mode_);
+          } else {
+            InsertHtmlElement(token);
+            mode_ = Mode::kInHeadNoscript;
+          }
+          return true;
+        }
+        if (name == "style" || name == "noframes") {
           InsertHtmlElement(token);
           SwitchToText(TokenizerState::kRAWTEXT, mode_);
           return true;
         }
         if (name == "template") {
-          // Template contents and the "in template" insertion mode are not
-          // implemented yet: keep the element on the stack as an ordinary one
-          // instead of treating the start tag as "anything else".
-          InsertHtmlElement(token);
+          InsertTemplateElement(token);
           return true;
         }
         if (name == "script") {
@@ -426,6 +883,7 @@ class TreeBuilder final : public TokenSink {
           mode_ = Mode::kAfterHead;
           return true;
         }
+        if (token.name == "template") return HandleTemplateEndTag();
         if (IsOneOf(token.name, {"body", "html", "br"})) break;  // "anything else" below
         Error("unexpected-end-tag");
         return true;
@@ -437,6 +895,144 @@ class TreeBuilder final : public TokenSink {
     return false;  // reprocess
   }
 
+  // "in head noscript" (scripting disabled).
+  bool HandleInHeadNoscript(const Token& token) {
+    switch (token.type) {
+      case TokenType::kDoctype:
+        Error("unexpected-doctype");
+        return true;
+      case TokenType::kStartTag: {
+        const std::string& name = token.name;
+        if (name == "html") return HandleInBody(token);
+        if (IsOneOf(name, {"basefont", "bgsound", "link", "meta", "noframes", "style"})) {
+          return HandleInHead(token);
+        }
+        if (name == "head" || name == "noscript") {
+          Error("unexpected-start-tag");
+          return true;
+        }
+        break;  // anything else
+      }
+      case TokenType::kEndTag:
+        if (token.name == "noscript") {
+          PopCurrent();  // the noscript element; the new current node is head
+          mode_ = Mode::kInHead;
+          return true;
+        }
+        if (token.name == "br") break;  // anything else
+        Error("unexpected-end-tag");
+        return true;
+      case TokenType::kCharacter:
+        if (IsWhitespaceCharacterToken(token)) return HandleInHead(token);
+        break;
+      case TokenType::kComment:
+        return HandleInHead(token);
+      default:
+        break;
+    }
+    Error("unexpected-token-in-head-noscript");
+    PopCurrent();  // the noscript element
+    mode_ = Mode::kInHead;
+    return false;  // reprocess
+  }
+
+  // A template start tag: marker, frameset-ok "not ok", "in template" mode and
+  // the template element with its contents (WHATWG HTML Standard §13.2.6.4.4).
+  void InsertTemplateElement(const Token& token) {
+    PushMarker();
+    frameset_ok_ = false;
+    mode_ = Mode::kInTemplate;
+    template_modes_.push_back(Mode::kInTemplate);
+    // The insertion location is computed before the template is pushed.
+    const InsertionLocation location = AdjustedLocation(AppropriatePlace(nullptr));
+    std::unique_ptr<Element> element = CreateElement(token);
+    Element* raw = element.get();
+    raw->EnsureTemplateContent();
+    InsertNodeAt(location, std::move(element));
+    open_.push_back(raw);
+  }
+
+  // A template end tag ("in head" rules). Returns true when handled.
+  bool HandleTemplateEndTag() {
+    if (!HasTemplateOnStack()) {
+      Error("unexpected-end-tag");
+      return true;
+    }
+    GenerateAllImpliedEndTagsThoroughly();
+    if (!IsHtmlElementNamed(CurrentNode(), "template")) Error("unexpected-end-tag");
+    while (open_.size() > 1) {
+      Element* popped = open_.back();
+      open_.pop_back();
+      if (IsHtmlElementNamed(popped, "template")) break;
+    }
+    ClearFormattingToLastMarker();
+    if (!template_modes_.empty()) template_modes_.pop_back();
+    ResetInsertionMode();
+    return true;
+  }
+
+  bool HasTemplateOnStack() const {
+    for (const Element* element : open_) {
+      if (IsHtmlElementNamed(element, "template")) return true;
+    }
+    return false;
+  }
+
+  // "An HTML parser is parsing template contents if there is a template
+  // element on the stack of open elements, or the parser's fragment context
+  // element is a template element."
+  bool IsParsingTemplateContents() const {
+    return HasTemplateOnStack() || IsHtmlElementNamed(fragment_context_, "template");
+  }
+
+  // "in template" insertion mode (WHATWG HTML Standard §13.2.6.4.18).
+  bool HandleInTemplate(const Token& token) {
+    switch (token.type) {
+      case TokenType::kCharacter:
+      case TokenType::kComment:
+      case TokenType::kDoctype:
+        return HandleInBody(token);
+      case TokenType::kStartTag: {
+        const std::string& name = token.name;
+        if (IsOneOf(name, {"base", "basefont", "bgsound", "link", "meta", "noframes", "script",
+                           "style", "template", "title"})) {
+          return HandleInHead(token);
+        }
+        Mode next = Mode::kInBody;
+        if (IsOneOf(name, {"caption", "colgroup", "tbody", "tfoot", "thead"})) {
+          next = Mode::kInTable;
+        } else if (name == "col") {
+          next = Mode::kInColumnGroup;
+        } else if (name == "tr") {
+          next = Mode::kInTableBody;
+        } else if (name == "td" || name == "th") {
+          next = Mode::kInRow;
+        }
+        if (!template_modes_.empty()) template_modes_.pop_back();
+        template_modes_.push_back(next);
+        mode_ = next;
+        return false;  // reprocess
+      }
+      case TokenType::kEndTag:
+        if (token.name == "template") return HandleInHead(token);
+        Error("unexpected-end-tag");
+        return true;
+      case TokenType::kEndOfFile:
+        if (!HasTemplateOnStack()) return true;  // stop parsing (fragment case)
+        Error("eof-in-template");
+        while (open_.size() > 1) {
+          Element* popped = open_.back();
+          open_.pop_back();
+          if (IsHtmlElementNamed(popped, "template")) break;
+        }
+        ClearFormattingToLastMarker();
+        if (!template_modes_.empty()) template_modes_.pop_back();
+        ResetInsertionMode();
+        return false;  // reprocess
+    }
+    return true;
+  }
+
   bool HandleAfterHead(const Token& token) {
     switch (token.type) {
       case TokenType::kCharacter:
@@ -446,7 +1042,7 @@ class TreeBuilder final : public TokenSink {
         }
         break;
       case TokenType::kComment:
-        InsertComment(CurrentNode(), token);
+        InsertCommentAt(CurrentNode(), token);
         return true;
       case TokenType::kDoctype:
         Error("unexpected-doctype");
@@ -513,12 +1109,13 @@ class TreeBuilder final : public TokenSink {
         frameset_ok_ = false;
         return true;
       case TokenType::kComment:
-        InsertComment(CurrentNode(), token);
+        InsertComment(token);
         return true;
       case TokenType::kDoctype:
         Error("unexpected-doctype");
         return true;
       case TokenType::kEndOfFile:
+        if (!template_modes_.empty()) return HandleInTemplate(token);
         return true;  // stop
       case TokenType::kStartTag:
         return HandleInBodyStartTag(token);
@@ -532,6 +1129,7 @@ class TreeBuilder final : public TokenSink {
     const std::string& name = token.name;
     if (name == "html") {
       Error("unexpected-start-tag");
+      if (HasTemplateOnStack()) return true;
       if (!open_.empty()) MergeAttributes(open_.front(), token);
       return true;
     }
@@ -541,15 +1139,16 @@ class TreeBuilder final : public TokenSink {
     }
     if (name == "body") {
       Error("unexpected-start-tag");
-      if (open_.size() >= 2 && open_[1]->tag_name() == "body") {
-        MergeAttributes(open_[1], token);
-        frameset_ok_ = false;
+      if (open_.size() < 2 || !IsHtmlElementNamed(open_[1], "body") || HasTemplateOnStack()) {
+        return true;
       }
+      MergeAttributes(open_[1], token);
+      frameset_ok_ = false;
       return true;
     }
     if (name == "frameset") {
       Error("unexpected-start-tag");
-      if (open_.size() < 2 || open_[1]->tag_name() != "body" || !frameset_ok_) return true;
+      if (open_.size() < 2 || !IsHtmlElementNamed(open_[1], "body") || !frameset_ok_) return true;
       // The body element leaves the tree, everything above html leaves the stack.
       if (open_[1]->parent() != nullptr) static_cast<void>(open_[1]->Detach());
       open_.resize(1);
@@ -568,7 +1167,8 @@ class TreeBuilder final : public TokenSink {
     }
     if (IsHeading(name)) {
       if (HasInScope("p", Scope::kButton)) ClosePElement();
-      if (IsHeading(CurrentNode()->tag_name())) {
+      if (CurrentNode() != nullptr && CurrentNode()->IsHtmlElement() &&
+          IsHeading(CurrentNode()->tag_name())) {
         Error("unexpected-start-tag");
         PopCurrent();
       }
@@ -583,12 +1183,14 @@ class TreeBuilder final : public TokenSink {
       return true;
     }
     if (name == "form") {
-      if (form_ != nullptr) {
+      const bool in_template = IsParsingTemplateContents();
+      if (form_ != nullptr && !in_template) {
         Error("unexpected-start-tag");
         return true;
       }
       if (HasInScope("p", Scope::kButton)) ClosePElement();
-      form_ = InsertHtmlElement(token);
+      Element* element = InsertHtmlElement(token);
+      if (!in_template) form_ = element;
       return true;
     }
     if (name == "li" || name == "dd" || name == "dt") {
@@ -596,13 +1198,18 @@ class TreeBuilder final : public TokenSink {
       // "li" closes an open "li"; "dd" and "dt" close an open "dd" or "dt".
       const bool closes_dd_dt = name == "dd" || name == "dt";
       for (std::size_t i = open_.size(); i-- > 1;) {
-        const std::string& node = open_[i]->tag_name();
-        if (node == name || (closes_dd_dt && (node == "dd" || node == "dt"))) {
-          GenerateImpliedEndTags(node);
-          PopUntilPopped(node);
-          break;
+        const Element* node = open_[i];
+        if (node->IsHtmlElement()) {
+          const std::string& node_name = node->tag_name();
+          if (node_name == name || (closes_dd_dt && (node_name == "dd" || node_name == "dt"))) {
+            GenerateImpliedEndTags(node_name);
+            PopUntilPopped(node_name);
+            break;
+          }
+          if (IsSpecialHtmlName(node_name) && !IsOneOf(node_name, {"address", "div", "p"})) break;
+        } else if (IsSpecialElement(node)) {
+          break;  // special foreign element (MathML mi/mo/mn/ms/mtext/annotation-xml, SVG ...)
         }
-        if (IsSpecialElement(node) && !IsOneOf(node, {"address", "div", "p"})) break;
       }
       if (HasInScope("p", Scope::kButton)) ClosePElement();
       InsertHtmlElement(token);
@@ -690,6 +1297,10 @@ class TreeBuilder final : public TokenSink {
       return true;
     }
     if (name == "input") {
+      if (IsHtmlElementNamed(fragment_context_, "select")) {
+        Error("unexpected-start-tag");
+        return true;
+      }
       if (HasInScope("select", Scope::kDefault)) {
         Error("unexpected-start-tag");
         PopUntilPopped("select");
@@ -706,7 +1317,12 @@ class TreeBuilder final : public TokenSink {
     }
     if (name == "hr") {
       if (HasInScope("p", Scope::kButton)) ClosePElement();
-      if (HasInScope("select", Scope::kDefault)) GenerateImpliedEndTags("");
+      if (HasInScope("select", Scope::kDefault)) {
+        GenerateImpliedEndTags("");
+        if (HasInScope("option", Scope::kDefault) || HasInScope("optgroup", Scope::kDefault)) {
+          Error("unexpected-start-tag");
+        }
+      }
       InsertAndPop(token);
       frameset_ok_ = false;
       return true;
@@ -732,13 +1348,17 @@ class TreeBuilder final : public TokenSink {
       SwitchToText(TokenizerState::kRAWTEXT, mode_);
       return true;
     }
-    if (name == "iframe" || name == "noembed" || name == "noscript") {
+    if (name == "iframe" || name == "noembed" || (name == "noscript" && options_.scripting)) {
       if (name == "iframe") frameset_ok_ = false;  // not for noembed / noscript
       InsertHtmlElement(token);
       SwitchToText(TokenizerState::kRAWTEXT, mode_);
       return true;
     }
     if (name == "select") {
+      if (IsHtmlElementNamed(fragment_context_, "select")) {
+        Error("unexpected-start-tag");
+        return true;
+      }
       if (HasInScope("select", Scope::kDefault)) {
         // A nested select closes the open one (like a </select> end tag).
         Error("unexpected-start-tag");
@@ -753,11 +1373,24 @@ class TreeBuilder final : public TokenSink {
     if (name == "option" || name == "optgroup") {
       if (HasInScope("select", Scope::kDefault)) {
         GenerateImpliedEndTags(name == "option" ? "optgroup" : "");
-      } else if (CurrentNode()->tag_name() == "option") {
+      } else if (IsHtmlElementNamed(CurrentNode(), "option")) {
         PopCurrent();
       }
       ReconstructActiveFormatting();
       InsertHtmlElement(token);
+      return true;
+    }
+    if (name == "math" || name == "svg") {
+      ReconstructActiveFormatting();
+      Token adjusted = token;
+      if (name == "math") {
+        AdjustMathmlAttributes(&adjusted);
+      } else {
+        AdjustSvgAttributes(&adjusted);
+      }
+      AdjustForeignAttributes(&adjusted);
+      InsertForeignElement(adjusted, name == "math" ? Namespace::kMathML : Namespace::kSvg);
+      if (adjusted.self_closing) PopCurrent();
       return true;
     }
     if (IsOneOf(name, {"caption", "col", "colgroup", "frame", "head", "tbody", "td", "tfoot", "th",
@@ -773,15 +1406,13 @@ class TreeBuilder final : public TokenSink {
 
   bool HandleInBodyEndTag(const Token& token) {
     const std::string& name = token.name;
-    if (name == "template") {
-      Error("unexpected-end-tag");
-      return true;
-    }
+    if (name == "template") return HandleInHead(token);
     if (name == "body") {
       if (!HasInScope("body", Scope::kDefault)) {
         Error("unexpected-end-tag");
         return true;
       }
+      if (HasUnexpectedNodeBeforeBodyEnd()) Error("unexpected-node-before-body-end");
       mode_ = Mode::kAfterBody;
       return true;
     }
@@ -790,6 +1421,7 @@ class TreeBuilder final : public TokenSink {
         Error("unexpected-end-tag");
         return true;
       }
+      if (HasUnexpectedNodeBeforeBodyEnd()) Error("unexpected-node-before-body-end");
       mode_ = Mode::kAfterBody;
       return false;  // reprocess
     }
@@ -806,15 +1438,25 @@ class TreeBuilder final : public TokenSink {
       return true;
     }
     if (name == "form") {
-      Element* node = form_;
-      form_ = nullptr;
-      if (node == nullptr || !HasNodeInScope(node, Scope::kDefault)) {
+      if (!IsParsingTemplateContents()) {
+        Element* node = form_;
+        form_ = nullptr;
+        if (node == nullptr || !HasNodeInScope(node, Scope::kDefault)) {
+          Error("unexpected-end-tag");
+          return true;
+        }
+        GenerateImpliedEndTags("");
+        if (CurrentNode() != node) Error("unexpected-end-tag");
+        RemoveFromStack(node);
+        return true;
+      }
+      if (!HasInScope("form", Scope::kDefault)) {
         Error("unexpected-end-tag");
         return true;
       }
       GenerateImpliedEndTags("");
-      if (CurrentNode() != node) Error("unexpected-end-tag");
-      RemoveFromStack(node);
+      if (!IsHtmlElementNamed(CurrentNode(), "form")) Error("unexpected-end-tag");
+      PopUntilPopped("form");
       return true;
     }
     if (name == "p") {
@@ -851,7 +1493,8 @@ class TreeBuilder final : public TokenSink {
       }
       GenerateImpliedEndTags("");
       while (open_.size() > 1) {
-        const bool heading = IsHeading(open_.back()->tag_name());
+        const bool heading =
+            open_.back()->IsHtmlElement() && IsHeading(open_.back()->tag_name());
         open_.pop_back();
         if (heading) break;
       }
@@ -915,7 +1558,7 @@ class TreeBuilder final : public TokenSink {
         }
         break;  // foster parenting below
       case TokenType::kComment:
-        InsertComment(CurrentNode(), token);
+        InsertCommentAt(CurrentNode(), token);
         return true;
       case TokenType::kDoctype:
         Error("unexpected-doctype");
@@ -977,9 +1620,12 @@ class TreeBuilder final : public TokenSink {
         }
         if (name == "form") {
           Error("unexpected-start-tag");
-          if (form_ != nullptr) return true;
+          // "If the form element pointer is not null, and the parser is not
+          // parsing template contents, then ignore the token."
+          const bool parsing_template = IsParsingTemplateContents();
+          if (form_ != nullptr && !parsing_template) return true;
           if (Element* element = InsertHtmlElement(token)) {
-            form_ = element;
+            if (!parsing_template) form_ = element;
             open_.pop_back();
           }
           return true;
@@ -1102,7 +1748,7 @@ class TreeBuilder final : public TokenSink {
         }
         break;
       case TokenType::kComment:
-        InsertComment(CurrentNode(), token);
+        InsertCommentAt(CurrentNode(), token);
         return true;
       case TokenType::kDoctype:
         Error("unexpected-doctype");
@@ -1302,7 +1948,7 @@ class TreeBuilder final : public TokenSink {
         if (IsWhitespaceCharacterToken(token)) return HandleInBody(token);
         break;
       case TokenType::kComment:
-        InsertComment(open_.empty() ? static_cast<Node*>(document_.get()) : open_.front(), token);
+        InsertCommentAt(open_.empty() ? static_cast<Node*>(document_.get()) : open_.front(), token);
         return true;
       case TokenType::kDoctype:
         Error("unexpected-doctype");
@@ -1312,6 +1958,10 @@ class TreeBuilder final : public TokenSink {
         break;
       case TokenType::kEndTag:
         if (token.name == "html") {
+          if (fragment_context_ != nullptr) {
+            Error("unexpected-end-tag");  // fragment case: ignore the token
+            return true;
+          }
           mode_ = Mode::kAfterAfterBody;
           return true;
         }
@@ -1333,7 +1983,7 @@ class TreeBuilder final : public TokenSink {
         }
         break;
       case TokenType::kComment:
-        InsertComment(CurrentNode(), token);
+        InsertCommentAt(CurrentNode(), token);
         return true;
       case TokenType::kDoctype:
         Error("unexpected-doctype");
@@ -1354,12 +2004,16 @@ class TreeBuilder final : public TokenSink {
       }
       case TokenType::kEndTag:
         if (token.name == "frameset") {
-          if (CurrentNode()->tag_name() == "html") {
+          if (IsHtmlElementNamed(CurrentNode(), "html")) {
             Error("unexpected-end-tag");
             return true;
           }
           PopCurrent();
-          if (CurrentNode()->tag_name() != "frameset") mode_ = Mode::kAfterFrameset;
+          // "If the parser's fragment context element is null and the current
+          // node is no longer a frameset element, then switch to after frameset."
+          if (fragment_context_ == nullptr && !IsHtmlElementNamed(CurrentNode(), "frameset")) {
+            mode_ = Mode::kAfterFrameset;
+          }
           return true;
         }
         break;
@@ -1380,7 +2034,7 @@ class TreeBuilder final : public TokenSink {
         }
         break;
       case TokenType::kComment:
-        InsertComment(CurrentNode(), token);
+        InsertCommentAt(CurrentNode(), token);
         return true;
       case TokenType::kDoctype:
         Error("unexpected-doctype");
@@ -1405,7 +2059,7 @@ class TreeBuilder final : public TokenSink {
   bool HandleAfterAfterFrameset(const Token& token) {
     switch (token.type) {
       case TokenType::kComment:
-        InsertComment(document_.get(), token);
+        InsertCommentAt(document_.get(), token);
         return true;
       case TokenType::kDoctype:
         return HandleInBody(token);
@@ -1428,7 +2082,7 @@ class TreeBuilder final : public TokenSink {
   bool HandleAfterAfterBody(const Token& token) {
     switch (token.type) {
       case TokenType::kComment:
-        InsertComment(document_.get(), token);
+        InsertCommentAt(document_.get(), token);
         return true;
       case TokenType::kDoctype:
         return HandleInBody(token);
@@ -1456,10 +2110,14 @@ class TreeBuilder final : public TokenSink {
     errors_.push_back(ParseError{tokenizer_ != nullptr ? tokenizer_->position() : 0, code});
   }
 
-  static std::unique_ptr<Element> CreateElement(const Token& token) {
-    auto element = std::make_unique<Element>(token.name);
+  static std::unique_ptr<Element> CreateElement(const Token& token, Namespace ns = Namespace::kHtml) {
+    auto element = std::make_unique<Element>(token.name, ns);
     for (const Attribute& attribute : token.attributes) {
-      element->SetAttribute(attribute.name, attribute.value);
+      if (attribute.ns == AttributeNamespace::kNone) {
+        element->SetAttribute(attribute.name, attribute.value);
+      } else {
+        element->SetAttributeNs(attribute.ns, attribute.prefix, attribute.name, attribute.value);
+      }
     }
     return element;
   }
@@ -1473,27 +2131,53 @@ class TreeBuilder final : public TokenSink {
 
   static void MergeAttributes(Element* element, const Token& token) {
     for (const Attribute& attribute : token.attributes) {
-      if (!element->HasAttribute(attribute.name)) element->SetAttribute(attribute.name, attribute.value);
+      if (!element->HasAttribute(attribute.QualifiedName())) {
+        element->SetAttribute(attribute.name, attribute.value);
+      }
     }
   }
 
+  // "Find the appropriate place for inserting a node" (WHATWG HTML Standard
+  // §13.2.6.1). A template element redirects to its template contents; foster
+  // parenting uses the last template or table on the stack.
   InsertionLocation AppropriatePlace(Node* override_target) const {
     Node* target = override_target != nullptr ? override_target : CurrentNode();
+    Node* reference = nullptr;
     if (foster_parenting_ && target != nullptr && target->type() == NodeType::kElement &&
-        IsTableContext(static_cast<const Element*>(target)->tag_name())) {
-      Element* last_table = nullptr;
+        IsTableContext(static_cast<const Element*>(target))) {
+      const Element* last = nullptr;
       for (auto it = open_.rbegin(); it != open_.rend(); ++it) {
-        if ((*it)->tag_name() == "table") {
-          last_table = *it;
+        if (IsHtmlElementNamed(*it, "template") || IsHtmlElementNamed(*it, "table")) {
+          last = *it;
           break;
         }
       }
-      if (last_table == nullptr) return InsertionLocation{open_.front(), nullptr};
-      Node* parent = last_table->parent();
-      if (parent == nullptr) return InsertionLocation{open_.front(), nullptr};
-      return InsertionLocation{parent, last_table};
+      if (last == nullptr) return InsertionLocation{open_.front(), nullptr};  // fragment case
+      if (IsHtmlElementNamed(last, "template")) {
+        target = const_cast<Element*>(last);
+      } else if (last->parent() != nullptr) {
+        target = last->parent();
+        reference = const_cast<Element*>(last);
+      } else {
+        const int index = IndexInStack(last);
+        target = index > 0 ? open_[static_cast<std::size_t>(index) - 1] : open_.front();
+      }
     }
-    return InsertionLocation{target, nullptr};
+    if (target != nullptr && target->type() == NodeType::kElement &&
+        IsHtmlElementNamed(static_cast<const Element*>(target), "template")) {
+      Element* template_element = static_cast<Element*>(target);
+      return InsertionLocation{template_element->EnsureTemplateContent(), nullptr};
+    }
+    return InsertionLocation{target, reference};
+  }
+
+  // "Adjusted insertion location": in the fragment case every insertion into
+  // the parser's root html element is redirected to the fragment.
+  InsertionLocation AdjustedLocation(const InsertionLocation& location) const {
+    if (fragment_ != nullptr && root_element_ != nullptr && location.parent == root_element_) {
+      return InsertionLocation{fragment_.get(), nullptr};
+    }
+    return location;
   }
 
   static Node* InsertNodeAt(const InsertionLocation& location, std::unique_ptr<Node> node) {
@@ -1501,26 +2185,31 @@ class TreeBuilder final : public TokenSink {
                                       : location.parent->AppendChild(std::move(node));
   }
 
-  Element* InsertHtmlElement(const Token& token) {
+  // "Insert a foreign element": create the element in `ns`, insert it at the
+  // adjusted insertion location and push it onto the stack of open elements.
+  Element* InsertForeignElement(const Token& token, Namespace ns) {
     if (open_.size() >= options_.max_depth) {
       Error("maximum-element-depth-exceeded");
       return nullptr;
     }
-    std::unique_ptr<Element> element = CreateElement(token);
+    std::unique_ptr<Element> element = CreateElement(token, ns);
     Element* raw = element.get();
-    InsertNodeAt(AppropriatePlace(nullptr), std::move(element));
+    InsertNodeAt(AdjustedLocation(AppropriatePlace(nullptr)), std::move(element));
     open_.push_back(raw);
     return raw;
   }
+
+  Element* InsertHtmlElement(const Token& token) { return InsertForeignElement(token, Namespace::kHtml); }
 
   void InsertAndPop(const Token& token) {
     if (InsertHtmlElement(token) != nullptr) open_.pop_back();
   }
 
   void InsertCharacter(const std::string& utf8) {
-    const InsertionLocation location = AppropriatePlace(nullptr);
+    const InsertionLocation location = AdjustedLocation(AppropriatePlace(nullptr));
     if (location.parent == nullptr || location.parent->type() == NodeType::kDocument) return;
     if (location.before != nullptr) {
+      if (location.before->parent() != location.parent) return;
       Node* previous = location.before->previous_sibling();
       if (previous != nullptr && previous->type() == NodeType::kText) {
         static_cast<Text*>(previous)->AppendData(utf8);
@@ -1537,9 +2226,26 @@ class TreeBuilder final : public TokenSink {
     location.parent->AppendChild(std::make_unique<Text>(utf8));
   }
 
-  void InsertComment(Node* parent, const Token& token) {
-    if (parent == nullptr) return;
-    parent->AppendChild(std::make_unique<Comment>(token.data));
+  // "Insert a comment" at the adjusted insertion location.
+  void InsertComment(const Token& token) {
+    InsertCommentAt(AdjustedLocation(AppropriatePlace(nullptr)), token);
+  }
+
+  // "Insert a comment given (parent, null)": the adjusted insertion location
+  // redirects a template element to its template contents.
+  void InsertCommentAt(Node* parent, const Token& token) {
+    InsertCommentAt(AdjustedLocation(AppropriatePlace(parent)), token);
+  }
+
+  void InsertCommentAt(const InsertionLocation& location, const Token& token) {
+    if (location.parent == nullptr) return;
+    if (location.before != nullptr && location.before->parent() != location.parent) return;
+    std::unique_ptr<Comment> comment = std::make_unique<Comment>(token.data);
+    if (location.before != nullptr) {
+      location.parent->InsertBefore(std::move(comment), location.before);
+    } else {
+      location.parent->AppendChild(std::move(comment));
+    }
   }
 
   void InsertDoctype(const Token& token) {
@@ -1556,23 +2262,24 @@ class TreeBuilder final : public TokenSink {
     if (open_.size() > 1) open_.pop_back();
   }
 
+  // Pops until an HTML element with this name has been popped.
   void PopUntilPopped(std::string_view name) {
     while (open_.size() > 1) {
-      const bool match = open_.back()->tag_name() == name;
+      const bool match = IsHtmlElementNamed(open_.back(), name);
       open_.pop_back();
       if (match) return;
     }
   }
 
   void ClearStackBackTo(std::initializer_list<std::string_view> context) {
-    while (open_.size() > 1 && !IsOneOf(open_.back()->tag_name(), context)) open_.pop_back();
+    while (open_.size() > 1 && !IsHtmlElementOneOf(open_.back(), context)) open_.pop_back();
   }
 
   // "Table context", "table body context" and "table row context" (WHATWG HTML
-  // Standard §13.2.4.2). The body and row variants also stop at "table": the
-  // sub-modes always run inside a table, so stopping there only matters when
-  // the element depth limit blocked the implied tbody / tr, and it keeps the
-  // table itself from being popped by mistake.
+  // Standard §13.2.6.4.9-§13.2.6.4.15). The body and row variants also stop at
+  // "table": the sub-modes always run inside a table, so stopping there only
+  // matters when the element depth limit blocked the implied tbody / tr, and it
+  // keeps the table itself from being popped by mistake.
   void ClearStackBackToTableContext() { ClearStackBackTo({"table", "template", "html"}); }
   void ClearStackBackToTableBodyContext() {
     ClearStackBackTo({"tbody", "tfoot", "thead", "table", "template", "html"});
@@ -1580,27 +2287,28 @@ class TreeBuilder final : public TokenSink {
   void ClearStackBackToTableRowContext() { ClearStackBackTo({"tr", "table", "template", "html"}); }
 
   static bool IsTableTextContext(const Element* node) {
-    return node != nullptr &&
-           IsOneOf(node->tag_name(), {"table", "tbody", "template", "tfoot", "thead", "tr"});
+    return IsHtmlElementOneOf(node, {"table", "tbody", "template", "tfoot", "thead", "tr"});
   }
 
   bool HasTableSectionInTableScope() const {
     return HasInScopeMatching(
-        [](const std::string& name) { return IsOneOf(name, {"tbody", "tfoot", "thead"}); },
+        [](const Element* node) {
+          return IsHtmlElementOneOf(node, {"tbody", "tfoot", "thead"});
+        },
         Scope::kTable);
   }
 
   bool HasCellInTableScope() const {
-    return HasInScopeMatching([](const std::string& name) { return name == "td" || name == "th"; },
-                              Scope::kTable);
+    return HasInScopeMatching(
+        [](const Element* node) { return IsHtmlElementOneOf(node, {"td", "th"}); }, Scope::kTable);
   }
 
-  // Index of the nearest td / th in table scope, or open_.size() when there is none.
+  // Index of the nearest HTML td / th in table scope, or open_.size() when there is none.
   std::size_t CellIndexInTableScope() const {
     for (std::size_t i = open_.size(); i-- > 0;) {
-      const std::string& name = open_[i]->tag_name();
-      if (name == "td" || name == "th") return i;
-      if (name == "table" || name == "html") break;
+      const Element* node = open_[i];
+      if (IsHtmlElementOneOf(node, {"td", "th"})) return i;
+      if (IsHtmlElementOneOf(node, {"table", "html", "template"})) break;
     }
     return open_.size();
   }
@@ -1614,7 +2322,7 @@ class TreeBuilder final : public TokenSink {
 
   void CloseTableSection() {
     ClearStackBackToTableBodyContext();
-    if (open_.size() > 1 && IsOneOf(open_.back()->tag_name(), {"tbody", "tfoot", "thead"})) {
+    if (open_.size() > 1 && IsHtmlElementOneOf(open_.back(), {"tbody", "tfoot", "thead"})) {
       open_.pop_back();
     }
     mode_ = Mode::kInTable;
@@ -1622,7 +2330,7 @@ class TreeBuilder final : public TokenSink {
 
   void CloseRow() {
     ClearStackBackToTableRowContext();
-    if (open_.size() > 1 && open_.back()->tag_name() == "tr") open_.pop_back();
+    if (open_.size() > 1 && IsHtmlElementNamed(open_.back(), "tr")) open_.pop_back();
     mode_ = Mode::kInTableBody;
   }
 
@@ -1637,11 +2345,29 @@ class TreeBuilder final : public TokenSink {
     mode_ = Mode::kInRow;
   }
 
+  // "Generate implied end tags": only HTML elements are considered.
   void GenerateImpliedEndTags(std::string_view except) {
     while (open_.size() > 1) {
-      const std::string& name = open_.back()->tag_name();
-      if (name == except) break;
-      if (!IsOneOf(name, {"dd", "dt", "li", "optgroup", "option", "p", "rb", "rp", "rt", "rtc"})) break;
+      const Element* node = open_.back();
+      if (!node->IsHtmlElement() || node->tag_name() == except) break;
+      if (!IsOneOf(node->tag_name(),
+                   {"dd", "dt", "li", "optgroup", "option", "p", "rb", "rp", "rt", "rtc"})) {
+        break;
+      }
+      open_.pop_back();
+    }
+  }
+
+  // "Generate all implied end tags thoroughly".
+  void GenerateAllImpliedEndTagsThoroughly() {
+    while (open_.size() > 1) {
+      const Element* node = open_.back();
+      if (!node->IsHtmlElement()) break;
+      if (!IsOneOf(node->tag_name(), {"caption", "colgroup", "dd", "dt", "li", "optgroup", "option",
+                                      "p", "rb", "rp", "rt", "rtc", "tbody", "td", "tfoot", "th",
+                                      "thead", "tr"})) {
+        break;
+      }
       open_.pop_back();
     }
   }
@@ -1651,34 +2377,36 @@ class TreeBuilder final : public TokenSink {
     PopUntilPopped("p");
   }
 
-  template <typename Match>
-  bool HasInScopeMatching(Match&& match, Scope scope) const {
-    for (auto it = open_.rbegin(); it != open_.rend(); ++it) {
-      const std::string& name = (*it)->tag_name();
-      if (match(name)) return true;
-      switch (scope) {
-        case Scope::kDefault:
-          if (IsScopeBoundary(name)) return false;
-          break;
-        case Scope::kButton:
-          if (IsScopeBoundary(name) || name == "button") return false;
-          break;
-        case Scope::kListItem:
-          if (IsScopeBoundary(name) || name == "ol" || name == "ul") return false;
-          break;
-        case Scope::kTable:
-          if (name == "html" || name == "table") return false;
-          break;
-        case Scope::kSelect:
-          if (name != "optgroup" && name != "option") return false;
-          break;
-      }
+  // "Has an element in the specific scope": walks the stack from the current
+  // node and stops at the first element that bounds the scope.
+  static bool IsScopeBoundaryFor(const Element* node, Scope scope) {
+    switch (scope) {
+      case Scope::kDefault:
+        return IsDefaultScopeBoundary(node);
+      case Scope::kButton:
+        return IsDefaultScopeBoundary(node) || IsHtmlElementNamed(node, "button");
+      case Scope::kListItem:
+        return IsDefaultScopeBoundary(node) || IsHtmlElementOneOf(node, {"ol", "ul"});
+      case Scope::kTable:
+        return IsHtmlElementOneOf(node, {"html", "table", "template"});
     }
     return false;
   }
 
+  template <typename Match>
+  bool HasInScopeMatching(Match&& match, Scope scope) const {
+    for (auto it = open_.rbegin(); it != open_.rend(); ++it) {
+      const Element* node = *it;
+      if (match(node)) return true;
+      if (IsScopeBoundaryFor(node, scope)) return false;
+    }
+    return false;
+  }
+
+  // "Has an element in scope": matches HTML elements with this tag name.
   bool HasInScope(std::string_view target, Scope scope) const {
-    return HasInScopeMatching([target](const std::string& name) { return name == target; }, scope);
+    return HasInScopeMatching([target](const Element* node) { return IsHtmlElementNamed(node, target); },
+                              scope);
   }
 
   // "Has node in scope": the node itself is looked up, not its tag name.
@@ -1686,12 +2414,7 @@ class TreeBuilder final : public TokenSink {
     if (node == nullptr) return false;
     for (auto it = open_.rbegin(); it != open_.rend(); ++it) {
       if (*it == node) return true;
-      const std::string& name = (*it)->tag_name();
-      if (IsScopeBoundary(name)) return false;
-      if (scope == Scope::kButton && name == "button") return false;
-      if (scope == Scope::kListItem && (name == "ol" || name == "ul")) return false;
-      if (scope == Scope::kTable && (name == "html" || name == "table")) return false;
-      if (scope == Scope::kSelect && name != "optgroup" && name != "option") return false;
+      if (IsScopeBoundaryFor(*it, scope)) return false;
     }
     return false;
   }
@@ -1704,7 +2427,24 @@ class TreeBuilder final : public TokenSink {
   }
 
   bool HasHeadingInScope() const {
-    return HasInScopeMatching([](const std::string& name) { return IsHeading(name); }, Scope::kDefault);
+    return HasInScopeMatching(
+        [](const Element* node) { return node->IsHtmlElement() && IsHeading(node->tag_name()); },
+        Scope::kDefault);
+  }
+
+  // "there is a node in the stack of open elements that is not either a dd, dt,
+  // li, optgroup, option, p, rb, rp, rt, rtc, tbody, td, tfoot, th, thead, tr,
+  // the body element, or the html element" (</body> and </html> in body).
+  bool HasUnexpectedNodeBeforeBodyEnd() const {
+    for (const Element* node : open_) {
+      if (!node->IsHtmlElement()) return true;
+      if (!IsOneOf(node->tag_name(), {"dd", "dt", "li", "optgroup", "option", "p", "rb", "rp", "rt",
+                                     "rtc", "tbody", "td", "tfoot", "th", "thead", "tr", "body",
+                                     "html"})) {
+        return true;
+      }
+    }
+    return false;
   }
 
   int IndexInStack(const Element* element) const {
@@ -1760,14 +2500,17 @@ class TreeBuilder final : public TokenSink {
     }
   }
 
+  // "Any other end tag" in body (WHATWG HTML Standard §13.2.6.4.7).
   void AnyOtherEndTag(const Token& token) {
     for (std::size_t i = open_.size(); i-- > 1;) {
-      if (open_[i]->tag_name() == token.name) {
+      const Element* node = open_[i];
+      if (IsHtmlElementNamed(node, token.name)) {
         GenerateImpliedEndTags(token.name);
+        if (CurrentNode() != node) Error("unexpected-end-tag");
         while (open_.size() > i) open_.pop_back();
         return;
       }
-      if (IsSpecialElement(open_[i]->tag_name())) {
+      if (IsSpecialElement(node)) {
         Error("unexpected-end-tag");
         return;
       }
@@ -1777,7 +2520,7 @@ class TreeBuilder final : public TokenSink {
   // Adoption agency algorithm (WHATWG HTML Standard §13.2.6.4.7).
   void RunAdoptionAgency(const Token& token) {
     Element* current = CurrentNode();
-    if (current != nullptr && current->tag_name() == token.name &&
+    if (current != nullptr && IsHtmlElementNamed(current, token.name) &&
         IndexInFormatting(current) < 0) {
       PopCurrent();
       return;
@@ -1803,7 +2546,7 @@ class TreeBuilder final : public TokenSink {
         afe_.erase(afe_.begin() + formatting_index);
         return;
       }
-      if (!HasInScope(token.name, Scope::kDefault)) {
+      if (!HasNodeInScope(formatting, Scope::kDefault)) {
         Error("adoption-agency-1.4");
         return;
       }
@@ -1811,7 +2554,7 @@ class TreeBuilder final : public TokenSink {
 
       int furthest_index = -1;
       for (std::size_t i = static_cast<std::size_t>(stack_index) + 1; i < open_.size(); ++i) {
-        if (IsSpecialElement(open_[i]->tag_name())) {
+        if (IsSpecialElement(open_[i])) {
           furthest_index = static_cast<int>(i);
           break;
         }
@@ -1852,27 +2595,28 @@ class TreeBuilder final : public TokenSink {
         // parent. It is put there right away so that the tree owns it; the next
         // iteration moves it into its final position, and the step after the
         // loop re-inserts the last node at the appropriate place.
-        InsertNodeAt(AppropriatePlace(common_ancestor), std::move(clone));
+        InsertNodeAt(AdjustedLocation(AppropriatePlace(common_ancestor)), std::move(clone));
         if (std::unique_ptr<Node> detached = last_node->Detach()) {
           node->AppendChild(std::move(detached));
         }
         last_node = node;
       }
 
-      // 4.14: insert last node at the appropriate place under the common ancestor.
+      // Insert the last node at the appropriate place under the common ancestor.
       if (std::unique_ptr<Node> detached = last_node->Detach()) {
-        InsertNodeAt(AppropriatePlace(common_ancestor), std::move(detached));
+        InsertNodeAt(AdjustedLocation(AppropriatePlace(common_ancestor)), std::move(detached));
       }
 
-      // 4.15-4.17: new formatting element takes the furthest block's children.
+      // The new formatting element takes the furthest block's children and is
+      // inserted at the adjusted insertion location given (furthestBlock, null).
       std::unique_ptr<Element> replacement = CreateElement(formatting_token);
       Element* new_formatting = replacement.get();
       while (furthest->first_child() != nullptr) {
         new_formatting->AppendChild(furthest->first_child()->Detach());
       }
-      furthest->AppendChild(std::move(replacement));
+      InsertNodeAt(AdjustedLocation(AppropriatePlace(furthest)), std::move(replacement));
 
-      // 4.18: replace the formatting element in the list at the bookmark.
+      // Replace the formatting element in the list at the bookmark.
       const int formatting_afe = IndexInFormatting(formatting);
       if (formatting_afe >= 0) {
         afe_.erase(afe_.begin() + formatting_afe);
@@ -1885,7 +2629,7 @@ class TreeBuilder final : public TokenSink {
           static_cast<std::size_t>(std::max(0, std::min(bookmark, static_cast<int>(afe_.size()))));
       afe_.insert(afe_.begin() + position, std::move(entry));
 
-      // 4.19: replace the formatting element in the stack, immediately below the furthest block.
+      // Replace the formatting element in the stack, immediately below the furthest block.
       const int formatting_stack = IndexInStack(formatting);
       if (formatting_stack >= 0) open_.erase(open_.begin() + formatting_stack);
       const int furthest_stack = IndexInStack(furthest);
@@ -1897,10 +2641,34 @@ class TreeBuilder final : public TokenSink {
     }
   }
 
+  // "Reset the insertion mode appropriately" (WHATWG HTML Standard §13.2.4.1).
   void ResetInsertionMode() {
-    for (std::size_t i = open_.size(); i-- > 0;) {
-      const std::string& name = open_[i]->tag_name();
-      if (name == "td" || name == "th") {
+    bool last = false;
+    const Element* node = CurrentNode();
+    for (;;) {
+      if (node == open_.front()) {
+        last = true;
+        if (fragment_context_ != nullptr) node = fragment_context_;
+      }
+      if (node == nullptr) {
+        mode_ = Mode::kInBody;
+        return;
+      }
+      if (!node->IsHtmlElement()) {
+        if (last) {
+          mode_ = Mode::kInBody;
+          return;
+        }
+        const int index = IndexInStack(node);
+        if (index <= 0) {
+          mode_ = Mode::kInBody;
+          return;
+        }
+        node = open_[static_cast<std::size_t>(index) - 1];
+        continue;
+      }
+      const std::string& name = node->tag_name();
+      if (!last && (name == "td" || name == "th")) {
         mode_ = Mode::kInCell;
         return;
       }
@@ -1908,7 +2676,7 @@ class TreeBuilder final : public TokenSink {
         mode_ = Mode::kInRow;
         return;
       }
-      if (IsOneOf(name, {"tbody", "tfoot", "thead"})) {
+      if (name == "tbody" || name == "thead" || name == "tfoot") {
         mode_ = Mode::kInTableBody;
         return;
       }
@@ -1924,21 +2692,37 @@ class TreeBuilder final : public TokenSink {
         mode_ = Mode::kInTable;
         return;
       }
-      if (name == "frameset") {
-        mode_ = Mode::kInFrameset;
+      if (name == "template") {
+        mode_ = template_modes_.empty() ? Mode::kInBody : template_modes_.back();
+        return;
+      }
+      if (name == "head") {
+        mode_ = last ? Mode::kInBody : Mode::kInHead;
         return;
       }
       if (name == "body") {
         mode_ = Mode::kInBody;
         return;
       }
-      if (name == "html") {
-        mode_ = (head_ != nullptr && open_.size() > 1 && open_[1] == head_) ? Mode::kAfterHead
-                                                                           : Mode::kInBody;
+      if (name == "frameset") {
+        mode_ = Mode::kInFrameset;
         return;
       }
+      if (name == "html") {
+        mode_ = head_ == nullptr ? Mode::kBeforeHead : Mode::kAfterHead;
+        return;
+      }
+      if (last) {
+        mode_ = Mode::kInBody;
+        return;
+      }
+      const int index = IndexInStack(node);
+      if (index <= 0) {
+        mode_ = Mode::kInBody;
+        return;
+      }
+      node = open_[static_cast<std::size_t>(index) - 1];
     }
-    mode_ = Mode::kInBody;
   }
 
   ParseOptions options_;
@@ -1958,6 +2742,16 @@ class TreeBuilder final : public TokenSink {
   bool ignore_next_newline_ = false;
   // Character tokens buffered by the "in table text" insertion mode.
   std::string pending_table_text_;
+  // Stack of template insertion modes (WHATWG HTML Standard §13.2.4.2).
+  std::vector<Mode> template_modes_;
+  // Fragment parsing: the context element and the fragment that receives the
+  // nodes inserted into the parser's root html element.
+  const Element* fragment_context_ = nullptr;
+  std::unique_ptr<DocumentFragment> fragment_;
+  Element* root_element_ = nullptr;
+  // Set when a foreign content rule asks for the next reprocessing to use the
+  // HTML rules even if the dispatcher would choose foreign content again.
+  bool force_html_next_ = false;
 };
 
 void EscapeText(std::string& out, std::string_view text) {
@@ -2012,8 +2806,18 @@ void SerializeNode(const Node& node, std::string& out) {
       break;
     case NodeType::kText: {
       const Node* parent = node.parent();
-      const bool raw = parent != nullptr && parent->type() == NodeType::kElement &&
-                       IsRawTextElement(static_cast<const Element*>(parent)->tag_name());
+      bool raw = false;
+      if (parent != nullptr && parent->type() == NodeType::kElement) {
+        const Element& parent_element = static_cast<const Element&>(*parent);
+        // "scripting is enabled for the node": noscript text is only literal
+        // when the node's document has scripting enabled.
+        const bool scripting = node.owner_document() == nullptr ||
+                               node.owner_document()->scripting_enabled();
+        raw = parent_element.IsHtmlElement() &&
+              (parent_element.tag_name() == "noscript"
+                   ? scripting
+                   : IsRawTextElement(parent_element.tag_name()));
+      }
       if (raw) {
         out += static_cast<const Text&>(node).data();
       } else {
@@ -2023,18 +2827,28 @@ void SerializeNode(const Node& node, std::string& out) {
     }
     case NodeType::kElement: {
       const Element& element = static_cast<const Element&>(node);
+      const bool html = element.IsHtmlElement();
       out += '<';
       out += element.tag_name();
       for (const Attribute& attribute : element.attributes()) {
         out += ' ';
-        out += attribute.name;
+        out += attribute.QualifiedName();
         out += "=\"";
         EscapeAttributeValue(out, attribute.value);
         out += '"';
       }
       out += '>';
-      if (IsVoidElement(element.tag_name())) break;
-      for (const std::unique_ptr<Node>& child : element.children()) SerializeNode(*child, out);
+      // Only HTML elements can be void; a foreign element with the same name
+      // (for example an SVG "col") is serialized with its end tag.
+      if (html && IsVoidElement(element.tag_name())) break;
+      if (html && element.tag_name() == "template" && element.template_content() != nullptr) {
+        // A template element is serialized by serializing its template contents.
+        for (const std::unique_ptr<Node>& child : element.template_content()->children()) {
+          SerializeNode(*child, out);
+        }
+      } else {
+        for (const std::unique_ptr<Node>& child : element.children()) SerializeNode(*child, out);
+      }
       out += "</";
       out += element.tag_name();
       out += '>';
@@ -2059,6 +2873,12 @@ bool IsRawTextElement(std::string_view tag_name) {
 ParseResult ParseDocument(std::string_view utf8, const ParseOptions& options) {
   TreeBuilder builder(options);
   return builder.Parse(utf8);
+}
+
+FragmentParseResult ParseFragment(std::string_view utf8, const Element& context,
+                                  const ParseOptions& options) {
+  TreeBuilder builder(options);
+  return builder.ParseFragment(utf8, context);
 }
 
 std::string SerializeHtml(const Node& node) {

@@ -1,0 +1,872 @@
+difftest_html: mode=document samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=12 crashes=0
+--- attributed deviation #495 (fixed, document): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     doc(html(head(template(table(form))),body))
+  reference: doc(html(head(template(table)),body))
+--- attributed deviation #968 (fixed, document): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     doc(html(head,body(table(tbody(tr(template(td(#x))))))))
+  reference: doc(html(head,body(table(tbody(tr(template(td(#x)))),colgroup(col)))))
+--- attributed deviation #969 (fixed, document): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     doc(html(head,body(table(tbody(tr(template(td(#x),#y)))))))
+  reference: doc(html(head,body(table(tbody(tr(template(td(#x)))),caption(#y)))))
+--- attributed deviation #970 (fixed, document): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     doc(html(head,body(table(tbody(tr(template(td(#x))))))))
+  reference: doc(html(head,body(table(tbody(tr(template(td(#x)))),colgroup(col)))))
+--- attributed deviation #971 (fixed, document): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     doc(html(head,body(table(tbody(tr(template(td(#x),td(#y))))))))
+  reference: doc(html(head,body(table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))))
+--- attributed deviation #972 (fixed, document): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     doc(html(head,body(table(tbody(tr(template(td(#x),td(#y))))))))
+  reference: doc(html(head,body(table(tbody(tr(template(td(#x))),tr(td(#y)))))))
+... 6 more attributed deviation(s)
+difftest_html: mode=document-noscript samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=12 crashes=0
+--- attributed deviation #495 (fixed, document-noscript): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     doc(html(head(template(table(form))),body))
+  reference: doc(html(head(template(table)),body))
+--- attributed deviation #968 (fixed, document-noscript): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     doc(html(head,body(table(tbody(tr(template(td(#x))))))))
+  reference: doc(html(head,body(table(tbody(tr(template(td(#x)))),colgroup(col)))))
+--- attributed deviation #969 (fixed, document-noscript): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     doc(html(head,body(table(tbody(tr(template(td(#x),#y)))))))
+  reference: doc(html(head,body(table(tbody(tr(template(td(#x)))),caption(#y)))))
+--- attributed deviation #970 (fixed, document-noscript): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     doc(html(head,body(table(tbody(tr(template(td(#x))))))))
+  reference: doc(html(head,body(table(tbody(tr(template(td(#x)))),colgroup(col)))))
+--- attributed deviation #971 (fixed, document-noscript): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     doc(html(head,body(table(tbody(tr(template(td(#x),td(#y))))))))
+  reference: doc(html(head,body(table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))))
+--- attributed deviation #972 (fixed, document-noscript): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     doc(html(head,body(table(tbody(tr(template(td(#x),td(#y))))))))
+  reference: doc(html(head,body(table(tbody(tr(template(td(#x))),tr(td(#y)))))))
+... 6 more attributed deviation(s)
+difftest_html: mode=fragment:div samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=11 crashes=0
+--- attributed deviation #495 (fixed, fragment:div): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:div): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:div): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:div): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:div): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:div): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+... 5 more attributed deviation(s)
+difftest_html: mode=fragment:p samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=11 crashes=0
+--- attributed deviation #495 (fixed, fragment:p): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:p): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:p): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:p): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:p): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:p): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+... 5 more attributed deviation(s)
+difftest_html: mode=fragment:table samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=12 crashes=0
+--- attributed deviation #495 (fixed, fragment:table): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:table): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (tbody(tr(template(td(#x)))))
+  reference: (tbody(tr(template(td(#x)))),colgroup(col))
+--- attributed deviation #969 (fixed, fragment:table): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (tbody(tr(template(td(#x),#y))))
+  reference: (tbody(tr(template(td(#x)))),caption(#y))
+--- attributed deviation #970 (fixed, fragment:table): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (tbody(tr(template(td(#x)))))
+  reference: (tbody(tr(template(td(#x)))),colgroup(col))
+--- attributed deviation #971 (fixed, fragment:table): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (tbody(tr(template(td(#x),td(#y)))))
+  reference: (tbody(tr(template(td(#x)))),tbody(tr(td(#y))))
+--- attributed deviation #972 (fixed, fragment:table): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (tbody(tr(template(td(#x),td(#y)))))
+  reference: (tbody(tr(template(td(#x))),tr(td(#y))))
+... 6 more attributed deviation(s)
+difftest_html: mode=fragment:tbody samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=10 crashes=0
+--- attributed deviation #495 (fixed, fragment:tbody): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #969 (fixed, fragment:tbody): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (tr(template(td(#x),#y)))
+  reference: (tr(template(td(#x))),#y)
+--- attributed deviation #971 (fixed, fragment:tbody): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (tr(template(td(#x),td(#y))))
+  reference: (tr(template(td(#x))),tr(td(#y)))
+--- attributed deviation #972 (fixed, fragment:tbody): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (tr(template(td(#x),td(#y))))
+  reference: (tr(template(td(#x))),tr(td(#y)))
+--- attributed deviation #976 (fixed, fragment:tbody): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><table><tr><td>y</td></tr></table></template></tr></table>'
+  ultra:     (tr(template(td(#x),td(#y))))
+  reference: (tr(template(td(#x))),tr(td(#y)))
+--- attributed deviation #977 (fixed, fragment:tbody): parse5 older form rule inside template contents
+  sample:    '<table><tr><template><td>x</td><form></form></template></tr></table>'
+  ultra:     (tr(template(td(#x),form)))
+  reference: (tr(template(td(#x))))
+... 4 more attributed deviation(s)
+difftest_html: mode=fragment:tr samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=3 crashes=0
+--- attributed deviation #495 (fixed, fragment:tr): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #977 (fixed, fragment:tr): parse5 older form rule inside template contents
+  sample:    '<table><tr><template><td>x</td><form></form></template></tr></table>'
+  ultra:     (template(td(#x),form))
+  reference: (template(td(#x)))
+--- attributed deviation #1197 (random, fragment:tr): parse5 older form rule inside template contents
+  sample:    '<!DOCTYPE html>\t]]><table type=checkbox><!--&amp;--></table><u id=>1</u>--><caption href=\'?a=1&b=2\'/><base id/><tr xmlns:xlink="http://www.w3.org/1999/xlink"><summary><!doctype html SYSTEM "about:legacy-compat">\n</summary><template>x y<!-->--><td id=x></td><!doctype html SYSTEM "about:legacy-compat">    <form type=checkbox>&lt;<!DOCTYPE html><a/b><!doctype html bogus><i xmlns="http://www.w3.org/2000/svg"></i>&#x80;<3<col id=/><nav xmlns:xlink="http://www.w3.org/1999/xlink"><listing href=\'?a=1&b=2\'><!---->\'<tr id=x></tr></listing></nav></form></template></tr>'
+  ultra:     (#\t]]>,<!--&amp;-->,u[id=](#1),#-->,base[id=],summary(#\n),template(#x y,<!---->,#-->,td[id=x],#    ,form[type=checkbox],#<,a[b=](i[xmlns=http://www.w3.org/2000/svg],#€<3,nav[xmlns:xlink=http://www.w3.org/1999/xlink](listing[href=?a=1&b=2](<!---->,#')))))
+  reference: (#\t]]>,<!--&amp;-->,u[id=](#1),#-->,base[id=],summary(#\n),template(#x y,<!---->,#-->,td[id=x],#    <,a[b=](i[xmlns=http://www.w3.org/2000/svg],#€<3,nav[xmlns:xlink=http://www.w3.org/1999/xlink](listing[href=?a=1&b=2](<!---->,#')))))
+difftest_html: mode=fragment:td samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=11 crashes=0
+--- attributed deviation #495 (fixed, fragment:td): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:td): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:td): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:td): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:td): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:td): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+... 5 more attributed deviation(s)
+difftest_html: mode=fragment:th samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=11 crashes=0
+--- attributed deviation #495 (fixed, fragment:th): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:th): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:th): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:th): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:th): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:th): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+... 5 more attributed deviation(s)
+difftest_html: mode=fragment:caption samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=11 crashes=0
+--- attributed deviation #495 (fixed, fragment:caption): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:caption): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:caption): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:caption): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:caption): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:caption): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+... 5 more attributed deviation(s)
+difftest_html: mode=fragment:colgroup samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=3 crashes=0
+--- attributed deviation #495 (fixed, fragment:colgroup): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #977 (fixed, fragment:colgroup): parse5 older form rule inside template contents
+  sample:    '<table><tr><template><td>x</td><form></form></template></tr></table>'
+  ultra:     (template(td(#x),form))
+  reference: (template(td(#x)))
+--- attributed deviation #1197 (random, fragment:colgroup): parse5 older form rule inside template contents
+  sample:    '<!DOCTYPE html>\t]]><table type=checkbox><!--&amp;--></table><u id=>1</u>--><caption href=\'?a=1&b=2\'/><base id/><tr xmlns:xlink="http://www.w3.org/1999/xlink"><summary><!doctype html SYSTEM "about:legacy-compat">\n</summary><template>x y<!-->--><td id=x></td><!doctype html SYSTEM "about:legacy-compat">    <form type=checkbox>&lt;<!DOCTYPE html><a/b><!doctype html bogus><i xmlns="http://www.w3.org/2000/svg"></i>&#x80;<3<col id=/><nav xmlns:xlink="http://www.w3.org/1999/xlink"><listing href=\'?a=1&b=2\'><!---->\'<tr id=x></tr></listing></nav></form></template></tr>'
+  ultra:     (#\t,<!--&amp;-->,#\n,template(#x y,<!---->,#-->,td[id=x],#    ,form[type=checkbox],#<,a[b=](i[xmlns=http://www.w3.org/2000/svg],#€<3,nav[xmlns:xlink=http://www.w3.org/1999/xlink](listing[href=?a=1&b=2](<!---->,#')))))
+  reference: (#\t,<!--&amp;-->,#\n,template(#x y,<!---->,#-->,td[id=x],#    <,a[b=](i[xmlns=http://www.w3.org/2000/svg],#€<3,nav[xmlns:xlink=http://www.w3.org/1999/xlink](listing[href=?a=1&b=2](<!---->,#')))))
+difftest_html: mode=fragment:select samples=3488 compared=0 skipped_reference_deviation=3488 mismatches=0 attributed_reference_deviations=0 crashes=0
+difftest_html: mode=fragment:option samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=11 crashes=0
+--- attributed deviation #495 (fixed, fragment:option): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:option): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:option): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:option): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:option): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:option): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+... 5 more attributed deviation(s)
+difftest_html: mode=fragment:template samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=33 crashes=0
+--- attributed deviation #80 (fixed, fragment:template): parse5 older form rule inside template contents
+  sample:    '<form><form>'
+  ultra:     (form(form))
+  reference: (form)
+--- attributed deviation #81 (fixed, fragment:template): parse5 older form rule inside template contents
+  sample:    '<form><div><form>'
+  ultra:     (form(div(form)))
+  reference: (form(div))
+--- attributed deviation #495 (fixed, fragment:template): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #849 (fixed, fragment:template): parse5 older form rule inside template contents
+  sample:    '<math><mtext><form><form></mtext></math>'
+  ultra:     (math:math(math:mtext(form(form))))
+  reference: (math:math(math:mtext(form)))
+--- attributed deviation #933 (fixed, fragment:template): parse5 older form rule inside template contents
+  sample:    '<math><mtext><math><annotation-xml encoding="text/html"><math><annotation-xml encoding="text/html"><math><mi><form><form></form></form></mi></math></annotation-xml></math></mtext></math>'
+  ultra:     (math:math(math:mtext(math:math(math:annotation-xml[encoding=text/html](math:math(math:annotation-xml[encoding=text/html](math:math(math:mi(form(form))))))))))
+  reference: (math:math(math:mtext(math:math(math:annotation-xml[encoding=text/html](math:math(math:annotation-xml[encoding=text/html](math:math(math:mi(form)))))))))
+--- attributed deviation #968 (fixed, fragment:template): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+... 27 more attributed deviation(s)
+difftest_html: mode=fragment:html samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=12 crashes=0
+--- attributed deviation #495 (fixed, fragment:html): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (head(template(table(form))),body)
+  reference: (head(template(table)),body)
+--- attributed deviation #968 (fixed, fragment:html): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (head,body(table(tbody(tr(template(td(#x)))))))
+  reference: (head,body(table(tbody(tr(template(td(#x)))),colgroup(col))))
+--- attributed deviation #969 (fixed, fragment:html): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (head,body(table(tbody(tr(template(td(#x),#y))))))
+  reference: (head,body(table(tbody(tr(template(td(#x)))),caption(#y))))
+--- attributed deviation #970 (fixed, fragment:html): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (head,body(table(tbody(tr(template(td(#x)))))))
+  reference: (head,body(table(tbody(tr(template(td(#x)))),colgroup(col))))
+--- attributed deviation #971 (fixed, fragment:html): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (head,body(table(tbody(tr(template(td(#x),td(#y)))))))
+  reference: (head,body(table(tbody(tr(template(td(#x)))),tbody(tr(td(#y))))))
+--- attributed deviation #972 (fixed, fragment:html): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (head,body(table(tbody(tr(template(td(#x),td(#y)))))))
+  reference: (head,body(table(tbody(tr(template(td(#x))),tr(td(#y))))))
+... 6 more attributed deviation(s)
+difftest_html: mode=fragment:head samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=11 crashes=0
+--- attributed deviation #495 (fixed, fragment:head): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:head): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:head): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:head): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:head): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:head): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+... 5 more attributed deviation(s)
+difftest_html: mode=fragment:body samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=11 crashes=0
+--- attributed deviation #495 (fixed, fragment:body): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:body): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:body): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:body): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:body): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:body): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+... 5 more attributed deviation(s)
+difftest_html: mode=fragment:frameset samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=0 crashes=0
+difftest_html: mode=fragment:form samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=11 crashes=0
+--- attributed deviation #495 (fixed, fragment:form): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:form): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:form): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:form): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:form): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:form): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+... 5 more attributed deviation(s)
+difftest_html: mode=fragment:button samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=11 crashes=0
+--- attributed deviation #495 (fixed, fragment:button): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:button): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:button): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:button): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:button): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:button): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+... 5 more attributed deviation(s)
+difftest_html: mode=fragment:ul samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=11 crashes=0
+--- attributed deviation #495 (fixed, fragment:ul): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:ul): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:ul): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:ul): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:ul): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:ul): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+... 5 more attributed deviation(s)
+difftest_html: mode=fragment:li samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=11 crashes=0
+--- attributed deviation #495 (fixed, fragment:li): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:li): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:li): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:li): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:li): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:li): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+... 5 more attributed deviation(s)
+difftest_html: mode=fragment:a samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=11 crashes=0
+--- attributed deviation #495 (fixed, fragment:a): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:a): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:a): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:a): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:a): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:a): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+... 5 more attributed deviation(s)
+difftest_html: mode=fragment:noscript samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=0 crashes=0
+difftest_html: mode=fragment:script samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=0 crashes=0
+difftest_html: mode=fragment:style samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=0 crashes=0
+difftest_html: mode=fragment:title samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=0 crashes=0
+difftest_html: mode=fragment:textarea samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=0 crashes=0
+difftest_html: mode=fragment:xmp samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=0 crashes=0
+difftest_html: mode=fragment:iframe samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=0 crashes=0
+difftest_html: mode=fragment:noembed samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=0 crashes=0
+difftest_html: mode=fragment:noframes samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=0 crashes=0
+difftest_html: mode=fragment:plaintext samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=0 crashes=0
+difftest_html: mode=fragment:svg:svg samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=13 crashes=0
+--- attributed deviation #968 (fixed, fragment:svg:svg): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:svg:svg): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:svg:svg): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:svg:svg): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:svg:svg): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+--- attributed deviation #976 (fixed, fragment:svg:svg): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><table><tr><td>y</td></tr></table></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))))),table(tbody(tr(td(#y)))))
+... 7 more attributed deviation(s)
+difftest_html: mode=fragment:svg:g samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=13 crashes=0
+--- attributed deviation #968 (fixed, fragment:svg:g): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:svg:g): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:svg:g): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:svg:g): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:svg:g): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+--- attributed deviation #976 (fixed, fragment:svg:g): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><table><tr><td>y</td></tr></table></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))))),table(tbody(tr(td(#y)))))
+... 7 more attributed deviation(s)
+difftest_html: mode=fragment:svg:foreignObject samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=109 crashes=0
+--- attributed deviation #340 (fixed, fragment:svg:foreignObject): parse5 does not recognize CDATA sections in fragment parsing
+  sample:    '<![CDATA[x]]>'
+  ultra:     (#x)
+  reference: (<!--[CDATA[x]]-->)
+--- attributed deviation #495 (fixed, fragment:svg:foreignObject): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:svg:foreignObject): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:svg:foreignObject): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:svg:foreignObject): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:svg:foreignObject): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+... 103 more attributed deviation(s)
+difftest_html: mode=fragment:svg:desc samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=109 crashes=0
+--- attributed deviation #340 (fixed, fragment:svg:desc): parse5 does not recognize CDATA sections in fragment parsing
+  sample:    '<![CDATA[x]]>'
+  ultra:     (#x)
+  reference: (<!--[CDATA[x]]-->)
+--- attributed deviation #495 (fixed, fragment:svg:desc): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:svg:desc): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:svg:desc): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:svg:desc): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:svg:desc): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+... 103 more attributed deviation(s)
+difftest_html: mode=fragment:svg:title samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=109 crashes=0
+--- attributed deviation #340 (fixed, fragment:svg:title): parse5 does not recognize CDATA sections in fragment parsing
+  sample:    '<![CDATA[x]]>'
+  ultra:     (#x)
+  reference: (<!--[CDATA[x]]-->)
+--- attributed deviation #495 (fixed, fragment:svg:title): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:svg:title): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:svg:title): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:svg:title): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:svg:title): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+... 103 more attributed deviation(s)
+difftest_html: mode=fragment:svg:script samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=13 crashes=0
+--- attributed deviation #968 (fixed, fragment:svg:script): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:svg:script): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:svg:script): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:svg:script): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:svg:script): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+--- attributed deviation #976 (fixed, fragment:svg:script): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><table><tr><td>y</td></tr></table></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))))),table(tbody(tr(td(#y)))))
+... 7 more attributed deviation(s)
+difftest_html: mode=fragment:math:math samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=13 crashes=0
+--- attributed deviation #968 (fixed, fragment:math:math): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:math:math): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:math:math): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:math:math): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:math:math): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+--- attributed deviation #976 (fixed, fragment:math:math): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><table><tr><td>y</td></tr></table></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))))),table(tbody(tr(td(#y)))))
+... 7 more attributed deviation(s)
+difftest_html: mode=fragment:math:mi samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=109 crashes=0
+--- attributed deviation #340 (fixed, fragment:math:mi): parse5 does not recognize CDATA sections in fragment parsing
+  sample:    '<![CDATA[x]]>'
+  ultra:     (#x)
+  reference: (<!--[CDATA[x]]-->)
+--- attributed deviation #495 (fixed, fragment:math:mi): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:math:mi): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:math:mi): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:math:mi): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:math:mi): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+... 103 more attributed deviation(s)
+difftest_html: mode=fragment:math:mo samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=109 crashes=0
+--- attributed deviation #340 (fixed, fragment:math:mo): parse5 does not recognize CDATA sections in fragment parsing
+  sample:    '<![CDATA[x]]>'
+  ultra:     (#x)
+  reference: (<!--[CDATA[x]]-->)
+--- attributed deviation #495 (fixed, fragment:math:mo): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:math:mo): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:math:mo): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:math:mo): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:math:mo): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+... 103 more attributed deviation(s)
+difftest_html: mode=fragment:math:mn samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=109 crashes=0
+--- attributed deviation #340 (fixed, fragment:math:mn): parse5 does not recognize CDATA sections in fragment parsing
+  sample:    '<![CDATA[x]]>'
+  ultra:     (#x)
+  reference: (<!--[CDATA[x]]-->)
+--- attributed deviation #495 (fixed, fragment:math:mn): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:math:mn): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:math:mn): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:math:mn): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:math:mn): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+... 103 more attributed deviation(s)
+difftest_html: mode=fragment:math:ms samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=109 crashes=0
+--- attributed deviation #340 (fixed, fragment:math:ms): parse5 does not recognize CDATA sections in fragment parsing
+  sample:    '<![CDATA[x]]>'
+  ultra:     (#x)
+  reference: (<!--[CDATA[x]]-->)
+--- attributed deviation #495 (fixed, fragment:math:ms): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:math:ms): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:math:ms): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:math:ms): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:math:ms): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+... 103 more attributed deviation(s)
+difftest_html: mode=fragment:math:mtext samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=109 crashes=0
+--- attributed deviation #340 (fixed, fragment:math:mtext): parse5 does not recognize CDATA sections in fragment parsing
+  sample:    '<![CDATA[x]]>'
+  ultra:     (#x)
+  reference: (<!--[CDATA[x]]-->)
+--- attributed deviation #495 (fixed, fragment:math:mtext): parse5 older form rule inside template contents
+  sample:    '<template><table><form></form></table></template>'
+  ultra:     (template(table(form)))
+  reference: (template(table))
+--- attributed deviation #968 (fixed, fragment:math:mtext): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:math:mtext): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:math:mtext): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:math:mtext): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+... 103 more attributed deviation(s)
+difftest_html: mode=fragment:math:annotation-xml samples=3488 compared=3175 skipped_reference_deviation=313 mismatches=0 attributed_reference_deviations=13 crashes=0
+--- attributed deviation #968 (fixed, fragment:math:annotation-xml): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><col></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #969 (fixed, fragment:math:annotation-xml): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><caption>y</caption></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),#y)))))
+  reference: (table(tbody(tr(template(td(#x)))),caption(#y)))
+--- attributed deviation #970 (fixed, fragment:math:annotation-xml): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><colgroup><col></colgroup></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x))))))
+  reference: (table(tbody(tr(template(td(#x)))),colgroup(col)))
+--- attributed deviation #971 (fixed, fragment:math:annotation-xml): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tbody><tr><td>y</td></tr></tbody></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x)))),tbody(tr(td(#y)))))
+--- attributed deviation #972 (fixed, fragment:math:annotation-xml): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><tr><td>y</td></tr></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))),tr(td(#y)))))
+--- attributed deviation #976 (fixed, fragment:math:annotation-xml): parse5 does not treat template as a table scope boundary
+  sample:    '<table><tr><template><td>x</td><table><tr><td>y</td></tr></table></template></tr></table>'
+  ultra:     (table(tbody(tr(template(td(#x),td(#y))))))
+  reference: (table(tbody(tr(template(td(#x))))),table(tbody(tr(td(#y)))))
+... 7 more attributed deviation(s)
+difftest_html: TOTAL modes=46 compared=142875 mismatches=0 attributed_reference_deviations=1177 crashes=0
+DIFFTEST_EXIT=0

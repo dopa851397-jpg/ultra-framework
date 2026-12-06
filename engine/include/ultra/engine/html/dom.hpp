@@ -29,6 +29,7 @@ enum class NodeType : std::uint8_t {
 };
 
 class Document;
+class DocumentFragment;
 class Element;
 
 class Node {
@@ -57,6 +58,9 @@ class Node {
   // Removes this node from its parent and returns ownership (nullptr if no parent).
   std::unique_ptr<Node> Detach();
   void RemoveAllChildren();
+  // Changes the owner document of this node and all its descendants
+  // (DOM "adopt"). Template contents follow their template element.
+  void AdoptInto(Document* document);
 
   virtual std::string NodeName() const = 0;
   virtual std::string NodeValue() const { return {}; }
@@ -67,7 +71,8 @@ class Node {
   explicit Node(NodeType type) : type_(type) {}
 
  private:
-  void SetOwnerDocument(Document* document);
+  friend class Element;
+  virtual void SetOwnerDocument(Document* document);
 
   NodeType type_;
   Document* document_ = nullptr;
@@ -120,36 +125,73 @@ class DocumentType final : public Node {
   std::string system_id_;
 };
 
+// Element namespaces the HTML parser can create (WHATWG HTML Standard
+// §13.2.6.5 "create an element for a token"). Everything the HTML rules create
+// is in the HTML namespace; SVG and MathML come from foreign content.
+enum class Namespace : std::uint8_t { kHtml, kSvg, kMathML };
+
+// Attribute namespaces produced by "adjust foreign attributes". Attributes
+// without a namespace are plain HTML attributes.
+enum class AttributeNamespace : std::uint8_t { kNone, kXLink, kXml, kXmlns };
+
 struct Attribute {
+  // Local name (ASCII-lowercased by the tokenizer; SVG / MathML adjustments may
+  // restore mixed case).
   std::string name;
   std::string value;
+  // "" for attributes without a namespace, otherwise "xlink", "xml" or "xmlns".
+  std::string prefix;
+  AttributeNamespace ns = AttributeNamespace::kNone;
+  // The name used by serialization and by HasAttribute / GetAttribute.
+  std::string QualifiedName() const { return prefix.empty() ? name : prefix + ":" + name; }
 };
 
 class Element final : public Node {
  public:
-  explicit Element(std::string tag_name) : Node(NodeType::kElement), tag_name_(std::move(tag_name)) {}
+  explicit Element(std::string tag_name, Namespace ns = Namespace::kHtml)
+      : Node(NodeType::kElement), tag_name_(std::move(tag_name)), namespace_(ns) {}
+  ~Element() override;  // defined in the .cpp: DocumentFragment is incomplete here
 
   const std::string& tag_name() const { return tag_name_; }
+  Namespace namespace_uri() const { return namespace_; }
+  bool IsHtmlElement() const { return namespace_ == Namespace::kHtml; }
+  bool IsSvgElement() const { return namespace_ == Namespace::kSvg; }
+  bool IsMathMlElement() const { return namespace_ == Namespace::kMathML; }
+
   const std::vector<Attribute>& attributes() const { return attributes_; }
   bool HasAttribute(std::string_view name) const { return FindAttribute(name) != nullptr; }
-  // nullptr when the attribute is absent.
+  // nullptr when the attribute is absent. `name` is the qualified name
+  // ("xlink:href" for a namespaced attribute).
   const std::string* GetAttribute(std::string_view name) const { return FindAttribute(name); }
   // Replaces the first attribute with this name, or appends a new one.
   void SetAttribute(std::string name, std::string value);
+  // Replaces the attribute with this namespace and local name, or appends one.
+  void SetAttributeNs(AttributeNamespace ns, std::string prefix, std::string local_name,
+                      std::string value);
   bool RemoveAttribute(std::string_view name);
   std::string id() const;
   // The class attribute split on ASCII whitespace (empty tokens removed).
   std::vector<std::string> class_list() const;
   bool HasClass(std::string_view token) const;
 
+  // Template contents (HTML Standard §4.13.5): a DocumentFragment owned by the
+  // template element. nullptr for every other element and for a template whose
+  // contents were never needed.
+  DocumentFragment* template_content() const { return content_.get(); }
+  DocumentFragment* EnsureTemplateContent();
+
   std::string NodeName() const override { return tag_name_; }
   Node* CloneNode(bool deep) const override;
 
  private:
+  friend class Node;
   const std::string* FindAttribute(std::string_view name) const;
+  void SetOwnerDocument(Document* document) override;
 
   std::string tag_name_;
+  Namespace namespace_;
   std::vector<Attribute> attributes_;
+  std::unique_ptr<DocumentFragment> content_;
 };
 
 // Document compatibility mode (DOM Standard, "document mode"). The HTML parser
@@ -160,8 +202,14 @@ enum class QuirksMode : std::uint8_t { kNoQuirks, kQuirks, kLimitedQuirks };
 class DocumentFragment final : public Node {
  public:
   DocumentFragment() : Node(NodeType::kDocumentFragment) {}
+  // The template element whose contents this fragment holds, or nullptr.
+  Element* host() const { return host_; }
   std::string NodeName() const override { return "#document-fragment"; }
   Node* CloneNode(bool deep) const override;
+
+ private:
+  friend class Element;
+  Element* host_ = nullptr;
 };
 
 class Document final : public Node {
@@ -180,11 +228,17 @@ class Document final : public Node {
   QuirksMode quirks_mode() const { return quirks_mode_; }
   void set_quirks_mode(QuirksMode mode) { quirks_mode_ = mode; }
 
+  // "Scripting is enabled for a node" (WHATWG HTML Standard §2.5): it decides
+  // how <noscript> is parsed and how its text is serialized.
+  bool scripting_enabled() const { return scripting_enabled_; }
+  void set_scripting_enabled(bool enabled) { scripting_enabled_ = enabled; }
+
   std::string NodeName() const override { return "#document"; }
   Node* CloneNode(bool deep) const override;
 
  private:
   QuirksMode quirks_mode_ = QuirksMode::kNoQuirks;
+  bool scripting_enabled_ = true;
 };
 
 // --- Tree helpers (document order) ---

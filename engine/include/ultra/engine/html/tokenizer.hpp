@@ -56,6 +56,10 @@ class TokenSink {
  public:
   virtual ~TokenSink() = default;
   virtual void Emit(Token&& token) = 0;
+  // "There is an adjusted current node and it is not an element in the HTML
+  // namespace": decides whether "<![CDATA[" opens a CDATA section. The tree
+  // builder overrides this; a standalone tokenizer answers false.
+  virtual bool IsAdjustedCurrentNodeForeign() const { return false; }
 };
 
 // The subset of tokenizer states the tree builder needs to select directly.
@@ -110,6 +114,7 @@ class Tokenizer {
     return pos_ + ahead < input_.size() ? input_[pos_ + ahead] : kEndOfInput;
   }
   bool MatchAscii(std::string_view lower_case_word) const;
+  bool MatchAsciiAt(std::size_t offset, std::string_view word) const;
 
   std::vector<char32_t> input_;
   std::size_t pos_ = 0;
