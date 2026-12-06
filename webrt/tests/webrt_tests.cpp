@@ -23,7 +23,7 @@ static int g_failures = 0;
 static int g_checks = 0;
 #define CHECK(cond, name)                                                              \
   do {                                                                               \
-    ++g_checks;                                                                      \
+    ++g_checks; if(std::getenv("ULTRA_TEST_TRACE"))std::fprintf(stderr,"CHECK %d %s\n",g_checks,name);                                                                      \
     if (!(cond)) { ++g_failures; std::fprintf(stderr, "FAIL [%d]: %s\n", __LINE__, name); } \
   } while (0)
 
@@ -58,7 +58,10 @@ int main() {
   js::InstallGcFunction(*ctx);
 
   EventLoop loop;
-  const auto install = webrt::WebRuntime::Install(ctx.get(), loop);
+  PermissionPolicy policy_for_fixtures;
+  for(auto permission:{Permission::kNetwork,Permission::kLocalNetwork,Permission::kCookies,Permission::kLocalStorage,Permission::kFileSystemRead,Permission::kFileSystemWrite})policy_for_fixtures.Grant(permission);
+  webrt::WebRuntimeOptions main_options;main_options.permissions=&policy_for_fixtures;main_options.allow_opaque_origin=true;
+  const auto install = webrt::WebRuntime::Install(ctx.get(), loop, main_options);
   CHECK(install != nullptr, "WebRuntime installed (embedded script evaluated cleanly)");
 
   // ---------- atob / btoa ----------
@@ -364,7 +367,7 @@ int main() {
         auto c3 = e3->NewContext();
         js::InstallConsole(*c3); js::InstallGcFunction(*c3);
         EventLoop loop3;
-        webrt::WebRuntimeOptions o3; o3.storage_path = store_path;
+        webrt::WebRuntimeOptions o3; o3.storage_root=d;o3.storage_path="storage.json";o3.permissions=&policy_for_fixtures;
         const auto i3 = webrt::WebRuntime::Install(c3.get(), loop3, o3);
         CHECK(i3 != nullptr, "localStorage persist: installing runtime with storage_path");
         CHECK(EvalBool(*c3,
@@ -377,7 +380,7 @@ int main() {
         auto c4 = e4->NewContext();
         js::InstallConsole(*c4); js::InstallGcFunction(*c4);
         EventLoop loop4;
-        webrt::WebRuntimeOptions o4; o4.storage_path = store_path;
+        webrt::WebRuntimeOptions o4; o4.storage_root=d;o4.storage_path="storage.json";o4.permissions=&policy_for_fixtures;
         const auto i4 = webrt::WebRuntime::Install(c4.get(), loop4, o4);
         CHECK(i4 != nullptr, "localStorage persist: installing second runtime on same file");
         CHECK(EvalBool(*c4, "localStorage.getItem('persist_key') === 'ultra-persist-42'"),
@@ -391,13 +394,13 @@ int main() {
         auto c5 = e5->NewContext();
         js::InstallConsole(*c5); js::InstallGcFunction(*c5);
         EventLoop loop5;
-        webrt::WebRuntimeOptions o5; o5.storage_path = store_path;
+        webrt::WebRuntimeOptions o5; o5.storage_root=d;o5.storage_path="storage.json";o5.permissions=&policy_for_fixtures;
         const auto i5 = webrt::WebRuntime::Install(c5.get(), loop5, o5);
         CHECK(i5 != nullptr, "localStorage persist: corrupt file does not abort install");
         CHECK(EvalBool(*c5, "localStorage.length === 0"), "localStorage persist: corrupt file starts empty");
         struct stat st{};
-        CHECK(::stat((store_path + ".corrupt").c_str(), &st) == 0,
-              "localStorage persist: corrupt file renamed to .corrupt (not deleted)");
+        CHECK(::stat(store_path.c_str(), &st) == 0 && st.st_size == static_cast<off_t>(std::strlen("{ this is not json !!!")),
+              "localStorage persist: corrupt file preserved unchanged (no ambient rename)");
       }
     }
   }
@@ -462,7 +465,7 @@ int main() {
     EvalStr(*ctx, "globalThis.__pf = { before: -1, after: -1 };"
                   "fetch('" + http + "/preflight-count').then(function (r) { return r.text(); })"
                   ".then(function (t) { globalThis.__pf.before = Number(t);"
-                  "  return fetch('" + http + "/echo', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: 'x' }); })"
+                  "  return fetch('" + http + "/echo', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-Fresh-Preflight': '1' }, body: 'x' }); })"
                   ".then(function () { return fetch('" + http + "/preflight-count'); })"
                   ".then(function (r) { return r.text(); })"
                   ".then(function (t) { globalThis.__pf.after = Number(t); }); 'started'");
@@ -569,14 +572,14 @@ int main() {
   if (net_ok) {
     const std::string http = "http://127.0.0.1:" + std::to_string(fx.http_port);
     ultra::PermissionPolicy net_only;
-    net_only.Grant(ultra::Permission::kNetwork);   // kCookies وkLocalStorage غير ممنوحتين
+    net_only.Grant(ultra::Permission::kNetwork); net_only.Grant(ultra::Permission::kLocalNetwork);   // kCookies وkLocalStorage غير ممنوحتين
     auto e7 = js::Engine::Create(js::EngineKind::kQuickJS);
     CHECK(e7 != nullptr, "net-only-policy: engine created");
     if (e7) {
       auto c7 = e7->NewContext();
       js::InstallConsole(*c7); js::InstallGcFunction(*c7);
       EventLoop loop7;
-      webrt::WebRuntimeOptions o7; o7.permissions = &net_only;
+      webrt::WebRuntimeOptions o7; o7.permissions = &net_only; o7.allow_opaque_origin=true;
       const auto i7 = webrt::WebRuntime::Install(c7.get(), loop7, o7);
       CHECK(i7 != nullptr, "net-only-policy: WebRuntime installed");
       EvalStr(*c7, "globalThis.__ckp = { set: -1, echo: '' };"

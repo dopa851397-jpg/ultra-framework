@@ -18,8 +18,10 @@
 #   registry.py verify <dir> [--pkg-id ID]          # تحقق بصمات كل حزمة في المستودع
 #   registry.py install --from <dir|URL> <platform> [--dest DIR] [--version V]
 #   registry.py uninstall <dest> <pkg-id>
-import argparse, hashlib, json, os, shutil, sys, tarfile, urllib.request, time
+import argparse, hashlib, json, os, shutil, sys, tarfile, urllib.request, time, re
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sdk"))
+from integrity import safe_relative, verify_files
 
 INDEX = "index.json"
 
@@ -43,6 +45,31 @@ def save_index(reg_dir, index):
     tmp = p.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(tmp, p)
+
+def valid_package_id(value):
+    return isinstance(value, str) and re.fullmatch(r"ultra-sdk-[A-Za-z0-9][A-Za-z0-9_.-]*", value) is not None
+
+
+def validate_index_entry(pkg):
+    if not valid_package_id(pkg.get("pkg_id")):
+        die("unsafe SDK package id in registry")
+    expected = "ultra-sdk-{}-{}-{}".format(pkg.get("sdk_version"), pkg.get("platform"), pkg.get("arch"))
+    digest = pkg.get("sha256", "")
+    if (pkg["pkg_id"] != expected or not isinstance(digest, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", digest)
+            or pkg.get("file") != "blobs/" + digest + ".tar.gz"):
+        die("invalid registry identity/content-addressed blob path")
+
+
+def set_current(dest_root, sdk_id):
+    current = dest_root / "current"
+    temporary = dest_root / ("current.tmp-" + os.urandom(6).hex())
+    os.symlink(sdk_id, temporary)
+    try:
+        os.replace(temporary, current)
+    finally:
+        if temporary.is_symlink(): temporary.unlink()
+
 
 def cmd_init(args):
     d = Path(args.dir); d.mkdir(parents=True, exist_ok=True)
@@ -69,6 +96,7 @@ def cmd_add(args):
     digest = sha256_file(src)
     blob = d / "blobs" / f"{digest}.tar.gz"
     if blob.exists():
+        if sha256_file(blob) != digest: die("content-addressed registry blob is corrupt")
         log(f"blob already present ({digest[:16]}…) — reusing (content-addressed)")
     else:
         shutil.copy2(src, blob)
@@ -98,9 +126,11 @@ def cmd_list(args):
 
 def cmd_verify(args):
     d = Path(args.dir); index = load_index(d)
-    bad = 0
+    bad, checked = 0, 0
     for p in index["packages"]:
         if args.pkg_id and p["pkg_id"] != args.pkg_id: continue
+        validate_index_entry(p)
+        checked += 1
         blob = d / p["file"]
         if not blob.is_file():
             print(f"MISSING  {p['pkg_id']}  ({p['file']})"); bad += 1; continue
@@ -108,6 +138,9 @@ def cmd_verify(args):
         ok = got == p["sha256"]
         print(f"{'OK      ' if ok else 'CORRUPT '}{p['pkg_id']}  {got[:16]}…")
         if not ok: bad += 1
+    if checked == 0:
+        print("registry verify: no matching packages; nothing verified", file=sys.stderr)
+        return 1
     return 1 if bad else 0
 
 def _download(url, dest, expected_sha256):
@@ -135,25 +168,36 @@ def _extract_and_verify(blob, dest_root):
     tmp.mkdir(parents=True)
     try:
         with tarfile.open(blob) as tar:
-            root_members = {m.name.split("/")[0] for m in tar.getmembers() if m.name}
-            if len(root_members) != 1: die("tarball must contain exactly one top-level directory")
-            tar.extractall(tmp, filter="data")
-        extracted = tmp / next(iter(root_members))
+            members, names, total = [], set(), 0
+            for member in tar:
+                relative = safe_relative(member.name)
+                if member.name in names: die("duplicate archive entry: " + member.name)
+                names.add(member.name)
+                if not member.isfile() and not member.isdir(): die("SDK archives allow only regular files/directories")
+                total += member.size
+                if member.size < 0 or total > 8 * 1024**3 or len(names) > 50000:
+                    die("SDK archive exceeds extraction size/file-count limits")
+                if relative.parts[0] != dest_root.name:
+                    die("archive root does not match selected SDK id")
+                members.append(member)
+            for member in members:
+                destination = tmp / member.name
+                if member.isdir():
+                    destination.mkdir(parents=True, exist_ok=True)
+                else:
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    with tar.extractfile(member) as source, destination.open("xb") as target:
+                        shutil.copyfileobj(source, target, 1 << 20)
+                    destination.chmod(0o755 if member.mode & 0o111 else 0o644)
+        extracted = tmp / dest_root.name
         sdk_json_path = extracted / "sdk.json"
         if not sdk_json_path.is_file(): die("tarball missing sdk.json")
         sdk_json = json.loads(sdk_json_path.read_text(encoding="utf-8"))
-        # تحقق بصمات كل ملف مسجل في sdk.json — لا ملفات مطفية
-        bad = []
-        seen = set()
-        for rel, meta in sdk_json["files"].items():
-            f = extracted / rel
-            seen.add(rel)
-            if not f.is_file(): bad.append((rel, "missing")); continue
-            if sha256_file(f) != meta["sha256"]: bad.append((rel, "sha256 mismatch"))
-        extra = [str(p.relative_to(extracted)) for p in extracted.rglob("*") if p.is_file()
-                 and str(p.relative_to(extracted)) not in seen and p.name != "sdk.json"]
-        for rel in extra: bad.append((rel, "unregistered file in package"))
-        if bad: die("package failed integrity check: " + "; ".join(f"{r}: {w}" for r, w in bad[:10]))
+        expected = "ultra-sdk-{}-{}-{}".format(sdk_json.get("sdk_version"), sdk_json.get("platform"), sdk_json.get("arch"))
+        if sdk_json.get("sdk_format") != 1 or expected != dest_root.name:
+            die("SDK manifest identity/format does not match the selected package")
+        _checked, bad = verify_files(extracted, sdk_json.get("files"), ignored=("sdk.json",))
+        if bad: die("package failed integrity check: " + "; ".join(bad[:10]))
         os.replace(extracted, dest_root)
         return sdk_json
     finally:
@@ -178,11 +222,21 @@ def cmd_install(args):
     if args.version: candidates = [p for p in candidates if p["sdk_version"] == args.version]
     if not candidates: die(f"no SDK for platform={plat} arch={args.arch or '*'} version={args.version or '*'} in {src}")
     pkg = sorted(candidates, key=lambda p: p["sdk_version"])[-1]
+    validate_index_entry(pkg)
     sdk_id = pkg["pkg_id"]
     final_dir = dest_root / sdk_id
+    if final_dir.is_symlink(): die("refusing SDK installation through a symlink")
     if final_dir.is_dir() and (final_dir / ".ultra-installed.json").is_file():
-        log(f"already installed: {final_dir} (offline no-op)")
+        receipt = json.loads((final_dir / ".ultra-installed.json").read_text())
+        if receipt.get("sha256") != pkg["sha256"]:
+            die("same-version SDK content changed; explicitly uninstall before replacing it")
+        installed = json.loads((final_dir / "sdk.json").read_text())
+        _checked, bad = verify_files(final_dir, installed.get("files"))
+        if bad: die("installed SDK is corrupt: " + "; ".join(bad[:10]))
+        set_current(dest_root, sdk_id)
+        log(f"already installed and verified: {final_dir} (offline no-op)")
         return 0
+    if final_dir.exists(): die("destination exists without a valid installation receipt; refusing to overwrite")
     download_to = dest_root / ".downloads" / (sdk_id + ".tar.gz")
     download_to.parent.mkdir(parents=True, exist_ok=True)
     url = _local_source(src, pkg)
@@ -200,18 +254,15 @@ def cmd_install(args):
         "pkg_id": sdk_id, "installed_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "sha256": pkg["sha256"], "source": src, "sdk_format": sdk_json.get("sdk_format", 1)}, indent=2) + "\n")
     # current → الإصدار المثبت
-    current = dest_root / "current"
-    tmp_link = dest_root / "current.tmp-link"
-    if tmp_link.exists() or tmp_link.is_symlink(): tmp_link.unlink()
-    os.symlink(sdk_id, tmp_link)
-    os.replace(tmp_link, current)
+    set_current(dest_root, sdk_id)
     log(f"installed {sdk_id} -> {final_dir}")
     log(f"current -> {sdk_id}")
     return 0
 
 def cmd_uninstall(args):
+    if not valid_package_id(args.pkg_id): die("unsafe SDK package id")
     final_dir = Path(args.dest).expanduser() / args.pkg_id
-    if not final_dir.is_dir(): die(f"not installed: {final_dir}")
+    if not final_dir.is_dir() or final_dir.is_symlink(): die(f"not installed as a real SDK directory: {final_dir}")
     shutil.rmtree(final_dir)
     current = Path(args.dest).expanduser() / "current"
     if current.is_symlink() and os.readlink(current) == args.pkg_id: current.unlink()
@@ -233,7 +284,10 @@ def main():
     p = sub.add_parser("uninstall"); p.add_argument("pkg_id")
     p.add_argument("--dest", default=os.path.expanduser("~/.ultra/sdk")); p.set_defaults(func=cmd_uninstall)
     args = ap.parse_args()
-    return args.func(args)
+    try:
+        return args.func(args)
+    except (ValueError, OSError, tarfile.TarError) as exc:
+        die("registry operation failed: " + str(exc), 1)
 
 if __name__ == "__main__":
     sys.exit(main())

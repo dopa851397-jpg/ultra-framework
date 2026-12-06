@@ -1,0 +1,14 @@
+{
+  "ultra_version": "0.1.0",
+  "generated": "2026-12-01T11:51:29",
+  "app_id": "com.ultra.hello",
+  "headless": true,
+  "ucl_backend": "dawn-vulkan",
+  "icu": { "version": "78.2.0", "data_file": "icu/common/icudtl.dat",
+             "arabic_decimal_1234_5": "١٬٢٣٤٫٥", "ok": true },
+  "js": { "engine": "QuickJS", "version": "2024-01-13",
+           "marker_eval": "ULTRA_JS_OK", "exceptions_handled": true, "ok": true },
+  "frame": { "path": "build/final-hello/ultra-frame.ppm", "bytes": 691215, "ok": true },
+  "event_loop": { "tasks_processed": 4, "timers_fired": 1, "max_pending": 4 },
+  "result": "PASS"
+}

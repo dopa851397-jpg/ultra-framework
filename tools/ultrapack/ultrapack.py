@@ -56,8 +56,13 @@ def link_order_libs(modules, name, out_dir):
 
 def module_objects(module, out_dir):
     mod_out = Path(out_dir) / module.name
-    objs = sorted(str(p) for p in mod_out.glob("*.o"))
-    if not objs: die(f"no objects in {mod_out} — run 'uboot build {module.name}' first")
+    record = mod_out / ".build.json"
+    if not record.is_file():
+        die(f"missing UBuild object manifest in {mod_out} — rebuild {module.name}")
+    state = json.loads(record.read_text(encoding="utf-8"))
+    objs = state.get("objects", [])
+    if not objs or any(not Path(p).is_file() or sha256_file(p) != state.get("inputs", {}).get(p) for p in objs):
+        die(f"missing/corrupt objects in {mod_out} — rebuild {module.name}")
     return objs
 
 def module_link_libs_union(modules, name):

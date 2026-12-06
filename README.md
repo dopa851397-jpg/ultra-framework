@@ -1,4 +1,30 @@
-# Ultra Framework — حزمة التوافق الرجعي والأمامي (Backward & Forward Compatibility)
+# Ultra — لغة هجينة وNative Runtime وأدوات بناء
+
+## الحالة الحالية: تدقيق 2026-12-01
+
+Ultra ليست متصفحًا أو Electron/CEF/WebView wrapper. الرؤية **Ultra HTML** مع توافق الويب تدريجيًا ومسار Native حقيقي. لا يعني وجود مصدر Chromium وجود محرك ويب يعمل.
+
+- [الحالة الهندسية المثبتة](docs/ULTRA-ENGINEERING-STATUS.md): المصدر والاختبارات والعيوب وحدود الدعم.
+- [خطة التنفيذ بمعايير القبول](docs/ROADMAP.md) · [المعمارية](docs/architecture/ULTRA-SYSTEM.md) · [القرارات الحديثة](docs/architecture/decisions/).
+- خط الأساس: `447fab7e`؛ العمل المحلي على `engineering/2026-12-01-foundation`. أُصلحت صحة UBuild وبوابات الاختبار/ELF وحدود redirect وSDK/registry.
+- أُضيف [مترجم `native-static-v0`](docs/language/NATIVE-STATIC-V0.md): parsing → types → IR → folding → scene → C++/UBuild → ELF فعلي. **ليس HTML5 أو UltraCC**.
+- التحقق المحلي: **31 اختبار بناء + 22 اختبار مترجم + 18 اختبار SDK/registry ناجحة**؛ runtime **7 PASS + 1 PARTIAL** (Wayland غير متاحة)؛ تدفق SDK حقيقي **32 PASS / 0 FAIL**؛ hello_ultra/ICU/QuickJS أُعيد تشغيله بنجاح. **لا Blink/DOM/CSS engine ولا framework compatibility مثبتة**.
+- GN/Ninja/Clang/depot_tools تبقى مؤقتًا لبناء upstream عند الحاجة؛ ليست مسار بناء تطبيق Ultra النهائي. لا ادعاء أن UltraCC استبدلها.
+- ترخيص Ultra لم يختره المالك بعد؛ لا نشر release عامًا أو اختيار ترخيص تلقائيًا.
+
+### تجربة الشريحة الأصلية الآن (Linux / GCC bootstrap)
+
+```sh
+./ultra compile apps/native-static/hello.ultra.html --profile native-static-v0 \
+  --name hello_native --out build/native-hello --package build/hello-native.tar.gz
+./build/native-hello/hello_native --frame build/native-hello/frame.ppm --text
+```
+
+التطبيق الناتج لا يحتاج Python/Node/Bun أو SDK وقت التشغيل، لكنه يحتاج مكتبات النظام ذات ABI المتوافق. الشريحة نصوص وثوابت فقط بخط ASCII محدود؛ ميزات الويب غير المدعومة تُرفض صراحة. [إعادة الإنتاج](docs/build/REPRODUCING.md) · [الاختبارات](docs/testing/README.md) · [القياسات وحدودها](docs/benchmarks/README.md).
+
+> الأقسام التالية سجل تاريخي (2026-11-27 إلى 29). عبارات «الآن» والأرقام فيها لا تُعد دليلًا على النسخة الحالية؛ المرجع الحالي هو التقرير المرتبط أعلاه. بعض التقارير القديمة تتعارض مع الشفرة/CI؛ صُرّح بذلك في التدقيق.
+
+# الأرشيف — حزمة التوافق الرجعي والأمامي
 
 التصميم الكامل + التنفيذ المرجعي لنظام **Ultra Compatibility Layer (UCL)** ودعم الإصدارات القديمة والحديثة على Windows / macOS / Linux / Android / iOS.
 

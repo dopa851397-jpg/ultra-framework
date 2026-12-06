@@ -3,12 +3,22 @@
 #include <cstdio>
 #include <cstring>
 #include <algorithm>
+#include <stdexcept>
 
 namespace ultra::gfx {
 
 const uint8_t* GlyphRows(char c);   // font5x7.cpp
 
-Framebuffer::Framebuffer(uint32_t width, uint32_t height) : width_(width), height_(height), pixels_(width * height) {
+namespace {
+size_t PixelCount(uint32_t width, uint32_t height) {
+  if (!width || !height || width > 16384 || height > 16384 || uint64_t(width) * height > 64ull * 1024 * 1024)
+    throw std::length_error("framebuffer dimensions exceed bounded software surface");
+  return size_t(width) * height;
+}
+}
+Framebuffer::Framebuffer(uint32_t width, uint32_t height) : Framebuffer(width, height, {}) {}
+Framebuffer::Framebuffer(uint32_t width, uint32_t height, std::shared_ptr<MemoryLedger> ledger)
+    : width_(width), height_(height), pixels_(PixelCount(width, height), TrackingAllocator<uint32_t>(std::move(ledger))) {
   std::fill(pixels_.begin(), pixels_.end(), ARGB(255, 0, 0, 0));
 }
 Framebuffer::~Framebuffer() = default;
@@ -113,8 +123,11 @@ bool Framebuffer::SavePpm(const std::string& path) const {
         static_cast<unsigned char>(p & 0xFF)};
     std::fwrite(rgb, 1, 3, f);
   }
-  std::fclose(f);
-  return true;
+  // Buffered writes may fail only on flush/close (e.g. a full filesystem).
+  // Do not let callers publish a PASS report for a truncated frame.
+  const bool written = std::ferror(f) == 0;
+  const int closed = std::fclose(f);
+  return written && closed == 0;
 }
 
 uint64_t Framebuffer::NonBackgroundPixels(uint32_t background) const {

@@ -1,0 +1,13 @@
+# ASan+UBSan+LSan dumper, 20000 random samples + corpus
+# seed=7
+difftest_html: fixed=414 random=20000 compared=19516 skipped_known_gap=7 skipped_reference_deviation=897
+difftest_html: mismatches=0 attributed_reference_deviations=0 crashes=0
+exit=0 (see html-engine-difftest.log for the plain build)
+# seed=42
+difftest_html: fixed=414 random=20000 compared=19533 skipped_known_gap=7 skipped_reference_deviation=880
+difftest_html: mismatches=0 attributed_reference_deviations=1 crashes=0
+--- attributed deviation #7765 (random): parse5 legacy in-row section end tag
+  sample:    '<caption a=b c=d><a b=c/><figure disabled><tt id><article a="<b>&amp;">😀<table></figure><!-- c -->&amp;é<!--&amp;--><legend href=\'?a=1&b=2\'></legend></<table><html data-x=1><tbody id=x><col type=checkbox/>  <tt lang=ar></tt>x<tfoot type=hidden/><td a="<b>&amp;"><code href=\'?a=1&b=2\'><!doctype html SYSTEM "about:legacy-compat"><footer A=B a=c/></code></td></tbody><td type=checkbox></td></html></table></table></article></tt></caption>'
+  ultra:     doc(html[data-x=1](head,body(a[b=c/](figure[disabled=](tt[id=](article[a=<b>&](#😀&é,legend[href=?a=1&b=2],tt[lang=ar],#x,table(<!-- c -->,<!--&amp;-->,<!--<table-->,tbody[id=x],colgroup(col[type=checkbox/],#  ),tfoot[type=hidden/](tr(td[a=<b>&](code[href=?a=1&b=2],footer[a=B](code[href=?a=1&b=2])),td[type=checkbox]))))))))))
+  reference: doc(html[data-x=1](head,body(a[b=c/](figure[disabled=](tt[id=](article[a=<b>&](#😀&é,legend[href=?a=1&b=2],tt[lang=ar],#x,table(<!-- c -->,<!--&amp;-->,<!--<table-->,tbody[id=x],colgroup(col[type=checkbox/],#  ),tfoot[type=hidden/](tr(td[a=<b>&](code[href=?a=1&b=2],footer[a=B](code[href=?a=1&b=2]))),tr(td[type=checkbox]))))))))))
+exit=0 (see html-engine-difftest.log for the plain build)

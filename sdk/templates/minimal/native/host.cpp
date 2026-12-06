@@ -1,4 +1,5 @@
 #include "ultra/application.hpp"
+#include "ultra/runtime_abi.h"
 #include "ultra/log.hpp"
 #include "ultra/js/engine.hpp"
 #include "ultra/js/bindings.hpp"
@@ -27,6 +28,7 @@ struct RunState {
 }  // namespace
 
 int main(int argc, char** argv) {
+  if (ultra_runtime_check_abi(ULTRA_RUNTIME_ABI_VERSION) != ULTRA_OK) return 78;
   std::string out_dir = ".";
   for (int i = 1; i < argc; ++i) {
     if (!std::strcmp(argv[i], "--out-dir") && i + 1 < argc) out_dir = argv[++i];
@@ -56,8 +58,9 @@ int main(int argc, char** argv) {
   auto state = std::make_shared<RunState>();
 
   int rc = 0;
-  ctx.loop.Post([&rc, state] {
-    auto engine = ultra::js::Engine::Create(ultra::js::EngineKind::kQuickJS);
+  ctx.loop.Post([&rc, state, ledger = app.Ledger()] {
+    ultra::js::EngineOptions jsopts; jsopts.ledger = ledger;
+    auto engine = ultra::js::Engine::Create(ultra::js::EngineKind::kQuickJS, jsopts);
     if (!engine) {
       std::fprintf(stderr, "FATAL: JS engine unavailable\n");
       rc = 1;
@@ -65,6 +68,7 @@ int main(int argc, char** argv) {
     }
     const auto caps = engine->Capabilities();
     const auto jsctx = engine->NewContext();
+    if (!jsctx) { rc = 1; return; }
     ultra::js::InstallConsole(*jsctx);
     std::string src(reinterpret_cast<const char*>(kEmbeddedMainJs), kEmbeddedMainJsLen);
     std::string out, err;
@@ -82,7 +86,7 @@ int main(int argc, char** argv) {
     std::fprintf(stderr, "[ultra] %s %s — eval ok\n", caps.engine_name.c_str(), caps.engine_version.c_str());
     std::printf("%s\n", out.c_str());
   });
-  ctx.loop.PostDelayed([&ctx] { ctx.loop.Quit(); }, 5);
+  ctx.loop.Post([&ctx] { ctx.loop.Quit(); });
 
   const int loop_rc = app.Run();
 

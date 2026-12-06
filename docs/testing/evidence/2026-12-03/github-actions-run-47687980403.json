@@ -1,0 +1,61 @@
+{
+  "id": 47687980403,
+  "name": "ultra-compat",
+  "head_sha": "70681e619634d2d2959ee967172c27dde158ff4d",
+  "head_branch": "arena/82488859-ultra-framework",
+  "event": "pull_request",
+  "status": "completed",
+  "conclusion": "success",
+  "created_at": "2026-12-06T18:53:10Z",
+  "updated_at": "2026-12-06T18:56:27Z",
+  "html_url": "https://github.com/dopa851397-jpg/ultra-framework/actions/runs/47687980403",
+  "run_started_at": "2026-12-06T18:53:10Z",
+  "jobs": [
+    {
+      "id": 146203763702,
+      "name": "msv-symbol-gate-ubuntu2004",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-06T18:53:13Z",
+      "completed_at": "2026-12-06T18:54:12Z",
+      "html_url": "https://github.com/dopa851397-jpg/ultra-framework/actions/runs/47687980403/job/146203763702"
+    },
+    {
+      "id": 146203763961,
+      "name": "build-and-test-linux",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-06T18:53:13Z",
+      "completed_at": "2026-12-06T18:56:17Z",
+      "html_url": "https://github.com/dopa851397-jpg/ultra-framework/actions/runs/47687980403/job/146203763961"
+    },
+    {
+      "id": 146203764937,
+      "name": "nightly-physical-lab",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-06T18:53:11Z",
+      "completed_at": "2026-12-06T18:53:10Z",
+      "html_url": "https://github.com/dopa851397-jpg/ultra-framework/actions/runs/47687980403/job/146203764937"
+    },
+    {
+      "id": 146203765098,
+      "name": "hello-ultra-end-to-end",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-06T18:53:11Z",
+      "completed_at": "2026-12-06T18:53:10Z",
+      "html_url": "https://github.com/dopa851397-jpg/ultra-framework/actions/runs/47687980403/job/146203765098"
+    },
+    {
+      "id": 146204742703,
+      "name": "compat-report",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-06T18:56:20Z",
+      "completed_at": "2026-12-06T18:56:27Z",
+      "html_url": "https://github.com/dopa851397-jpg/ultra-framework/actions/runs/47687980403/job/146204742703"
+    }
+  ],
+  "note": "Job logs and uploaded artifacts are served from blob storage hosts that this sandbox cannot reach; only the run/job status from the GitHub API is recorded here."
+}

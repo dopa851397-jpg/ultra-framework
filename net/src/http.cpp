@@ -10,6 +10,8 @@
 #include <cstring>
 #include <strings.h>
 #include <algorithm>
+#include <charconv>
+#include <set>
 
 namespace ultra::net {
 namespace {
@@ -28,12 +30,15 @@ std::string Trim(const std::string& s) {
 // حل الرابط في Location بالنسبة لرابط الطلب الحالي (RFC 7231 §7.1.2 — الممارسة الشائعة).
 bool ResolveLocation(const Url& base, const std::string& location, Url* out, std::string* err) {
   const std::string loc = Trim(location);
-  if (loc.empty()) { if (err) *err = "empty Location"; return false; }
+  if (loc.empty()) {
+    if (err) *err = "empty Location";
+    return false;
+  }
   std::string absolute;
   if (loc.compare(0, 2, "//") == 0) {
-    absolute = base.scheme + ":" + loc;            // scheme-relative
+    absolute = base.scheme + ":" + loc;  // scheme-relative
   } else if (loc.find("://") != std::string::npos) {
-    absolute = loc;                                 // مطلق
+    absolute = loc;  // مطلق
   } else if (loc.front() == '/') {
     std::string authority = base.host;
     if (base.host.find(':') != std::string::npos) authority = "[" + base.host + "]";
@@ -65,31 +70,23 @@ struct RawResponse {
 
 std::string HeaderValue(const std::vector<std::pair<std::string, std::string>>& headers,
                         const char* name_lc) {
-  for (const auto& [k, v] : headers) if (k == name_lc) return v;
+  for (const auto& [k, v] : headers)
+    if (k == name_lc) return v;
   return {};
 }
 
 // تنفيذ طلب واحد بلا إعادة توجيه. deadline شامل من المستدعي.
-bool ExecuteOnce(const HttpRequest& req, const Url& url,
-                 const detail::Clock::time_point& deadline,
+bool ExecuteOnce(const HttpRequest& req, const Url& url, const detail::Clock::time_point& deadline,
                  HttpResponse* out) {
   detail::Transport t;
   NetError err = NetError::kNone;
   std::string detail_msg;
   if (!detail::ConnectTransport(url, static_cast<uint32_t>(detail::RemainingMs(deadline)),
-                                req.extra_ca_file, &t, &err, &detail_msg)) {
+                                req.extra_ca_file, &t, &err, &detail_msg, req.policy)) {
     out->transport_ok = false;
     out->error = err;
     out->error_detail = detail_msg;
     return false;
-  }
-
-  // رفض CR/LF في أسماء/قيم الترويسات — لا حقن ترويسات أبدًا (فحص قبل الكتابة على السلك)
-  for (const auto& [k, v] : req.headers) {
-    for (char c : k)
-      if (c == '\r' || c == '\n') { out->error = NetError::kInvalidUrl; out->error_detail = "header name contains CR/LF"; return false; }
-    for (char c : v)
-      if (c == '\r' || c == '\n') { out->error = NetError::kInvalidUrl; out->error_detail = "header value contains CR/LF"; return false; }
   }
 
   const std::string method = HttpMethodName(req.method);
@@ -101,7 +98,9 @@ bool ExecuteOnce(const HttpRequest& req, const Url& url,
   if (!default_port) authority += ":" + std::to_string(url.port);
   h += "Host: " + authority + "\r\n";
   h += "User-Agent: UltraNet/0.1 (+https://ultra.framework)\r\n";
-  h += "Accept: */*\r\n";
+  if (std::none_of(req.headers.begin(), req.headers.end(),
+                   [](const auto& h) { return ToLower(h.first) == "accept"; }))
+    h += "Accept: */*\r\n";
   h += "Connection: close\r\n";
   bool have_content_length = false;
   bool have_auth = false;
@@ -128,7 +127,7 @@ bool ExecuteOnce(const HttpRequest& req, const Url& url,
     return false;
   }
   if (wrc != 0) {
-    out->error = NetError::kIoError;
+    out->error = wrc == -3 ? NetError::kPermissionDenied : NetError::kIoError;
     out->error_detail = "write failed";
     return false;
   }
@@ -141,85 +140,92 @@ bool ExecuteOnce(const HttpRequest& req, const Url& url,
     out->error_detail = detail_msg;
     return false;
   }
-  // تحليل سطر الحالة
-  const size_t line_end = head.find("\r\n");
-  const std::string status_line = head.substr(0, line_end);
-  RawResponse raw;
-  {
-    const size_t sp1 = status_line.find(' ');
-    if (sp1 == std::string::npos) {
-      out->error = NetError::kHttpError; out->error_detail = "bad status line: " + status_line;
-      return false;
-    }
-    const long code = std::strtol(status_line.c_str() + sp1 + 1, nullptr, 10);
-    if (code < 100 || code > 599) {
-      out->error = NetError::kHttpError; out->error_detail = "status out of range: " + status_line;
-      return false;
-    }
-    raw.status = static_cast<uint16_t>(code);
-    const size_t sp2 = status_line.find(' ', sp1 + 1);
-    raw.status_text = (sp2 == std::string::npos) ? std::string() : Trim(status_line.substr(sp2 + 1));
+  HttpResponse raw;
+  if (!ParseResponseHead(head, &raw, &detail_msg)) {
+    out->error = NetError::kHttpError;
+    out->error_detail = detail_msg;
+    return false;
   }
-  // تحليل الترويسات
-  size_t pos = line_end + 2;
-  const size_t head_end = head.size();
-  while (pos < head_end) {
-    const size_t eol = head.find("\r\n", pos);
-    const size_t stop = (eol == std::string::npos) ? head_end : eol;
-    const std::string line = head.substr(pos, stop - pos);
-    pos = (eol == std::string::npos) ? head_end : eol + 2;
-    if (line.empty()) break;
-    const size_t colon = line.find(':');
-    if (colon == std::string::npos) continue;  // سطر ترويسة فاسد — يُتجاهل (صريحًا، وليس إسقاطًا صامتًا للطلب)
-    raw.headers.emplace_back(ToLower(Trim(line.substr(0, colon))), Trim(line.substr(colon + 1)));
+  if (raw.status < 200) {
+    out->error = NetError::kHttpError;
+    out->error_detail = "informational responses unsupported";
+    return false;
   }
 
   // الجسم
   constexpr size_t kMaxBody = 64u * 1024u * 1024u;
   const std::string te = ToLower(HeaderValue(raw.headers, "transfer-encoding"));
   std::string body;
-  if (req.method == HttpMethod::kHead) {
+  if (req.method == HttpMethod::kHead || raw.status == 204 || raw.status == 304) {
     // لا جسم في رد HEAD — أي بايتات تلي الترويسات خطأ في الخادم؛ نتجاهلها.
     body.clear();
-  } else if (te.find("chunked") != std::string::npos) {
+  } else if (te == "chunked") {
     for (;;) {
       std::string size_line;
       if (!reader.ReadUntil(deadline, "\r\n", 8 * 1024, &size_line, &err, &detail_msg)) {
-        out->error = err; out->error_detail = detail_msg; return false;
+        out->error = err;
+        out->error_detail = detail_msg;
+        return false;
       }
       // أزل \r\n ثم امتدادات chunk (;ext=…)
       size_line.erase(size_line.find_last_not_of("\r\n") + 1);
       const size_t semi = size_line.find(';');
       if (semi != std::string::npos) size_line.erase(semi);
       const std::string size_trimmed = Trim(size_line);
-      char* endp = nullptr;
-      const unsigned long chunk_len = std::strtoul(size_trimmed.c_str(), &endp, 16);
-      if (endp == size_trimmed.c_str() || *endp != '\0') {
-        out->error = NetError::kHttpError; out->error_detail = "bad chunk size line";
+      uint64_t chunk_len = 0;
+      auto parsed = std::from_chars(size_trimmed.data(), size_trimmed.data() + size_trimmed.size(),
+                                    chunk_len, 16);
+      if (size_trimmed.empty() || parsed.ec != std::errc() ||
+          parsed.ptr != size_trimmed.data() + size_trimmed.size()) {
+        out->error = NetError::kHttpError;
+        out->error_detail = "invalid chunk size";
         return false;
       }
       if (chunk_len == 0) {
         // تخطي الـ trailers حتى سطر فارغ
+        size_t trailer_bytes = 0;
         for (;;) {
           std::string trailer;
           if (!reader.ReadUntil(deadline, "\r\n", 64 * 1024, &trailer, &err, &detail_msg)) {
-            out->error = err; out->error_detail = detail_msg; return false;
+            out->error = err;
+            out->error_detail = detail_msg;
+            return false;
+          }
+          trailer_bytes += trailer.size();
+          if (trailer_bytes > 65536) {
+            out->error = NetError::kTooLarge;
+            out->error_detail = "trailers exceed limit";
+            return false;
           }
           if (trailer == "\r\n") break;
+          auto colon = trailer.find(':');
+          auto name = ToLower(trailer.substr(0, colon));
+          if (colon == std::string::npos ||
+              !ValidHeader(name, trailer.substr(colon + 1, trailer.size() - colon - 3)) ||
+              name == "content-length" || name == "transfer-encoding" ||
+              name.rfind("access-control-", 0) == 0) {
+            out->error = NetError::kHttpError;
+            out->error_detail = "invalid/forbidden trailer";
+            return false;
+          }
         }
         break;
       }
-      if (body.size() + chunk_len > kMaxBody) {
-        out->error = NetError::kTooLarge; out->error_detail = "chunked body exceeds 64MB";
+      if (chunk_len > kMaxBody - body.size()) {
+        out->error = NetError::kTooLarge;
+        out->error_detail = "chunked body exceeds 64MB";
         return false;
       }
       std::string chunk_data;
       if (!reader.ReadExact(deadline, chunk_len, &chunk_data, &err, &detail_msg)) {
-        out->error = err; out->error_detail = detail_msg; return false;
+        out->error = err;
+        out->error_detail = detail_msg;
+        return false;
       }
       std::string crlf;
       if (!reader.ReadExact(deadline, 2, &crlf, &err, &detail_msg) || crlf != "\r\n") {
-        out->error = NetError::kHttpError; out->error_detail = "missing CRLF after chunk";
+        out->error = NetError::kHttpError;
+        out->error_detail = "missing CRLF after chunk";
         return false;
       }
       body += chunk_data;
@@ -227,22 +233,33 @@ bool ExecuteOnce(const HttpRequest& req, const Url& url,
   } else {
     const std::string cl = HeaderValue(raw.headers, "content-length");
     if (!cl.empty()) {
-      char* endp = nullptr;
-      const unsigned long n = std::strtoul(cl.c_str(), &endp, 10);
-      if (endp == cl.c_str() || *endp != '\0' || n > kMaxBody) {
-        out->error = NetError::kTooLarge; out->error_detail = "bad/huge Content-Length";
+      uint64_t n = 0;
+      auto parsed = std::from_chars(cl.data(), cl.data() + cl.size(), n, 10);
+      if (parsed.ec != std::errc() || parsed.ptr != cl.data() + cl.size() || n > kMaxBody) {
+        out->error = NetError::kTooLarge;
+        out->error_detail = "bad/huge Content-Length";
         return false;
       }
       if (!reader.ReadExact(deadline, n, &body, &err, &detail_msg)) {
-        out->error = err; out->error_detail = detail_msg; return false;
+        out->error = err;
+        out->error_detail = detail_msg;
+        return false;
       }
     } else {
       if (!reader.ReadToEof(deadline, kMaxBody, &body, &err, &detail_msg)) {
-        out->error = err; out->error_detail = detail_msg; return false;
+        out->error = err;
+        out->error_detail = detail_msg;
+        return false;
       }
     }
   }
 
+  auto final_permission = t.policy->Check(t.local_peer);
+  if (final_permission != NetError::kNone) {
+    out->error = final_permission;
+    out->error_detail = "network revoked/cancelled";
+    return false;
+  }
   out->transport_ok = true;
   out->error = NetError::kNone;
   out->status = raw.status;
@@ -254,9 +271,69 @@ bool ExecuteOnce(const HttpRequest& req, const Url& url,
 
 }  // namespace
 
+bool ResolveRedirect(const Url& base, const std::string& location, Url* out, std::string* error) {
+  return ResolveLocation(base, location, out, error);
+}
+bool PrepareRedirect(HttpRequest* req, const Url& current, const Url& next, uint16_t status,
+                     std::string* error) {
+  if (!req || (next.scheme != "http" && next.scheme != "https") || !next.userinfo.empty() ||
+      (current.scheme == "https" && next.scheme != "https")) {
+    if (error) *error = "redirect requires HTTP(S) without userinfo or TLS downgrade";
+    return false;
+  }
+  if (current.scheme != next.scheme || current.host != next.host || current.port != next.port) {
+    req->headers.erase(std::remove_if(req->headers.begin(), req->headers.end(),
+                                      [](const auto& h) {
+                                        auto name = ToLower(h.first);
+                                        return name == "authorization" ||
+                                               name == "proxy-authorization" || name == "cookie" ||
+                                               name == "cookie2";
+                                      }),
+                       req->headers.end());
+  }
+  if ((status == 303 && req->method != HttpMethod::kHead) ||
+      ((status == 301 || status == 302) && req->method != HttpMethod::kGet &&
+       req->method != HttpMethod::kHead)) {
+    req->method = HttpMethod::kGet;
+    req->body.clear();
+    req->headers.erase(std::remove_if(req->headers.begin(), req->headers.end(),
+                                      [](const auto& h) {
+                                        auto n = ToLower(h.first);
+                                        return n == "content-type" || n == "content-encoding" ||
+                                               n == "content-language" || n == "content-location";
+                                      }),
+                       req->headers.end());
+  }
+  req->url = next.raw;
+  return true;
+}
+
 HttpResponse ExecuteRequest(const HttpRequest& req_in) {
   HttpResponse out;
   HttpRequest req = req_in;
+  auto authorization = req.policy ? req.policy->Check() : NetError::kPermissionDenied;
+  if (authorization != NetError::kNone) {
+    out.error = authorization;
+    out.error_detail = "network denied/cancelled";
+    return out;
+  }
+  size_t header_bytes = 0;
+  if (req.headers.size() > 256 || req.body.size() > 64u * 1024u * 1024u || req.max_redirects > 20 ||
+      std::string(HttpMethodName(req.method)) == "INVALID") {
+    out.error = NetError::kTooLarge;
+    out.error_detail = "request limits/method";
+    return out;
+  }
+  for (const auto& h : req.headers) {
+    auto name = ToLower(h.first);
+    header_bytes += h.first.size() + h.second.size() + 4;
+    if (!ValidHeader(h.first, h.second) || name == "transfer-encoding" || name == "trailer" ||
+        name == "upgrade" || header_bytes > 65536) {
+      out.error = NetError::kHttpError;
+      out.error_detail = "invalid/forbidden request headers";
+      return out;
+    }
+  }
   Url current;
   std::string err;
   if (!ParseUrl(req.url, &current, &err)) {
@@ -282,10 +359,9 @@ HttpResponse ExecuteRequest(const HttpRequest& req_in) {
     out.final_url = current.raw;
     out.redirects = redirect_count;
     const uint16_t s = out.status;
-    const bool is_redirect =
-        (s == 301 || s == 302 || s == 303 || s == 307 || s == 308);
+    const bool is_redirect = (s == 301 || s == 302 || s == 303 || s == 307 || s == 308);
     const std::string location = HeaderValue(out.headers, "location");
-    if (!is_redirect || location.empty()) return out;
+    if (!req.follow_redirects || !is_redirect || location.empty()) return out;
     if (redirect_count >= req.max_redirects) {
       out.transport_ok = false;
       out.error = NetError::kRedirectLoop;
@@ -299,18 +375,11 @@ HttpResponse ExecuteRequest(const HttpRequest& req_in) {
       out.error_detail = "bad Location header: " + err;
       return out;
     }
-    // 303 → GET دائمًا؛ 301/302 تُحوِّل أي شيء إلا GET/HEAD إلى GET (ممارسة متصفحات شائعة)؛
-    // 307/308 تحافظ على الدالة والجسم.
-    if (s == 303 || ((s == 301 || s == 302) && req.method != HttpMethod::kGet &&
-                     req.method != HttpMethod::kHead)) {
-      req.method = HttpMethod::kGet;
-      req.body.clear();
-      req.headers.erase(std::remove_if(req.headers.begin(), req.headers.end(),
-                                       [](const auto& h) {
-                                         const std::string k = ToLower(h.first);
-                                         return k == "content-type";
-                                       }),
-                        req.headers.end());
+    if (!PrepareRedirect(&req, current, next, s, &err)) {
+      out.transport_ok = false;
+      out.error = NetError::kHttpError;
+      out.error_detail = err;
+      return out;
     }
     current = std::move(next);
     ++redirect_count;

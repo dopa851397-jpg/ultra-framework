@@ -1,0 +1,76 @@
+{
+  "source_commit": "a1408eef1dbd16ac8b3c9b1a0c95f7c6bed04167",
+  "working_tree_dirty_at_start": false,
+  "results": [
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/ubuild",
+        "-v"
+      ],
+      "exit": 0,
+      "wall_s": 23.335,
+      "tail": [
+        "test_same_basename_sources_do_not_collide (test_incremental.IncrementalTests.test_same_basename_sources_do_not_collide) ... ok",
+        "test_source_edit_rebuilds_only_affected_translation_unit (test_incremental.IncrementalTests.test_source_edit_rebuilds_only_affected_translation_unit) ... ok",
+        "test_transitive_header_and_library_change_relinks_consumer (test_incremental.IncrementalTests.test_transitive_header_and_library_change_relinks_consumer) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 31 tests in 23.229s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/compiler",
+        "-v"
+      ],
+      "exit": 0,
+      "wall_s": 25.441,
+      "tail": [
+        "test_type_mismatch_never_coerces (test_pipeline.PipelineTests.test_type_mismatch_never_coerces) ... ok",
+        "test_typed_semantic_and_folded_ir_are_distinct (test_pipeline.PipelineTests.test_typed_semantic_and_folded_ir_are_distinct) ... ok",
+        "test_unsupported_web_features_fail_closed (test_pipeline.PipelineTests.test_unsupported_web_features_fail_closed) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 22 tests in 25.354s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/sdk",
+        "-v"
+      ],
+      "exit": 0,
+      "wall_s": 8.756,
+      "tail": [
+        "test_shared_link_positive_exports_a_real_callable_function (test_sdk_tools.SDKClosureTests.test_shared_link_positive_exports_a_real_callable_function) ... ok",
+        "test_shared_link_rejects_real_unresolved_symbols (test_sdk_tools.SDKClosureTests.test_shared_link_rejects_real_unresolved_symbols) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 18 tests in 8.663s",
+        "",
+        "OK",
+        "[uboot] skipping optional module v8_js_tests: missing /home/user/ultra-framework/v8_ultra/core/build/libultra_v8core.a, /home/user/ultra-prep/v8/out/Release/obj/libv8_monolith.a, /home/user/ultra-prep/v8/out/Release/icudtl.dat"
+      ]
+    }
+  ],
+  "note": "Test runs overlap other validation, not performance measurements"
+}

@@ -1,0 +1,5 @@
+{ "name": "engine_html_dump", "kind": "executable", "std": "c++20",
+  "sources": ["html_dump.cpp"],
+  "include_dirs": ["../include"],
+  "defines": [], "cxxflags": [],
+  "deps": ["ultra_engine"], "link": [] }

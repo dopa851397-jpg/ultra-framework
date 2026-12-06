@@ -1,0 +1,266 @@
+test_compiler_executable_change_invalidates (test_incremental.IncrementalTests.test_compiler_executable_change_invalidates) ... FAIL
+test_corrupted_object_is_recompiled (test_incremental.IncrementalTests.test_corrupted_object_is_recompiled) ... ERROR
+test_corrupted_output_is_relinked (test_incremental.IncrementalTests.test_corrupted_output_is_relinked) ... ERROR
+test_deleted_output_is_relinked (test_incremental.IncrementalTests.test_deleted_output_is_relinked) ... FAIL
+test_dependency_cycle_is_an_error (test_incremental.IncrementalTests.test_dependency_cycle_is_an_error) ... ok
+test_failed_compile_does_not_mark_new_input_as_built (test_incremental.IncrementalTests.test_failed_compile_does_not_mark_new_input_as_built) ... ok
+test_header_content_change_with_same_timestamp (test_incremental.IncrementalTests.test_header_content_change_with_same_timestamp) ... FAIL
+test_invalid_jobs_is_a_clean_diagnostic (test_incremental.IncrementalTests.test_invalid_jobs_is_a_clean_diagnostic) ... FAIL
+test_manifest_defines_are_action_inputs (test_incremental.IncrementalTests.test_manifest_defines_are_action_inputs) ... ok
+test_missing_source_pattern_is_error (test_incremental.IncrementalTests.test_missing_source_pattern_is_error) ... FAIL
+test_module_name_cannot_escape_output_directory (test_incremental.IncrementalTests.test_module_name_cannot_escape_output_directory) ... FAIL
+test_new_header_shadowing_existing_include_invalidates (test_incremental.IncrementalTests.test_new_header_shadowing_existing_include_invalidates) ... FAIL
+test_no_change_reuses_objects_and_link (test_incremental.IncrementalTests.test_no_change_reuses_objects_and_link) ... ok
+test_one_unmatched_pattern_is_not_silently_ignored (test_incremental.IncrementalTests.test_one_unmatched_pattern_is_not_silently_ignored) ... FAIL
+test_paths_with_spaces_and_hash (test_incremental.IncrementalTests.test_paths_with_spaces_and_hash) ... FAIL
+test_removed_source_disappears_from_archive (test_incremental.IncrementalTests.test_removed_source_disappears_from_archive) ... FAIL
+test_same_basename_sources_do_not_collide (test_incremental.IncrementalTests.test_same_basename_sources_do_not_collide) ... FAIL
+test_source_edit_rebuilds_only_affected_translation_unit (test_incremental.IncrementalTests.test_source_edit_rebuilds_only_affected_translation_unit) ... ERROR
+test_transitive_header_and_library_change_relinks_consumer (test_incremental.IncrementalTests.test_transitive_header_and_library_change_relinks_consumer) ... FAIL
+
+======================================================================
+ERROR: test_corrupted_object_is_recompiled (test_incremental.IncrementalTests.test_corrupted_object_is_recompiled)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 99, in test_corrupted_object_is_recompiled
+    obj = Path(self.record()["objects"][0])
+               ~~~~~~~~~~~^^
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 54, in record
+    return json.loads((self.root / "build" / name / ".build.json").read_text())
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/ultra-build-test-f7sy386d/build/probe/.build.json'
+
+======================================================================
+ERROR: test_corrupted_output_is_relinked (test_incremental.IncrementalTests.test_corrupted_output_is_relinked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 95, in test_corrupted_output_is_relinked
+    self.assertEqual(self.output(), "1")
+                     ~~~~~~~~~~~^^
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 51, in output
+    return subprocess.check_output([str(self.binary(name))], text=True, timeout=5).strip()
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 473, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+               **kwargs).stdout
+               ^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 555, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 1040, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 1877, in _execute_child
+    self._posix_spawn(args, executable, env, restore_signals, close_fds,
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                      p2cread, p2cwrite,
+                      ^^^^^^^^^^^^^^^^^^
+                      c2pread, c2pwrite,
+                      ^^^^^^^^^^^^^^^^^^
+                      errread, errwrite)
+                      ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 1821, in _posix_spawn
+    self.pid = os.posix_spawn(executable, args, env, **kwargs)
+               ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 8] Exec format error: '/tmp/ultra-build-test-97itgwr5/build/probe/probe'
+
+======================================================================
+ERROR: test_source_edit_rebuilds_only_affected_translation_unit (test_incremental.IncrementalTests.test_source_edit_rebuilds_only_affected_translation_unit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 77, in test_source_edit_rebuilds_only_affected_translation_unit
+    before = {Path(p).name: Path(p).stat().st_mtime_ns for p in self.record()["objects"]}
+                                                                ~~~~~~~~~~~^^
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 54, in record
+    return json.loads((self.root / "build" / name / ".build.json").read_text())
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/pathlib/_local.py", line 546, in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/pathlib/_abc.py", line 632, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/pathlib/_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/ultra-build-test-ynz05qpx/build/probe/.build.json'
+
+======================================================================
+FAIL: test_compiler_executable_change_invalidates (test_incremental.IncrementalTests.test_compiler_executable_change_invalidates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 189, in test_compiler_executable_change_invalidates
+    self.build()
+    ~~~~~~~~~~^^
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 42, in build
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : [uboot] probe: compiling 1 file(s) with 2 job(s) (release)
+[uboot] ERROR: compile failed: /tmp/ultra-build-test-tjc_gbt1/main.cpp
+/tmp/ultra-build-test-tjc_gbt1/main.cpp: In function ‘int main()’:
+/tmp/ultra-build-test-tjc_gbt1/main.cpp:2:31: error: ‘NUMBER’ was not declared in this scope
+    2 | int main(){std::printf("%d\n",NUMBER);}
+      |                               ^~~~~~
+
+[uboot] ERROR: probe: 1/1 file(s) failed to compile
+[uboot] ERROR: build failed at module 'probe'
+
+
+======================================================================
+FAIL: test_deleted_output_is_relinked (test_incremental.IncrementalTests.test_deleted_output_is_relinked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 88, in test_deleted_output_is_relinked
+    self.assertTrue(self.binary().is_file())
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_header_content_change_with_same_timestamp (test_incremental.IncrementalTests.test_header_content_change_with_same_timestamp)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 64, in test_header_content_change_with_same_timestamp
+    self.assertEqual(self.output(), "2")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1' != '2'
+- 1
++ 2
+
+
+======================================================================
+FAIL: test_invalid_jobs_is_a_clean_diagnostic (test_incremental.IncrementalTests.test_invalid_jobs_is_a_clean_diagnostic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 207, in test_invalid_jobs_is_a_clean_diagnostic
+    self.assertNotIn("Traceback", r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Traceback' unexpectedly found in 'Traceback (most recent call last):\n  File "/home/user/ultra-framework/tools/uboot/uboot.py", line 555, in <module>\n    sys.exit(main() or 0)\n             ~~~~^^\n  File "/home/user/ultra-framework/tools/uboot/uboot.py", line 549, in main\n    if args.command == "build": return cmd_build(modules, args.modules, root, out_dir, args.config, args.jobs, renderer, args.verbose)\n                                       ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/user/ultra-framework/tools/uboot/uboot.py", line 304, in cmd_build\n    artifact, ok = build_module(modules[name], modules, root, out_dir, config, jobs, renderer, verbose)\n                   ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/home/user/ultra-framework/tools/uboot/uboot.py", line 210, in build_module\n    with ThreadPoolExecutor(max_workers=jobs) as pool:\n         ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 148, in __init__\n    raise ValueError("max_workers must be greater than 0")\nValueError: max_workers must be greater than 0\n'
+
+======================================================================
+FAIL: test_missing_source_pattern_is_error (test_incremental.IncrementalTests.test_missing_source_pattern_is_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 106, in test_missing_source_pattern_is_error
+    self.build(ok=False)
+    ~~~~~~~~~~^^^^^^^^^^
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 44, in build
+    self.assertNotEqual(r.returncode, 0, "unexpected build success:\n" + r.stdout)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : unexpected build success:
+[uboot] empty: compiling 0 file(s) with 2 job(s) (release)
+[uboot] empty: built build/empty/libempty.a in 0.0s
+[uboot] build OK (1 module(s))
+
+
+======================================================================
+FAIL: test_module_name_cannot_escape_output_directory (test_incremental.IncrementalTests.test_module_name_cannot_escape_output_directory)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 202, in test_module_name_cannot_escape_output_directory
+    self.assertFalse((self.root / "escape").exists())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_new_header_shadowing_existing_include_invalidates (test_incremental.IncrementalTests.test_new_header_shadowing_existing_include_invalidates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 154, in test_new_header_shadowing_existing_include_invalidates
+    self.assertEqual(self.output(), "20")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '10' != '20'
+- 10
++ 20
+
+
+======================================================================
+FAIL: test_one_unmatched_pattern_is_not_silently_ignored (test_incremental.IncrementalTests.test_one_unmatched_pattern_is_not_silently_ignored)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 111, in test_one_unmatched_pattern_is_not_silently_ignored
+    self.build(ok=False)
+    ~~~~~~~~~~^^^^^^^^^^
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 44, in build
+    self.assertNotEqual(r.returncode, 0, "unexpected build success:\n" + r.stdout)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0 : unexpected build success:
+[uboot] probe: compiling 1 file(s) with 2 job(s) (release)
+[uboot] probe: built build/probe/probe in 0.1s
+[uboot] build OK (1 module(s))
+
+
+======================================================================
+FAIL: test_paths_with_spaces_and_hash (test_incremental.IncrementalTests.test_paths_with_spaces_and_hash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 163, in test_paths_with_spaces_and_hash
+    self.assertEqual(self.output(), "19")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '17' != '19'
+- 17
++ 19
+
+
+======================================================================
+FAIL: test_removed_source_disappears_from_archive (test_incremental.IncrementalTests.test_removed_source_disappears_from_archive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 131, in test_removed_source_disappears_from_archive
+    self.assertNotIn("removed()", symbols)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'removed()' unexpectedly found in '\na.cpp.o:\n0000000000000000 T left()\n\nb.cpp.o:\n0000000000000000 T removed()\n'
+
+======================================================================
+FAIL: test_same_basename_sources_do_not_collide (test_incremental.IncrementalTests.test_same_basename_sources_do_not_collide)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 118, in test_same_basename_sources_do_not_collide
+    self.build()
+    ~~~~~~~~~~^^
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 42, in build
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : [uboot] probe: compiling 3 file(s) with 2 job(s) (release)
+[uboot] ERROR: probe: link failed
+/usr/bin/ld: /tmp/ultra-build-test-srl_60e_/build/probe/value.cpp.o: in function `right()':
+value.cpp:(.text+0x0): multiple definition of `right()'; /tmp/ultra-build-test-srl_60e_/build/probe/value.cpp.o:value.cpp:(.text+0x0): first defined here
+/usr/bin/ld: /tmp/ultra-build-test-srl_60e_/build/probe/main.cpp.o: in function `main':
+main.cpp:(.text.startup+0x2): undefined reference to `left()'
+collect2: error: ld returned 1 exit status
+
+[uboot] ERROR: build failed at module 'probe'
+
+
+======================================================================
+FAIL: test_transitive_header_and_library_change_relinks_consumer (test_incremental.IncrementalTests.test_transitive_header_and_library_change_relinks_consumer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/ultra-framework/tests/ubuild/test_incremental.py", line 182, in test_transitive_header_and_library_change_relinks_consumer
+    self.assertEqual(self.output(), "2")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1' != '2'
+- 1
++ 2
+
+
+----------------------------------------------------------------------
+Ran 19 tests in 2.862s
+
+FAILED (failures=12, errors=3)

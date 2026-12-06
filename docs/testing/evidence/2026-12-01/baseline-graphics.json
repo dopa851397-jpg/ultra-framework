@@ -1,0 +1,34 @@
+{
+  "tests": [
+    {
+      "name": "gfxvulkan_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "[INF gfxvulkan] device: 'llvmpipe (LLVM 19.1.7, 256 bits)' api=1.4.305 vendor=0x10005 type=4 lavapipe=yes queue_family=0",
+        "[t] device='llvmpipe (LLVM 19.1.7, 256 bits)' api=1.4.305 type=4 lavapipe=yes qfamily=0",
+        "[t] triangle pixels (angle=0.35): 760",
+        "[t] differing bytes between angles: 3141",
+        "14 check(s), 0 failure(s)"
+      ],
+      "duration_s": 0.27
+    },
+    {
+      "name": "upal_tests",
+      "ok": true,
+      "exit": 0,
+      "stdout_tail": [],
+      "stderr_tail": [
+        "[t] X11 session detected \u2014 running real-window checks",
+        "[INF upal] CreateX11: window 0x200001 320x240 depth=24 title='ultra-upal-test'",
+        "[ERR upal] PresentRGB24: image 401x301 larger than window 400x300",
+        "x11: 20 check(s), 0 failure(s)",
+        "upal: x11(xvfb child)=0 wayland=0"
+      ],
+      "duration_s": 0.56
+    }
+  ],
+  "passed": 2,
+  "failed": 0
+}

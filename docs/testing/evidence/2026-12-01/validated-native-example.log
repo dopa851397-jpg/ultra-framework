@@ -1,0 +1,21 @@
+[uboot] skipping optional module v8_js_tests: missing /home/user/ultra-framework/v8_ultra/core/build/libultra_v8core.a, /home/user/ultra-prep/v8/out/Release/obj/libv8_monolith.a, /home/user/ultra-prep/v8/out/Release/icudtl.dat
+[uboot] ucl: up to date (compiled=0 reused=6 linked=0) in 0.639s
+[uboot] ultra_core: up to date (compiled=0 reused=10 linked=0) in 0.230s
+[uboot] gfx_ultra: up to date (compiled=0 reused=2 linked=0) in 0.346s
+[uboot] native_hello_native: built (compiled=1 reused=0 linked=1) in 1.283s
+[uboot] build OK (4 module(s))
+ultra compile: native-static-v0 BUILD PASS -> /home/user/ultra-framework/build/native-final
+[INF app] Ultra Framework 0.1.0 — build source
+[INF app] app_id=ultra.native.static headless=true renderer_root=/nonexistent/renderer
+[INF ucl] capabilities: os=linux vulkan=yes d3d12=no metal=no webgpu=yes
+[INF ucl] backend selected: dawn-vulkan (rejected alternatives: 0)
+[INF app] initialize complete: workers=1 phase=initialized
+[INF app] event loop starting (windowed=no)
+[INF app] event loop finished (frames=0)
+[INF app] memory: peak=921600 B live=0 B tracked_now=0 B allocs=1 frees=1 rss=54599680 B
+[INF app] memory audit: no leaks (1 allocations tracked)
+[INF app] shutdown complete after 63 ms (exit=0)
+Ultra Native
+Answer: 42
+Ready: true
+No JavaScript engine in this profile.

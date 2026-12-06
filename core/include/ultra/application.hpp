@@ -1,85 +1,86 @@
-// Ultra Framework — Application lifecycle orchestration
-// Phases: Created → Initializing → Initialized → Running → ShuttingDown → Stopped.
-// Every phase transition is logged; shutdown audits memory for leaks (returns 2 if any).
+// Owner-thread application lifecycle; only RequestStop/Suspend/Resume/Phase are cross-thread APIs.
 #pragma once
 #include <cstdint>
 #include <functional>
 #include <memory>
 #include <string>
-
+#include <vector>
 #include "ultra/event_loop.hpp"
 #include "ultra/memory.hpp"
 #include "ultra/resource_manager.hpp"
 #include "ultra/thread_pool.hpp"
-#include "ultra/app_window.hpp"   // IAppWindow — النافذة المُعتِمة للوضع windowed
-#include "ucl/ucl.hpp"   // UCL integration — decision authority for capabilities
-
+#include "ultra/app_window.hpp"
+#include "ultra/permissions.hpp"
+#include "ucl/ucl.hpp"
 namespace ultra {
-
-enum class AppPhase { kCreated, kInitializing, kInitialized, kRunning, kShuttingDown, kStopped, kFailed };
+enum class AppPhase {
+  kCreated,
+  kInitializing,
+  kInitialized,
+  kRunning,
+  kShuttingDown,
+  kStopped,
+  kFailed,
+  kSuspended
+};
 const char* ToString(AppPhase phase);
-
 struct ApplicationOptions {
   std::string app_id = "ultra.app";
-  bool headless = false;                 // true => no window, dump artifacts to disk
-  std::string renderer_root;             // my-web-renderer checkout (env ULTRA_RENDERER_ROOT)
-  uint32_t worker_threads = 0;           // 0 => auto
-  uint64_t memory_budget_bytes = 0;      // 0 => unlimited
+  bool headless = false;
+  std::string renderer_root;
+  uint32_t worker_threads = 0;
+  uint64_t memory_budget_bytes = 0;
   uint64_t resource_budget_bytes = 64ull * 1024 * 1024;
-  std::string frame_out = "ultra-frame.ppm";
-  std::string report_out = "ultra-report.json";
-  std::string ucl_report_out = "ultra-ucl-report.json";
-  // الوضع windowed: headless يجب أن يبقى false. window_factory تُنشئ IAppWindow
-  // (تنفَّذ في طبقة النافذة — upal_ultra — لا في النواة). غياب الـ factory = فشل صريح.
+  std::string frame_out = "ultra-frame.ppm", report_out = "ultra-report.json",
+              ucl_report_out = "ultra-ucl-report.json";
   bool windowed = false;
   std::function<std::unique_ptr<IAppWindow>()> window_factory;
-  uint32_t window_width = 960;
-  uint32_t window_height = 640;
+  uint32_t window_width = 960, window_height = 640;
   std::string window_title = "Ultra App";
-  uint32_t frame_interval_ms = 16;   // ~60 إطار/ث يُنشر كـ delayed task في الحلقة
+  uint32_t frame_interval_ms = 16;
+  std::vector<Permission>
+      initial_grants;  // explicit trusted host policy; independent per Initialize
+  std::string
+      filesystem_root;  // no external file access unless both root and capability are supplied
+  size_t max_pending_tasks = 65536;
+  bool handle_signals = false;  // opt-in process SIGINT/SIGTERM; never SIGKILL
 };
-
 struct AppContext {
   MemoryLedger& ledger;
   EventLoop& loop;
   ThreadPool& pool;
   ResourceManager& resources;
-  const ultra::ucl::CapabilitySnapshot& capabilities;
-  const ultra::ucl::BackendDecision& backend;
-  IAppWindow* window = nullptr;   // صالح فقط في الوضع windowed (مملوك من Application)
+  const ucl::CapabilitySnapshot& capabilities;
+  const ucl::BackendDecision& backend;
+  IAppWindow* window = nullptr;
+  PermissionManager& permissions;
+  FileService& files;
 };
-
 class Application {
  public:
   Application();
-  ~Application();
+  ~Application();  // owner-thread only; no destruction from executing callbacks
   Application(const Application&) = delete;
   Application& operator=(const Application&) = delete;
-
-  // Initializes core subsystems, probes UCL, prepares the context.
-  // Returns false on failure (error logged); object must be Shutdown()ed regardless.
-  bool Initialize(const ApplicationOptions& options);
-
-  // نافذة صالحة فقط بعد Initialize في الوضع windowed — وإلا nullptr.
-  IAppWindow* Window();
-
-  // Callback للإطارات في الوضع windowed: يُستدعى من خيط الحلقة بعد ضخ أحداث النافذة.
-  // لا يُستدعى في الوضع headless أبدًا. frame = رقم الإطار، delta_s = ثوانٍ منذ الإطار السابق.
-  void SetFrameCallback(std::function<void(uint64_t frame, double delta_s)> callback);
-
-  // Runs the event loop; returns the process exit code (0 ok, 2 = leaks detected).
-  int Run();
-
-  // Idempotent. Drains pool/loop, releases resources, audits leaks, logs stats.
-  void Shutdown();
-
+  bool Initialize(const ApplicationOptions&
+                      options);  // false on invalid transition/failure; failure rolls back
+  int Run();           // initialized -> running -> stopped; exception=1, logical ledger leaks=2
+  bool RequestStop();  // thread-safe, closes admission and requests cooperative cancellation
+  bool Suspend();      // running -> suspended; active callbacks finish
+  bool Resume();       // suspended -> running; due timers use monotonic wall time
+  void Shutdown();  // owner-thread teardown; during Run or from another thread requests stop only
+  bool OnShutdown(
+      Task teardown);  // owner thread; LIFO component teardown before context/ledger invalidation
   AppPhase Phase() const;
-  AppContext& Context();                 // valid from Initialize() onward
+  AppContext& Context();  // throws logic_error before successful Initialize or after teardown
   const ApplicationOptions& Options() const;
-
+  IAppWindow* Window();
+  EventLoopStats LoopStats() const;  // owner-thread snapshot retained after teardown
+  void SetFrameCallback(std::function<void(uint64_t, double)> callback);
+  std::shared_ptr<MemoryLedger> Ledger() const;  // keeps ledger alive for an attached JS engine
+  bool DeviceInfo(ucl::CapabilitySnapshot* out) const;  // capability-checked native service
  private:
   struct Impl;
   std::unique_ptr<Impl> impl_;
 };
-
 }  // namespace ultra

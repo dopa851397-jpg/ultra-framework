@@ -13,43 +13,55 @@ MemoryLedger& MemoryLedger::Instance() {
   return ledger;
 }
 
+MemoryLedger::~MemoryLedger() {
+  // Application reports logical leaks before destruction. Reclaim its owned bytes;
+  // clients must keep the ledger alive (JS engines use a shared ledger handle).
+  for (const auto& entry : allocations_) std::free(entry.first);
+}
+
 void* MemoryLedger::TrackAlloc(size_t size, const char* tag) {
-  const uint64_t budget = budget_.load(std::memory_order_relaxed);
-  const uint64_t cur = allocated_bytes_.load(std::memory_order_relaxed);
-  if (budget != 0 && cur + size > budget) {
-    ULTRA_LOG_WARN("mem", "allocation of %zu bytes rejected — budget %llu exceeded", size, (unsigned long long)budget);
-    return nullptr;   // caller (allocator) throws bad_alloc / app handles nullptr
-  }
+  if (size == 0) size = 1;
+  std::lock_guard<std::mutex> lock(mu_);
+  const uint64_t budget = budget_.load();
+  const uint64_t cur = allocated_bytes_.load();
+  if (size > UINT64_MAX - cur || (budget && (cur > budget || size > budget - cur))) return nullptr;
   void* p = std::malloc(size);
   if (!p) return nullptr;
-  {
-    std::lock_guard<std::mutex> lock(mu_);
-    allocations_[p] = Entry{size, tag};
+  try {
+    allocations_.emplace(p, Entry{size, tag ? tag : "?"});
+  } catch (...) {
+    std::free(p);
+    return nullptr;
   }
-  const uint64_t now = allocated_bytes_.fetch_add(size, std::memory_order_relaxed) + size;
-  // high-water mark
-  uint64_t peak = peak_bytes_.load(std::memory_order_relaxed);
-  while (now > peak && !peak_bytes_.compare_exchange_weak(peak, now, std::memory_order_relaxed)) {}
-  alloc_count_.fetch_add(1, std::memory_order_relaxed);
+  const uint64_t now = cur + size;
+  allocated_bytes_.store(now);
+  if (now > peak_bytes_.load()) peak_bytes_.store(now);
+  alloc_count_.fetch_add(1);
   return p;
 }
 
 void MemoryLedger::TrackFree(void* ptr, size_t) {
   if (!ptr) return;
-  size_t size = 0;
   {
     std::lock_guard<std::mutex> lock(mu_);
     auto it = allocations_.find(ptr);
-    if (it == allocations_.end()) {
-      ULTRA_LOG_WARN("mem", "TrackFree of untracked pointer %p — ignored", ptr);
-      return;   // never free memory we don't own via this path
-    }
-    size = it->second.size;
+    if (it == allocations_.end()) return;  // never free an unowned pointer
+    allocated_bytes_.fetch_sub(it->second.size);
     allocations_.erase(it);
+    free_count_.fetch_add(1);
   }
-  allocated_bytes_.fetch_sub(size, std::memory_order_relaxed);
-  free_count_.fetch_add(1, std::memory_order_relaxed);
   std::free(ptr);
+}
+void* MemoryLedger::RecordMove(void* old_ptr, void* new_ptr) {
+  if (!new_ptr) return nullptr;
+  std::lock_guard<std::mutex> lock(mu_);
+  if (old_ptr == new_ptr) return allocations_.count(old_ptr) ? new_ptr : nullptr;
+  if (allocations_.count(new_ptr)) return nullptr;
+  auto node = allocations_.extract(old_ptr);
+  if (node.empty()) return nullptr;
+  node.key() = new_ptr;
+  allocations_.insert(std::move(node));
+  return new_ptr;
 }
 
 MemoryStats MemoryLedger::Snapshot() const {
@@ -83,8 +95,11 @@ void MemoryLedger::ReportLeaksToLog() const {
                   (unsigned long long)allocated_bytes_.load(std::memory_order_relaxed));
   size_t shown = 0;
   for (const auto& [ptr, entry] : allocations_) {
-    if (shown++ >= 8) { ULTRA_LOG_ERROR("mem", "  ... and %zu more", allocations_.size() - 8); break; }
-    ULTRA_LOG_ERROR("mem", "  leak %p  size=%zu  tag=%s", ptr, entry.size, entry.tag ? entry.tag : "?");
+    if (shown++ >= 8) {
+      ULTRA_LOG_ERROR("mem", "  ... and %zu more", allocations_.size() - 8);
+      break;
+    }
+    ULTRA_LOG_ERROR("mem", "  leak %p  size=%zu  tag=%s", ptr, entry.size, entry.tag.c_str());
   }
 }
 

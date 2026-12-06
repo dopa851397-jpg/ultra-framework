@@ -1,0 +1,418 @@
+[
+  {
+    "run_id": 46421544968,
+    "url": "https://github.com/dopa851397-jpg/ultra-framework/actions/runs/46421544968",
+    "jobs": [
+      {
+        "id": 141857718883,
+        "name": "build-and-test-linux",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify toolchain (UBuild)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install X11 runtime + Xvfb (native window tests) and lavapipe (Vulkan)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build (self-contained modules)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Unit tests",
+            "conclusion": "success"
+          },
+          {
+            "name": "Pack distributable (SBOM-backed)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Print test report + SBOM to log (دائمًا — دليل حتى لو فشل الرفع)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Upload test report + SBOM",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 141857719294,
+        "name": "msv-symbol-gate-ubuntu2004",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Initialize containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install toolchain",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Build with GCC 10 (C++20 mode) on the MSV sysroot itself",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "MSV symbol footprint audit",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Stop containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 141857720801,
+        "name": "nightly-physical-lab",
+        "conclusion": "skipped",
+        "steps": []
+      },
+      {
+        "id": 141857721205,
+        "name": "hello-ultra-end-to-end",
+        "conclusion": "skipped",
+        "steps": []
+      },
+      {
+        "id": 141858533337,
+        "name": "compat-report",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Generate compatibility report",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run_id": 46293818328,
+    "url": "https://github.com/dopa851397-jpg/ultra-framework/actions/runs/46293818328",
+    "jobs": [
+      {
+        "id": 141443443546,
+        "name": "build-v8-linux-x64",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Preflight — abort early if resources are insufficient (لا بناء مُdoomed)",
+            "conclusion": "success"
+          },
+          {
+            "name": "System packages (بلا GN من apt — لا يوجد) + ccache",
+            "conclusion": "success"
+          },
+          {
+            "name": "Disk + memory report (قبل أي شيء)",
+            "conclusion": "success"
+          },
+          {
+            "name": "ccache cache (key = Chromium/V8 pin + lock hash + x64 + Linux — تسريع فقط لا إثبات)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Fetch V8 at pinned commit",
+            "conclusion": "success"
+          },
+          {
+            "name": "Sync V8 DEPS (pinned, sha256-verified GCS + rev-parse-checked git)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build GN from pinned source (بديل موثق عن CIPD — gn غير موجود في apt)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Prepare gclient_args.gni + python (انحرافات موثقة في ENGINE-MANIFEST §3/§6)",
+            "conclusion": "success"
+          },
+          {
+            "name": "gn gen (args موثقة في ENGINE-MANIFEST §4)",
+            "conclusion": "success"
+          },
+          {
+            "name": "ninja (v8_monolith + d8)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build Ultra V8 core (libultra_v8core.a) — النواة فوق الـ monolith",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run engine checks (run_tests=true) — v8_js_tests + l1_audit",
+            "conclusion": "success"
+          },
+          {
+            "name": "Pack + verify Ultra Web Engine SDK (build_sdk=true)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Archive engine SDK (tarball + sha256 + MANIFEST)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Archive engine artifacts + logs",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post ccache cache (key = Chromium/V8 pin + lock hash + x64 + Linux — تسريع فقط لا إثبات)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 141443443752,
+        "name": "blink-prepare-audit",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Sparse checkout of Blink sources at pinned Chromium commit",
+            "conclusion": "success"
+          },
+          {
+            "name": "Report requirements (لا بناء Blink بدون موارد موثقة)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 141484987292,
+        "name": "build-blink",
+        "conclusion": "skipped",
+        "steps": []
+      }
+    ]
+  },
+  {
+    "run_id": 46293818280,
+    "url": "https://github.com/dopa851397-jpg/ultra-framework/actions/runs/46293818280",
+    "jobs": [
+      {
+        "id": 141443162681,
+        "name": "msv-symbol-gate-ubuntu2004",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Initialize containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install toolchain",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build with GCC 10 (C++20 mode) on the MSV sysroot itself",
+            "conclusion": "success"
+          },
+          {
+            "name": "MSV symbol footprint audit",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Stop containers",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 141443162954,
+        "name": "build-and-test-linux",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Verify toolchain (UBuild)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install X11 runtime + Xvfb (native window tests) and lavapipe (Vulkan)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build (self-contained modules)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Unit tests",
+            "conclusion": "success"
+          },
+          {
+            "name": "Pack distributable (SBOM-backed)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Print test report + SBOM to log (دائمًا — دليل حتى لو فشل الرفع)",
+            "conclusion": "success"
+          },
+          {
+            "name": "Upload test report + SBOM",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 141443163822,
+        "name": "nightly-physical-lab",
+        "conclusion": "skipped",
+        "steps": []
+      },
+      {
+        "id": 141443207489,
+        "name": "hello-ultra-end-to-end",
+        "conclusion": "skipped",
+        "steps": []
+      },
+      {
+        "id": 141443588217,
+        "name": "compat-report",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Generate compatibility report",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ]
+  }
+]

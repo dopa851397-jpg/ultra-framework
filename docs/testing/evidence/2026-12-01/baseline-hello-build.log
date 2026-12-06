@@ -1,0 +1,34 @@
+[uboot] skipping optional module v8_js_tests: missing /home/user/ultra-framework/v8_ultra/core/build/libultra_v8core.a, /home/user/ultra-prep/v8/out/Release/obj/libv8_monolith.a, /home/user/ultra-prep/v8/out/Release/icudtl.dat
+[uboot] ucl: up to date
+[uboot] ultra_core: up to date
+[uboot] gfx_ultra: up to date
+[uboot] quickjs: up to date
+[uboot] js_ultra: up to date
+[uboot] icu_ultra: compiling 457 file(s) with 2 job(s) (release)
+[uboot] icu_ultra: built build/icu_ultra/libicu_ultra.a in 117.3s
+[uboot] hello_ultra: compiling 1 file(s) with 2 job(s) (release)
+[uboot] hello_ultra: built build/hello_ultra/hello_ultra in 2.2s
+[uboot] build OK (7 module(s))
+	Command being timed: "python3 tools/uboot/uboot.py --renderer /home/user/.cache/ultra-audit/my-web-renderer --jobs 2 build hello_ultra"
+	User time (seconds): 216.45
+	System time (seconds): 17.89
+	Percent of CPU this job got: 195%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:59.57
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 227368
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 22
+	Minor (reclaiming a frame) page faults: 7638833
+	Voluntary context switches: 4896
+	Involuntary context switches: 27917
+	Swaps: 0
+	File system inputs: 3856
+	File system outputs: 126992
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

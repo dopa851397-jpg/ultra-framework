@@ -1,0 +1,97 @@
+# tests/sdk/sdk_flow_test.sh — blocked in this sandbox (2026-12-03)
+# reason: registry/blobs is intentionally not in git; repacking needs ICU data + UPAL/Vulkan headers
+repo=/home/user/ultra-framework
+ULTRA_HOME=/tmp/ultra-sdk-home.oZDaal
+WORK=/tmp/ultra-sdk-work.kGpZWZ
+== 1) SDK install (clean) ==
+  FAIL sdk install linux
+[registry] ERROR: registry blob missing: /home/user/ultra-framework/registry/blobs/cf89e0ae1deeef60e97f6569346225e2cf123017fb7bdc3ffd9d5fe906388200.tar.gz
+  FAIL sdk verify (all manifest files)
+[ultra] ERROR: no SDK installed
+== 2) create + build + run (static, default) ==
+  ok   ultra create demo_app
+  FAIL build --release
+[ultra] ERROR: no SDK installed — run: ultra sdk install linux --from <registry-or-dir>
+  FAIL static app exit=127
+  FAIL app marker: 
+grep: /tmp/ultra-sdk-work.kGpZWZ/run-1/ultra-report.json: No such file or directory
+  FAIL report missing PASS
+== 3) engine is NOT rebuilt; second app ==
+  ok   create second app
+  FAIL build second app
+[ultra] ERROR: no SDK installed — run: ultra sdk install linux --from <registry-or-dir>
+grep: build/linux-release/ultra-build-report.json: No such file or directory
+  FAIL no build report
+grep: build/linux-release/ultra-build-report.json: No such file or directory
+  ok   no engine sources compiled in app build
+== 4) incremental rebuild after touching main.js ==
+  FAIL rebuild after one-file change
+[ultra] ERROR: no SDK installed — run: ultra sdk install linux --from <registry-or-dir>
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'build/linux-release/ultra-build-report.json'
+  FAIL cache stats after incremental
+== 5) cache stats + clean ==
+  ok   cache stats
+  ok   cache clean
+  FAIL SDK still valid after cache clean
+[ultra] ERROR: no SDK installed
+== 6) pack ==
+  FAIL pack tar.gz
+[ultra] ERROR: release binary not found at /tmp/ultra-sdk-work.kGpZWZ/demo_app/build/linux-release/demo_app — run: ultra build linux --release
+  FAIL pack deb
+[ultra] ERROR: release binary not found at /tmp/ultra-sdk-work.kGpZWZ/demo_app/build/linux-release/demo_app — run: ultra build linux --release
+  FAIL pack artifacts missing
+  FAIL extract locally built static package
+tar (child): dist/demo_app-0.1.0-linux-x64.tar.gz: Cannot open: No such file or directory
+tar (child): Error is not recoverable: exiting now
+tar: Child returned status 2
+tar: Error is not recoverable: exiting now
+  FAIL relocated package exit=127 marker=
+== 7) framework detection (fixture package.json files) ==
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/ultra-sdk-work.kGpZWZ/fw_react/build/linux-release/ultra-build-report.json'
+  FAIL detect react -> got '', want 'React'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/ultra-sdk-work.kGpZWZ/fw_vue/build/linux-release/ultra-build-report.json'
+  FAIL detect vue -> got '', want 'Vue'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/ultra-sdk-work.kGpZWZ/fw_svelte/build/linux-release/ultra-build-report.json'
+  FAIL detect svelte -> got '', want 'Svelte'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/ultra-sdk-work.kGpZWZ/fw_angular/build/linux-release/ultra-build-report.json'
+  FAIL detect angular -> got '', want 'Angular'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/ultra-sdk-work.kGpZWZ/fw_solid/build/linux-release/ultra-build-report.json'
+  FAIL detect solid -> got '', want 'Solid'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/ultra-sdk-work.kGpZWZ/fw_preact/build/linux-release/ultra-build-report.json'
+  FAIL detect preact -> got '', want 'Preact'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/ultra-sdk-work.kGpZWZ/fw_vanilla/build/linux-release/ultra-build-report.json'
+  FAIL detect vanilla -> got '', want 'None'
+== 8) SDK verify detects corruption (negative test) ==
+[ultra] ERROR: no SDK installed
+cp: cannot stat '/VERSION': No such file or directory
+tests/sdk/sdk_flow_test.sh: line 104: /VERSION: Permission denied
+  ok   corruption detected by sdk verify (exit non-zero)
+cp: cannot stat '/tmp/ultra-sdk-work.kGpZWZ/VERSION.bak': No such file or directory
+  FAIL sdk verify restored
+[ultra] ERROR: no SDK installed
+== 9) offline: reinstall is a no-op without network ==
+  FAIL reinstall offline no-op
+[registry] ERROR: registry blob missing: /home/user/ultra-framework/registry/blobs/cf89e0ae1deeef60e97f6569346225e2cf123017fb7bdc3ffd9d5fe906388200.tar.gz
+== 10) actual shared runtime consumption ==
+  FAIL build second app --shared
+[ultra] ERROR: no SDK installed — run: ultra sdk install linux --from <registry-or-dir>
+  FAIL run second app linked to real SDK .so
+tests/sdk/sdk_flow_test.sh: line 20: /tmp/ultra-sdk-work.kGpZWZ/second_app/build/linux-release/second_app: No such file or directory
+====================================
+PASS=6 FAIL=27

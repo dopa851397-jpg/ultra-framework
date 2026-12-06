@@ -1,6 +1,9 @@
 # UBuild outputs
 build/
 out/
+# Documentation required by the engineering workflow is not a build artifact.
+!/docs/build/
+!/docs/build/**
 *.o
 *.a
 *.stamp
@@ -8,9 +11,11 @@ out/
 # my-web-renderer checkout is external and huge — never commit
 my-web-renderer/
 
-# editor/OS
+# editor/OS/Python tooling
 .DS_Store
 *.swp
+__pycache__/
+*.py[cod]
 
 # Ultra Web Engine SDK bundles + caches (rebuildable artifacts)
 sdk-dist/

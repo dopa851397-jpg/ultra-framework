@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ultra Native — typed constants to a native executable</title>
+  <script type="application/ultra">
+    const answer: i32 = 6 * 7;
+    const ready: bool = answer == 42;
+    const greeting: string = "Ultra" + " Native";
+  </script>
+</head>
+<body style="background-color: #f6f7fb; color: #202939">
+  <h1 style="color: #176b54">{{ greeting }}</h1>
+  <p>Answer: <span style="color: #176b54">{{ answer }}</span></p>
+  <p>Ready: {{ ready }}</p>
+  <p>No JavaScript engine in this profile.</p>
+</body>
+</html>

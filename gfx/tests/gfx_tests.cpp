@@ -2,11 +2,23 @@
 #include <cstdio>
 #include <cstring>
 #include <sys/stat.h>
+#include <stdexcept>
 using namespace ultra::gfx;
 static int g_fail = 0;
 #define CHECK(cond, msg) do { if (!(cond)) { std::fprintf(stderr, "FAIL [%d]: %s\n", __LINE__, msg); ++g_fail; } } while (0)
 
 int main() {
+  {
+    auto ledger=std::make_shared<ultra::MemoryLedger>();ledger->SetBudget(64);
+    {Framebuffer fb(4,4,ledger);CHECK(ledger->Snapshot().allocated_bytes==64,"surface charged to app ledger");
+     bool rejected=false;try{Framebuffer over(1,1,ledger);}catch(const std::bad_alloc&){rejected=true;}CHECK(rejected,"surface budget enforced");}
+    CHECK(ledger->LiveAllocations()==0,"surface lease releases ledger bytes");
+    bool rejected=false;try{Framebuffer overflow(UINT32_MAX,UINT32_MAX,ledger);}catch(const std::length_error&){rejected=true;}CHECK(rejected,"surface multiplication bounded before allocation");
+    auto second=std::make_shared<ultra::MemoryLedger>();
+    std::vector<int,ultra::TrackingAllocator<int>> a({1,2},ultra::TrackingAllocator<int>(ledger));
+    std::vector<int,ultra::TrackingAllocator<int>> b({3},ultra::TrackingAllocator<int>(second));
+    b=std::move(a);CHECK(second->LiveAllocations()==0&&b[1]==2,"stateful allocator move preserves owning ledger");
+  }
   {  // Clear fills everything
     Framebuffer fb(64, 48);
     fb.Clear(ARGB(255, 10, 20, 30));
@@ -64,6 +76,9 @@ int main() {
     char magic[2] = {0};
     if (f) { if (std::fread(magic, 1, 2, f) != 2) std::fprintf(stderr, "short magic\n"); std::fclose(f); }
     CHECK(std::memcmp(magic, "P6", 2) == 0, "PPM magic is P6");
+#if defined(__linux__)
+    CHECK(!fb.SavePpm("/dev/full"), "SavePpm propagates buffered write/close failures");
+#endif
   }
   if (g_fail == 0) { std::fprintf(stderr, "ALL GFX TESTS PASSED\n"); return 0; }
   std::fprintf(stderr, "%d GFX TEST(S) FAILED\n", g_fail);

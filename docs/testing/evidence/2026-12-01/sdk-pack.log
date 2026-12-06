@@ -1,0 +1,41 @@
+[uboot] skipping optional module v8_js_tests: missing /home/user/ultra-framework/v8_ultra/core/build/libultra_v8core.a, /home/user/ultra-prep/v8/out/Release/obj/libv8_monolith.a, /home/user/ultra-prep/v8/out/Release/icudtl.dat
+[pack-sdk] static_lib modules: ucl, ultra_core, gfx_ultra, gfxvulkan_ultra, icu_ultra, quickjs, js_ultra, net_ultra, upal_ultra, webrt_ultra
+[pack-sdk] compiling 494 object(s) (-fvisibility=default -fPIC) ...
+[pack-sdk] compiled 494 object(s) in 149.5s
+[pack-sdk] libultra_runtime.so = 9,287,392 B ; libultra_runtime.a = 14,216,004 B
+[pack-sdk] headers staged: 22 files
+{
+  "sdk_id": "ultra-sdk-0.1.0-linux-x64",
+  "stage_dir": "build/sdk-validation/ultra-sdk-0.1.0-linux-x64",
+  "tarball": "build/sdk-validation/ultra-sdk-0.1.0-linux-x64.tar.gz",
+  "tarball_bytes": 12152254,
+  "tarball_sha256": "974f0ff55dc347cb9bc70dfbd7e45e07875389e4c4b6f192aa760a740d4abb3e",
+  "files": 33,
+  "staged_bytes": 34434090,
+  "shared_lib_bytes": 9287392,
+  "static_lib_bytes": 14216004,
+  "icu_dat_bytes": 10824576
+}
+	Command being timed: "python3 tools/sdk/pack_sdk.py --jobs 2 --renderer /home/user/.cache/ultra-audit/my-web-renderer --out-dir build/sdk-validation"
+	User time (seconds): 275.99
+	System time (seconds): 20.35
+	Percent of CPU this job got: 187%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:38.30
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 342232
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 14
+	Minor (reclaiming a frame) page faults: 8665777
+	Voluntary context switches: 5601
+	Involuntary context switches: 33478
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 146912
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

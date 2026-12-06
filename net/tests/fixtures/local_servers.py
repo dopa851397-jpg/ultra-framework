@@ -4,6 +4,7 @@
 # يطبع سطر PORTS واحدًا على stdout ثم يخدم حتى يُقتل. stdout هو قناة الاكتشاف للاختبار.
 import base64
 import hashlib
+import json
 import os
 import secrets
 import socket
@@ -74,7 +75,93 @@ class Handler(BaseHTTPRequestHandler):
 
     _preflight_lock = threading.Lock()
 
+    _p2_lock = threading.Lock()
+    _p2_counts = {}
+
+    def _phase2(self):
+        """Adversarial endpoints on the REAL loopback HTTP/TLS servers, not mocks."""
+        path = self.path.split("?", 1)[0]
+        if not path.startswith("/p2/"):
+            return False
+        with self._p2_lock:
+            key = self.command + " " + path
+            self._p2_counts[key] = self._p2_counts.get(key, 0) + 1
+        if path == "/p2/counts":
+            with self._p2_lock:
+                body = json.dumps(self._p2_counts).encode()
+            self._send(200, body)
+            return True
+        origin = self.headers.get("Origin", "null")
+        if self.command == "OPTIONS":
+            headers = [("Access-Control-Allow-Origin", origin),
+                       ("Access-Control-Allow-Credentials", "true"),
+                       ("Access-Control-Allow-Methods", self.headers.get("Access-Control-Request-Method", "GET")),
+                       ("Access-Control-Allow-Headers", self.headers.get("Access-Control-Request-Headers", "x-probe")),
+                       ("Access-Control-Max-Age", "600"), ("Vary", "Origin")]
+            if path == "/p2/no-acac":
+                headers = [(k, v) for k, v in headers if k != "Access-Control-Allow-Credentials"]
+            for key, value in {
+                "/p2/star-creds": {"Access-Control-Allow-Methods": "*", "Access-Control-Allow-Headers": "*"},
+                "/p2/substr": {"Access-Control-Allow-Methods": "GET*", "Access-Control-Allow-Headers": "x-*"},
+                "/p2/lower-method": {"Access-Control-Allow-Methods": "put"},
+                "/p2/auth-star": {"Access-Control-Allow-Headers": "*"},
+                "/p2/vary-star": {"Vary": "*"},
+                "/p2/bad-age": {"Access-Control-Max-Age": "1garbage"},
+                "/p2/zero-age": {"Access-Control-Max-Age": "0"},
+            }.get(path, {}).items():
+                headers = [(k, value if k == key else v) for k, v in headers]
+            self._send(204, extra=headers, cors="none")
+            return True
+        malformed = {
+            "/p2/raw-status": b"NOTHTTP 200 OK\r\nContent-Length: 0\r\n\r\n",
+            "/p2/raw-length": b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\nContent-Length: 1\r\n\r\nx",
+            "/p2/raw-te-cl": b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nContent-Length: 0\r\n\r\n0\r\n\r\n",
+            "/p2/raw-name": b"HTTP/1.1 200 OK\r\nBad Name: 1\r\nContent-Length: 0\r\n\r\n",
+            "/p2/raw-nul": b"HTTP/1.1 200 OK\r\nX-Test: a\x00b\r\nContent-Length: 0\r\n\r\n",
+            "/p2/raw-fold": b"HTTP/1.1 200 OK\r\nX-Test: a\r\n folded\r\nContent-Length: 0\r\n\r\n",
+            "/p2/raw-chunk": b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nffffffffffffffffffffffff\r\n",
+            "/p2/raw-acao": b"HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: 0\r\n\r\n",
+            "/p2/raw-limit": b"HTTP/1.1 200 OK\r\nX-Large: " + b"a"*65536 + b"\r\n\r\n",
+        }
+        if path in malformed:
+            self.connection.sendall(malformed[path])
+            self.close_connection = True
+            return True
+        length = int(self.headers.get("Content-Length", "0"))
+        if length:
+            self.rfile.read(length)
+        headers = [("Access-Control-Allow-Origin", origin), ("Access-Control-Allow-Credentials", "true"),
+                   ("Vary", "Origin"), ("Access-Control-Expose-Headers", "x-visible"),
+                   ("X-Visible", "shown"), ("X-Secret", "hidden")]
+        status, body = 200, b"phase2-ok"
+        if path in ("/p2/no-cors", "/p2/redirect-no-cors"):
+            headers = []
+        if path == "/p2/wildcard-creds":
+            headers = [(k, "*" if k == "Access-Control-Allow-Origin" else v) for k, v in headers]
+        if path == "/p2/redirect-no-cors":
+            status = 302
+            headers.append(("Location", "/p2/must-not-hit"))
+        if path == "/p2/redirect-final-denied":
+            status = 302
+            headers.append(("Location", "/p2/no-cors"))
+        if path == "/p2/redirect-peer":
+            status = 302
+            headers.append(("Location", f"http://127.0.0.1:{http_peer_port}/p2/auth-echo"))
+        if path == "/p2/auth-echo":
+            body = ("authorization=" + self.headers.get("Authorization", "") + "\ncookie=" + self.headers.get("Cookie", "")).encode()
+        if path == "/p2/slow":
+            time.sleep(0.5)
+        if path == "/p2/echo-origin":
+            body = origin.encode()
+        try:
+            self._send(status, body, extra=headers, cors="none")
+        except (BrokenPipeError, ConnectionResetError, ssl.SSLError):
+            pass  # cancellation is intentional; client assertions verify it
+        return True
+
     def do_OPTIONS(self):
+        if self._phase2():
+            return
         # preflight CORS — يسجّل في ملف العداد ثم يجيب 204 مع ما طُلب
         try:
             with self._preflight_lock:
@@ -123,11 +210,28 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        if self._phase2():
+            return
         p = self.path
         if p == "/get":
             self._send(200, b"hello-ultra-http")
         elif p == "/status/404":
             self._send(404, b"not found")
+        elif p == "/echo-auth":
+            body = "\n".join(k.lower() + "=" + (self.headers.get(k) or "")
+                             for k in ("Authorization", "Cookie", "Cookie2", "Proxy-Authorization", "X-Probe")) + "\n"
+            self._send(200, body.encode())
+        elif p.startswith("/redirect-auth-"):
+            kind = p[len("/redirect-auth-"):]
+            locations = {
+                "same": "/echo-auth",
+                "host": f"http://localhost:{http_port}/echo-auth",
+                "port": f"http://127.0.0.1:{http_peer_port}/echo-auth",
+                "tls": f"https://localhost:{https_port}/echo-auth",
+                "userinfo": f"http://injected:credential@127.0.0.1:{http_port}/echo-auth",
+                "scheme": f"ws://127.0.0.1:{http_port}/echo-auth",
+            }
+            self._send(302, b"", extra=[("Location", locations[kind])])
         elif p == "/redirect":
             self._send(302, b"", extra=[("Location", "/get")])
         elif p == "/redirect-loop":
@@ -191,6 +295,8 @@ class Handler(BaseHTTPRequestHandler):
         self._do_echo()
 
     def _do_echo(self):
+        if self._phase2():
+            return
         length = int(self.headers.get("Content-Length", "0"))
         body = self.rfile.read(length) if length else b""
         if self.path == "/echo":
@@ -260,11 +366,26 @@ def ws_handle(conn, rfile, wfile):
                 "Connection: close\r\n\r\n" % len(body)).encode() + body
         conn.sendall(resp)
         return
+    if path == "/origin-required" and headers.get("origin") != "https://app.test":
+        conn.sendall(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n")
+        return
     key = headers.get("sec-websocket-key", "")
     accept = ws_accept(key)
     resp = ("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
             "Sec-WebSocket-Accept: %s\r\n\r\n" % accept).encode()
+    if path == "/bad-upgrade-token":
+        resp = resp.replace(b"Connection: Upgrade", b"Connection: not-upgrade")
     conn.sendall(resp)
+    malformed = {
+        "/bad-frame-utf8": b"\x81\x02\xc0\x80",
+        "/bad-frame-length": b"\x81\x7e\x00\x01x",
+        "/bad-frame-close": b"\x88\x01x",
+        "/bad-frame-mask": b"\x81\x81abcdx",
+        "/bad-frame-eof": b"",
+    }
+    if path in malformed:
+        conn.sendall(malformed[path])
+        return
     # أرسل ping فورًا بعد المصافحة — العميل يجب أن يرد pong تلقائيًا
     ws_write_frame(wfile, 0x9, b"ultra-ping")
     while True:
@@ -291,6 +412,7 @@ def serve_ws(sock, use_tls):
     while True:
         conn, _ = sock.accept()
         conn.settimeout(10)
+        rfile = wfile = None
         try:
             if use_tls:
                 ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -302,6 +424,12 @@ def serve_ws(sock, use_tls):
         except Exception:
             pass
         finally:
+            for stream in (rfile, wfile):
+                if stream is not None:
+                    try:
+                        stream.close()
+                    except OSError:
+                        pass
             try:
                 conn.close()
             except Exception:
@@ -311,6 +439,12 @@ httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
 httpd.daemon_threads = True
 http_port = httpd.server_address[1]
 threading.Thread(target=httpd.serve_forever, daemon=True).start()
+
+# Second real HTTP origin (different port) for redirect security regressions.
+http_peer = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+http_peer.daemon_threads = True
+http_peer_port = http_peer.server_address[1]
+threading.Thread(target=http_peer.serve_forever, daemon=True).start()
 
 ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 ctx.load_cert_chain(SRV, SRV_KEY)

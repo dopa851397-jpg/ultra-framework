@@ -1,0 +1,168 @@
+{
+  "failed": 0,
+  "partial": 0,
+  "passed": 11,
+  "skipped": 0,
+  "tests": [
+    {
+      "duration_s": 0.039,
+      "exit": 0,
+      "name": "core_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "[loop order] a,b,timer,quit,",
+        "[INF app] memory: peak=0 B live=0 B allocs=0 frees=0 rss=13312000 B",
+        "ALL CORE TESTS PASSED"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 0.2,
+      "exit": 0,
+      "name": "engine_html_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [],
+      "stdout_tail": [
+        "engine_html_tests: checks=275 failed=0"
+      ]
+    },
+    {
+      "duration_s": 0.009,
+      "exit": 0,
+      "name": "gfx_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "ALL GFX TESTS PASSED"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 0.713,
+      "exit": 0,
+      "name": "js_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "[ERR js] Context called from a foreign thread \u2014 refused (affinity contract)",
+        "[ERR js] Context called from a foreign thread \u2014 refused (affinity contract)",
+        "[ERR js] Context called from a foreign thread \u2014 refused (affinity contract)",
+        "[ERR js] Context called from a foreign thread \u2014 refused (affinity contract)",
+        "[ERR js] Context called from a foreign thread \u2014 refused (affinity contract)",
+        "[ERR js] Context called from a foreign thread \u2014 refused (affinity contract)",
+        "[ERR js] Context called from a foreign thread \u2014 refused (affinity contract)",
+        "[ERR js] Context called from a foreign thread \u2014 refused (affinity contract)",
+        "[ERR js] Context called from a foreign thread \u2014 refused (affinity contract)",
+        "ALL JS ENGINE TESTS PASSED"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 1.476,
+      "exit": 0,
+      "name": "net_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "net_tests: 68 check(s), 0 failure(s), 0 skip(s)"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 2.998,
+      "exit": 0,
+      "name": "runtime_fuzz_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [],
+      "stdout_tail": [
+        "runtime_fuzz_tests: seed=0x504832 iterations=100000, URL=4711 origin=1743 HTTP-head=1906 storage=1657 accepted, no invariant failures"
+      ]
+    },
+    {
+      "duration_s": 0.015,
+      "exit": 0,
+      "name": "runtime_regression_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [],
+      "stdout_tail": [
+        "PASS unsupported capability cannot be granted",
+        "PASS new event loop is not running",
+        "PASS stopped pool rejects work",
+        "PASS initialization succeeds",
+        "PASS duplicate initialization is rejected without replacing components"
+      ]
+    },
+    {
+      "duration_s": 3.493,
+      "exit": 0,
+      "name": "runtime_security_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "[ERR js] QuickJS runtime/context creation failed",
+        "[ERR js] QuickJS runtime/context creation failed",
+        "[ERR js] QuickJS runtime/context creation failed",
+        "[ERR js] QuickJS runtime/context creation failed",
+        "[ERR js] QuickJS runtime/context creation failed",
+        "[ERR js] QuickJS runtime/context creation failed",
+        "runtime_security_tests: 590 checks, 0 failures; real HTTP/HTTPS/CORS, 100 JS lifetimes, 10 full app restarts"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 0.996,
+      "exit": 0,
+      "name": "runtime_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "[ERR app] initialize failed: native window creation/show failed",
+        "[ERR app] initialize failed: injected Show failure",
+        "[ERR app] initialize failed: unsupported/invalid initial grant",
+        "runtime_tests: 1972 checks plus C ABI, 0 failures; 500 restart cycles, 20000 concurrent tasks"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 0.01,
+      "exit": 0,
+      "name": "ucl_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "[live probe] os=linux gpu_renderer=\"unknown\" chosen_backend=skia-cpu probe_ok=true",
+        "ALL UCL TESTS PASSED"
+      ],
+      "stdout_tail": []
+    },
+    {
+      "duration_s": 9.502,
+      "exit": 0,
+      "name": "webrt_tests",
+      "ok": true,
+      "skip_reasons": [],
+      "status": "PASS",
+      "stderr_tail": [
+        "[t] ledger delta after 100 API rounds + gc: 0",
+        "[ERR webrt] WebSocket connect failed: handshake refused: HTTP 200",
+        "[ERR webrt] ws: Permission::kNetwork denied by attached policy",
+        "95 check(s), 0 failure(s)"
+      ],
+      "stdout_tail": []
+    }
+  ]
+}

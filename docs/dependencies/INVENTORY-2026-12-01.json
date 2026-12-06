@@ -1,0 +1,253 @@
+{
+  "scope": "direct native dependencies and candidate engine groups; NOT a complete upstream transitive SBOM",
+  "baseline": "447fab7e5d8a2ea6631cbb1bc0087a0de100d9d6",
+  "dependencies": [
+    {
+      "name": "QuickJS",
+      "version": "2024-01-13",
+      "role": "Default JavaScript engine",
+      "license": "MIT (third_party/quickjs/LICENSE)",
+      "source": "vendored in ultra-framework",
+      "observed_bytes": 3596834,
+      "size_scope": "all vendored files, including docs/tests",
+      "transitive_dependencies": [
+        "libc",
+        "libm",
+        "pthread"
+      ],
+      "actual_usage": "js/src/quickjs_backend.cpp; js_tests executed",
+      "security": "NOT AUDITED for vulnerabilities; no clean bill of health implied",
+      "performance": "NOT BENCHMARKED independently in this audit",
+      "replacement": "Keep; evaluate upgrade with engine-interface regressions; not equivalent to V8"
+    },
+    {
+      "name": "ICU native",
+      "version": "78.2",
+      "role": "Unicode/i18n/data",
+      "license": "Unicode-3.0 (icu/LICENSE)",
+      "source": "my-web-renderer@28d1a809",
+      "observed_bytes": 41488803,
+      "size_scope": "only sparse source/data paths used in audit, not all upstream ICU",
+      "transitive_dependencies": [
+        "libc",
+        "libstdc++",
+        "icudtl.dat"
+      ],
+      "actual_usage": "modules/icu_ultra; 457 sources built; hello Arabic format passed",
+      "security": "NOT AUDITED for vulnerabilities; no clean bill of health implied",
+      "performance": "NOT BENCHMARKED independently in this audit",
+      "replacement": "Keep; no shaping/runtime replacement proven"
+    },
+    {
+      "name": "OpenSSL",
+      "version": "3.5.9-1~deb13u1",
+      "role": "TLS/X509 + WS SHA1 handshake",
+      "license": "Apache-2.0",
+      "source": "Debian packages (development host only)",
+      "observed_bytes": 7635456,
+      "size_scope": "observed host shared-object bytes, not package installed size",
+      "transitive_dependencies": [
+        "libc",
+        "system trust store"
+      ],
+      "actual_usage": "net/src/transport.cpp + websocket.cpp; TLS positive/negative tests",
+      "security": "NOT AUDITED for vulnerabilities; no clean bill of health implied",
+      "performance": "NOT BENCHMARKED independently in this audit",
+      "replacement": "Keep until tested alternative/closure analysis; no deletion in this round"
+    },
+    {
+      "name": "X11",
+      "version": "2:1.8.12-1",
+      "role": "Native window/input/readback",
+      "license": "MIT/X11",
+      "source": "Debian packages (development host only)",
+      "observed_bytes": 1342984,
+      "size_scope": "observed host shared-object bytes, not package installed size",
+      "transitive_dependencies": [
+        "libxcb",
+        "libc"
+      ],
+      "actual_usage": "upal/src/x11_window.cpp; 20 real checks",
+      "security": "NOT AUDITED for vulnerabilities; no clean bill of health implied",
+      "performance": "NOT BENCHMARKED independently in this audit",
+      "replacement": "Keep until tested alternative/closure analysis; no deletion in this round"
+    },
+    {
+      "name": "Wayland client",
+      "version": "1.23.1-3",
+      "role": "xdg-shell/shm platform backend",
+      "license": "MIT",
+      "source": "Debian packages (development host only)",
+      "observed_bytes": 77192,
+      "size_scope": "observed host shared-object bytes, not package installed size",
+      "transitive_dependencies": [
+        "libffi",
+        "libc",
+        "xkbcommon"
+      ],
+      "actual_usage": "upal/src/wl_window.cpp; built but runtime section skipped",
+      "security": "NOT AUDITED for vulnerabilities; no clean bill of health implied",
+      "performance": "NOT BENCHMARKED independently in this audit",
+      "replacement": "Keep until tested alternative/closure analysis; no deletion in this round"
+    },
+    {
+      "name": "xkbcommon",
+      "version": "1.7.0-2",
+      "role": "Wayland keyboard keymap",
+      "license": "MIT-style; see distro copyright",
+      "source": "Debian packages (development host only)",
+      "observed_bytes": 301760,
+      "size_scope": "observed host shared-object bytes, not package installed size",
+      "transitive_dependencies": [
+        "libc",
+        "xkeyboard-config"
+      ],
+      "actual_usage": "upal/src/wl_window.cpp",
+      "security": "NOT AUDITED for vulnerabilities; no clean bill of health implied",
+      "performance": "NOT BENCHMARKED independently in this audit",
+      "replacement": "Keep until tested alternative/closure analysis; no deletion in this round"
+    },
+    {
+      "name": "Vulkan headers/loader",
+      "version": "1.4.309.0-1",
+      "role": "GPU API",
+      "license": "Apache-2.0 OR MIT (headers); loader notice separate",
+      "source": "Debian packages (development host only)",
+      "observed_bytes": 535024,
+      "size_scope": "observed host shared-object bytes, not package installed size",
+      "transitive_dependencies": [
+        "GPU ICD",
+        "libc"
+      ],
+      "actual_usage": "gfxvulkan; 14 offscreen checks",
+      "security": "NOT AUDITED for vulnerabilities; no clean bill of health implied",
+      "performance": "NOT BENCHMARKED independently in this audit",
+      "replacement": "Keep until tested alternative/closure analysis; no deletion in this round"
+    },
+    {
+      "name": "Mesa lavapipe",
+      "version": "25.0.7-2+deb13u1",
+      "role": "Software Vulkan test implementation",
+      "license": "MIT + bundled upstream notices",
+      "source": "Debian packages (development host only)",
+      "observed_bytes": 10883720,
+      "size_scope": "observed host shared-object bytes, not package installed size",
+      "transitive_dependencies": [
+        "LLVM",
+        "libdrm",
+        "libstdc++",
+        "libc"
+      ],
+      "actual_usage": "test backend, not a shipped Ultra dependency",
+      "security": "NOT AUDITED for vulnerabilities; no clean bill of health implied",
+      "performance": "NOT BENCHMARKED independently in this audit",
+      "replacement": "Keep until tested alternative/closure analysis; no deletion in this round"
+    },
+    {
+      "name": "V8 engine pipeline",
+      "version": "16.0.137 @3cf8db6c",
+      "role": "Optional JS engine",
+      "license": "BSD-3-Clause + bundled dependencies",
+      "source": "tools/engine/engine-lock.json",
+      "observed_bytes": null,
+      "size_scope": "not downloaded/built/measured in this round",
+      "transitive_dependencies": "NOT FULLY RESOLVED; see pinned DEPS/lock",
+      "actual_usage": "remote CI success; not rebuilt here",
+      "security": "NOT AUDITED; do not infer current safety from pin",
+      "performance": "NOT MEASURED",
+      "replacement": "No proven replacement; preserve boundary"
+    },
+    {
+      "name": "Blink engine pipeline",
+      "version": "Chromium @44de5024",
+      "role": "DOM/CSS/layout",
+      "license": "mixed BSD/LGPL and third-party notices; per-file audit required",
+      "source": "tools/engine/blink-build-lock.json",
+      "observed_bytes": null,
+      "size_scope": "not downloaded/built/measured in this round",
+      "transitive_dependencies": "NOT FULLY RESOLVED; see pinned DEPS/lock",
+      "actual_usage": "not linked; docs-only adapter",
+      "security": "NOT AUDITED; do not infer current safety from pin",
+      "performance": "NOT MEASURED",
+      "replacement": "No proven replacement; preserve boundary"
+    },
+    {
+      "name": "renderer V8",
+      "version": "15.8.62.31",
+      "role": "Audit source only",
+      "license": "BSD-3-Clause",
+      "source": "my-web-renderer/v8/include/v8-version.h",
+      "observed_bytes": null,
+      "size_scope": "not downloaded/built/measured in this round",
+      "transitive_dependencies": "NOT FULLY RESOLVED; see pinned DEPS/lock",
+      "actual_usage": "not the V8 revision linked by engine pipeline",
+      "security": "NOT AUDITED; do not infer current safety from pin",
+      "performance": "NOT MEASURED",
+      "replacement": "No proven replacement; preserve boundary"
+    },
+    {
+      "name": "Skia/ANGLE/Dawn/HarfBuzz/codecs",
+      "version": "renderer-pinned; individual versions not revalidated",
+      "role": "Future web graphics/text/media",
+      "license": "mixed; see upstream license files, NOT a blanket Apache license",
+      "source": "my-web-renderer/docs/provenance/chromium-158.0.8127.89.DEPS.txt",
+      "observed_bytes": null,
+      "size_scope": "not downloaded/built/measured in this round",
+      "transitive_dependencies": "NOT FULLY RESOLVED; see pinned DEPS/lock",
+      "actual_usage": "not linked by Ultra current native pipeline",
+      "security": "NOT AUDITED; do not infer current safety from pin",
+      "performance": "NOT MEASURED",
+      "replacement": "No proven replacement; preserve boundary"
+    },
+    {
+      "name": "GCC/binutils/Python",
+      "version": "14.2 / host binutils / 3.13.18",
+      "role": "Build-time bootstrap",
+      "license": "GPL + Runtime Library Exception / GPL / PSF",
+      "source": "host toolchain",
+      "observed_bytes": null,
+      "size_scope": "not downloaded/built/measured in this round",
+      "transitive_dependencies": "NOT FULLY RESOLVED; see pinned DEPS/lock",
+      "actual_usage": "actual build tools, Python not needed by resulting native executables",
+      "security": "NOT AUDITED; do not infer current safety from pin",
+      "performance": "NOT MEASURED",
+      "replacement": "No proven replacement; preserve boundary"
+    },
+    {
+      "name": "GN/Ninja/depot_tools/Clang",
+      "version": "pins in engine-lock; depot_tools NOT PINNED",
+      "role": "Upstream build-time tools only",
+      "license": "varies, audit per tool",
+      "source": "tools/engine + workflows",
+      "observed_bytes": null,
+      "size_scope": "not downloaded/built/measured in this round",
+      "transitive_dependencies": "NOT FULLY RESOLVED; see pinned DEPS/lock",
+      "actual_usage": "not used in native baseline; keep for upstream builds",
+      "security": "NOT AUDITED; do not infer current safety from pin",
+      "performance": "NOT MEASURED",
+      "replacement": "No proven replacement; preserve boundary"
+    }
+  ],
+  "round_result": {
+    "removed_upstream_dependencies": [],
+    "native_static_v0_runtime_modules": [
+      "ultra_core",
+      "ucl",
+      "gfx_ultra"
+    ],
+    "native_static_v0_codegen": "Python stdlib frontend; host GCC/binutils bootstrap, not UltraCC",
+    "application_sdk_roots": [
+      "gfx_ultra",
+      "webrt_ultra",
+      "upal_ultra",
+      "gfxvulkan_ultra",
+      "icu_ultra"
+    ],
+    "application_sdk_exclusion": "optional v8_ultra retained in repo but excluded from this QuickJS SDK; separate engine pipeline unchanged",
+    "license_payloads_added": [
+      "LICENSES/QuickJS-MIT.txt",
+      "LICENSES/ICU-Unicode-3.txt"
+    ],
+    "security_status": "bounded redirect/registry/cache regressions repaired; no complete vulnerability or transitive SBOM clearance"
+  }
+}

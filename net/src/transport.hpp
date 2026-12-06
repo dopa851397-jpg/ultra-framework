@@ -19,15 +19,26 @@ namespace ultra::net::detail {
 using Clock = std::chrono::steady_clock;
 
 struct Transport {
+  std::shared_ptr<const NetworkPolicy> policy;
+  bool local_peer = false;
   int fd = -1;
   SSL_CTX* ctx = nullptr;  // مملوك هنا (null للنقل الصريح)
   SSL* ssl = nullptr;      // مملوك هنا
 
   ~Transport() { Reset(); }
   void Reset() {
-    if (ssl) { SSL_shutdown(ssl); SSL_free(ssl); ssl = nullptr; }
-    if (ctx) { SSL_CTX_free(ctx); ctx = nullptr; }
-    if (fd >= 0) { ::close(fd); fd = -1; }
+    if (ssl) {
+      SSL_free(ssl);
+      ssl = nullptr;
+    }
+    if (ctx) {
+      SSL_CTX_free(ctx);
+      ctx = nullptr;
+    }
+    if (fd >= 0) {
+      ::close(fd);
+      fd = -1;
+    }
   }
   Transport(const Transport&) = delete;
   Transport& operator=(const Transport&) = delete;
@@ -41,7 +52,8 @@ uint64_t RemainingMs(const Clock::time_point& deadline);
 // اتصال كامل (DNS + TCP غير حاجب + TLS اختياري مع تحقق صارم من الشهادة).
 // extra_ca_file: ملف PEM يُضاف إلى ثقة النظام (فارغ = ثقة النظام فقط).
 bool ConnectTransport(const Url& url, uint32_t timeout_ms, const std::string& extra_ca_file,
-                      Transport* out, NetError* err, std::string* detail);
+                      Transport* out, NetError* err, std::string* detail,
+                      std::shared_ptr<const NetworkPolicy> policy);
 
 enum class IoStatus { kOk, kEof, kTimeout, kError };
 
@@ -64,6 +76,7 @@ class SocketReader {
   bool ReadToEof(const Clock::time_point& deadline, size_t max_bytes, std::string* out,
                  NetError* err, std::string* detail);
   size_t PendingBytes() const { return pending_.size(); }
+
  private:
   Transport* t_;
   std::string pending_;

@@ -48,6 +48,8 @@ int main() {
   options.app_id = "com.ultra.appdemo";
   options.headless = false;
   options.windowed = true;
+  options.initial_grants = {ultra::Permission::kWindowCreation};
+  options.handle_signals = true;
   options.window_width = 480;
   options.window_height = 320;
   options.window_title = "Ultra — Application windowed runtime";

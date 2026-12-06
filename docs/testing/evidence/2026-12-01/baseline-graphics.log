@@ -1,0 +1,38 @@
+[uboot] skipping optional module v8_js_tests: missing /home/user/ultra-framework/v8_ultra/core/build/libultra_v8core.a, /home/user/ultra-prep/v8/out/Release/obj/libv8_monolith.a, /home/user/ultra-prep/v8/out/Release/icudtl.dat
+[uboot] ucl: up to date
+[uboot] ultra_core: up to date
+[uboot] gfxvulkan_ultra: compiling 1 file(s) with 2 job(s) (release)
+[uboot] gfxvulkan_ultra: built build/gfxvulkan_ultra/libgfxvulkan_ultra.a in 1.4s
+[uboot] gfxvulkan_tests: compiling 1 file(s) with 2 job(s) (release)
+[uboot] gfxvulkan_tests: built build/gfxvulkan_tests/gfxvulkan_tests in 0.7s
+[uboot] upal_ultra: compiling 3 file(s) with 2 job(s) (release)
+[uboot] upal_ultra: built build/upal_ultra/libupal_ultra.a in 1.1s
+[uboot] upal_tests: compiling 1 file(s) with 2 job(s) (release)
+[uboot] upal_tests: built build/upal_tests/upal_tests in 1.5s
+[uboot] build OK (6 module(s))
+[uboot] test gfxvulkan_tests: PASS
+[uboot] test upal_tests: PASS
+[uboot] tests: 2 passed, 0 failed -> /home/user/ultra-framework/build/test-report.json
+	Command being timed: "python3 tools/uboot/uboot.py --jobs 2 test upal_tests gfxvulkan_tests"
+	User time (seconds): 5.24
+	System time (seconds): 0.50
+	Percent of CPU this job got: 100%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:05.71
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 177132
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 220
+	Minor (reclaiming a frame) page faults: 193830
+	Voluntary context switches: 580
+	Involuntary context switches: 693
+	Swaps: 0
+	File system inputs: 52232
+	File system outputs: 2472
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

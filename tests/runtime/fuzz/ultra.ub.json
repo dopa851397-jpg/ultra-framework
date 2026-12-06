@@ -1,0 +1,1 @@
+{"name":"runtime_fuzz_tests","kind":"test","std":"c++20","sources":["fuzz.cpp"],"include_dirs":["${ROOT}/core/include","${ROOT}/ucl/include","${ROOT}/net/include","${ROOT}/js/include","${ROOT}/webrt/include","${ROOT}/webrt/src"],"deps":["webrt_ultra","net_ultra"],"link":["pthread","dl","ssl","crypto","m"]}

@@ -1,3 +1,6 @@
+#include "ultra/net/cors.hpp"
+#include "ultra/file_service.hpp"
+#include "ultra/thread_pool.hpp"
 // ultra::webrt — التطبيق. الـ polyfill نص JS أصيل مُضمّن هنا (مخطوط واحد يُقيَّم عند Install)؛
 // المؤقتات C++ أصيلة على Ultra EventLoop. لا استبدال ولا محاكاة.
 #include "ultra/webrt/webrt.hpp"
@@ -6,6 +9,7 @@
 #include "webrt_net_helpers.hpp"
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <cstring>
@@ -44,30 +48,40 @@ inline std::string Base64EncodeLocal(const std::string& in) {
 inline bool Base64DecodeLocal(const std::string& in, std::string* out) {
   out->clear();
   if (in.empty() || in.size() % 4 != 0) return false;
-  static signed char de[256];
-  static bool de_init = false;
-  if (!de_init) {
-    std::memset(de, -1, sizeof(de));
-    for (int i = 0; i < 26; ++i) {
-      de[static_cast<unsigned char>('A' + i)] = static_cast<signed char>(i);
-      de[static_cast<unsigned char>('a' + i)] = static_cast<signed char>(26 + i);
-    }
-    for (int i = 0; i < 10; ++i) de[static_cast<unsigned char>('0' + i)] = static_cast<signed char>(52 + i);
-    de[static_cast<unsigned char>('+')] = 62;
-    de[static_cast<unsigned char>('/')] = 63;
-    de_init = true;
-  }
+  if (in.size() > 24u * 1024u * 1024u) return false;
+  static const auto de = [] {
+    std::array<signed char, 256> table{};
+    table.fill(-1);
+    const char* alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    for (int i = 0; i < 64; ++i)
+      table[static_cast<unsigned char>(alphabet[i])] = static_cast<signed char>(i);
+    return table;
+  }();
   size_t pad = 0;
-  if (in[in.size() - 1] == '=') { ++pad; if (in[in.size() - 2] == '=') ++pad; }
+  if (in[in.size() - 1] == '=') {
+    ++pad;
+    if (in[in.size() - 2] == '=') ++pad;
+  }
+  for (size_t i = 0; i < in.size() - pad; ++i)
+    if (de[static_cast<unsigned char>(in[i])] < 0) return false;
+  if (pad > 0 && (in.size() - pad < 2 ||
+                  (pad == 2 && (de[static_cast<unsigned char>(in[in.size() - 3])] & 15)) ||
+                  (pad == 1 && (de[static_cast<unsigned char>(in[in.size() - 2])] & 3))))
+    return false;
   out->reserve((in.size() / 4) * 3);
   for (size_t i = 0; i < in.size(); i += 4) {
     int v[4];
     bool ok = true;
     for (int j = 0; j < 4; ++j) {
       const unsigned char c = static_cast<unsigned char>(in[i + j]);
-      if (c == '=') { v[j] = 0; }
-      else if (de[c] >= 0) v[j] = de[c];
-      else { ok = false; break; }
+      if (c == '=') {
+        v[j] = 0;
+      } else if (de[c] >= 0)
+        v[j] = de[c];
+      else {
+        ok = false;
+        break;
+      }
     }
     if (!ok) return false;
     const uint32_t n = (static_cast<uint32_t>(v[0]) << 18) | (static_cast<uint32_t>(v[1]) << 12) |
@@ -85,13 +99,27 @@ inline std::string JsonEscapeLocal(const std::string& in) {
   out.reserve(in.size() + 16);
   for (const unsigned char c : in) {
     switch (c) {
-      case '"': out += "\\\""; break;
-      case '\\': out += "\\\\"; break;
-      case '\b': out += "\\b"; break;
-      case '\f': out += "\\f"; break;
-      case '\n': out += "\\n"; break;
-      case '\r': out += "\\r"; break;
-      case '\t': out += "\\t"; break;
+      case '"':
+        out += "\\\"";
+        break;
+      case '\\':
+        out += "\\\\";
+        break;
+      case '\b':
+        out += "\\b";
+        break;
+      case '\f':
+        out += "\\f";
+        break;
+      case '\n':
+        out += "\\n";
+        break;
+      case '\r':
+        out += "\\r";
+        break;
+      case '\t':
+        out += "\\t";
+        break;
       default:
         if (c < 0x20) {
           char buf[8];
@@ -105,12 +133,14 @@ inline std::string JsonEscapeLocal(const std::string& in) {
   return out;
 }
 
-constexpr size_t kStorageQuotaBytes = 2 * 1024 * 1024;   // سقف localStorage (≈2 MiB مفاتيح+قيم UTF-8)
+constexpr size_t kStorageQuotaBytes =
+    2 * 1024 * 1024;  // سقف localStorage (≈2 MiB مفاتيح+قيم UTF-8)
 
 // حمولة النتيجة إلى JS. blocked≠"" ⇒ رفض CORS قسري قبل تسليم أي جسم/ترويسة للنص البرمجي.
-std::string BuildFetchPayload(const ultra::net::HttpResponse& r,
-                              const std::vector<std::pair<std::string, std::string>>& visible_headers,
-                              const std::string& blocked = {}, const std::string& blocked_reason = {}) {
+std::string BuildFetchPayload(
+    const ultra::net::HttpResponse& r,
+    const std::vector<std::pair<std::string, std::string>>& visible_headers,
+    const std::string& blocked = {}, const std::string& blocked_reason = {}) {
   std::string out = "{";
   out += "\"transport_ok\":";
   out += r.transport_ok ? "true" : "false";
@@ -138,7 +168,6 @@ std::string BuildFetchPayload(const ultra::net::HttpResponse& r,
   out += "}";
   return out;
 }
-
 
 // ------------------- مضمّن: Web APIs (JavaScript أصيل، بلا اعتماديات خارجية) -------------------
 constexpr const char* kWebRuntimeJs = R"JS(
@@ -652,20 +681,70 @@ struct WebRuntime::Impl {
     std::shared_ptr<ultra::net::WebSocket> ws;
     std::atomic<bool> stop{false};
   };
-  ultra::js::Context* ctx = nullptr;      // لا تملك — قد تُلغى في ~WebRuntime
+  ultra::js::Context* ctx = nullptr;  // لا تملك — قد تُلغى في ~WebRuntime
   ultra::EventLoop* loop = nullptr;
   uint32_t max_active_timers = 1024;
-  const ultra::PermissionPolicy* permissions = nullptr;  // غير مملوك — تُرفق عبر WebRuntimeOptions
-  std::string app_origin = "null";       // أصل التطبيق (تُرسل كـ Origin؛ opaque origin في التطبيقات الأصلية)
+  ultra::PermissionPolicy permissions;
+  std::weak_ptr<void> ctx_lifetime, loop_lifetime;
+  std::thread::id owner;
+  std::function<bool(ultra::Task)> post;
+  uint64_t hook_registration = 0, fetch_guard_id = 0;
+  std::shared_ptr<ultra::net::NetworkPolicy> network;
+  std::unique_ptr<ultra::net::CorsClient> cors;
+  std::unique_ptr<ultra::ThreadPool> fetch_pool;
+  std::vector<std::pair<std::thread, std::shared_ptr<std::atomic<bool>>>> ws_workers;
+  std::shared_ptr<ultra::FileService> storage_files;
+  bool storage_corrupt = false;
+  bool Alive() const {
+    return ctx && !ctx_lifetime.expired() && !loop_lifetime.expired() && !stop_all.load() &&
+           owner == std::this_thread::get_id();
+  }
+  void ReapWorkers() {
+    for (auto it = ws_workers.begin(); it != ws_workers.end();)
+      if (it->second->load()) {
+        if (it->first.joinable()) it->first.join();
+        it = ws_workers.erase(it);
+      } else
+        ++it;
+  }
+  void Stop() {
+    stop_all.store(true);
+    if (!loop_lifetime.expired()) {
+      for (const auto& timer : timers) loop->CancelTimer(timer.task_id);
+      loop->CancelTimer(fetch_guard_id);
+    }
+    if (fetch_pool) fetch_pool->Shutdown(ultra::ThreadPool::StopMode::CancelPending);
+    std::vector<std::shared_ptr<WsEntry>> entries;
+    {
+      std::lock_guard<std::mutex> lock(ws_mu);
+      entries = ws_conns;
+    }
+    for (auto& e : entries) {
+      e->stop.store(true);
+      if (e->ws) e->ws->Close();
+    }
+    for (auto& w : ws_workers)
+      if (w.first.joinable()) w.first.join();
+    ws_workers.clear();
+    ws_conns.clear();
+    timers.clear();
+    fetch_pool.reset();
+    cookies.clear();
+    storage_items.clear();
+    storage_bytes = 0;
+  }
+  std::string app_origin =
+      "null";  // أصل التطبيق (تُرسل كـ Origin؛ opaque origin في التطبيقات الأصلية)
+  bool allow_opaque_origin = false;
   CorsPolicy cors_policy = CorsPolicy::kEnforce;
-  std::string storage_path;              // فارغ ⇒ تخزين جلسة فقط
+  std::string storage_path;  // فارغ ⇒ تخزين جلسة فقط
   // ملفات تعريف الارتباط — ذاكرة جلسة فقط (تُمسح مع التطبيق؛ لا شيء على القرص)
   std::vector<WebrtCookie> cookies;
   std::mutex cookies_mu;
   // localStorage — الخريطة المصدَّرة للحقيقة؛ الذاكرة مع حفظ اختياري لملف JSON
   std::vector<std::pair<std::string, std::string>> storage_items;
   std::mutex storage_mu;
-  size_t storage_bytes = 0;              // مجموع (key+value) UTF-8 — لمراقبة السقف
+  size_t storage_bytes = 0;  // مجموع (key+value) UTF-8 — لمراقبة السقف
   // شبكة (fetch/WebSocket): عمّال خيوط حقيقية — بلا محاكاة
   std::atomic<int> inflight_fetches{0};
   std::atomic<bool> stop_all{false};
@@ -674,78 +753,75 @@ struct WebRuntime::Impl {
   uint64_t next_fetch_id = 1;
   uint64_t next_ws_id = 1;
 
-  ~Impl() {
-    stop_all.store(true, std::memory_order_release);
-    {
-      std::lock_guard<std::mutex> lock(ws_mu);
-      for (auto& e : ws_conns) {
-        e->stop.store(true, std::memory_order_release);
-        if (e->ws) e->ws->Close();   // يوقظ Recv العالق عبر shutdown(fd)
-      }
-    }
-  }
+  ~Impl() { Stop(); }
   struct TimerEntry {
     uint64_t id = 0;
+    uint64_t task_id = 0;
     bool repeat = false;
     uint64_t interval_ms = 0;
     ultra::js::Value fn;
     bool cleared = false;
   };
-  std::vector<TimerEntry> timers;         // ids متزايدة؛ لا تُعاد استخدامها بعد clear
+  std::vector<TimerEntry> timers;  // ids متزايدة؛ لا تُعاد استخدامها بعد clear
   uint64_t next_id = 1;
 
   size_t ActiveCount() const {
     size_t n = 0;
-    for (const auto& t : timers) if (!t.cleared) ++n;
+    for (const auto& t : timers)
+      if (!t.cleared) ++n;
     return n;
   }
   TimerEntry* Find(uint64_t id) {
-    for (auto& t : timers) if (t.id == id) return &t;
+    for (auto& t : timers)
+      if (t.id == id) return &t;
     return nullptr;
   }
   void CompactCleared() {
-    timers.erase(std::remove_if(timers.begin(), timers.end(),
-                                [](const TimerEntry& t) { return t.cleared; }),
-                 timers.end());
+    timers.erase(
+        std::remove_if(timers.begin(), timers.end(), [](const TimerEntry& t) { return t.cleared; }),
+        timers.end());
   }
 };
 
-
 // ---------------- localStorage persistence ----------------
 static void StorageLoadFromDisk(const std::shared_ptr<WebRuntime::Impl>& module) {
-  if (module->storage_path.empty()) return;
-  std::ifstream f(module->storage_path, std::ios::binary);
-  if (!f) return;   // لا ملف ⇒ بداية فارغة (طبيعي في التشغيل الأول)
-  std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+  if (module->storage_path.empty() ||
+      !module->permissions.IsGranted(ultra::Permission::kLocalStorage))
+    return;
+  std::vector<uint8_t> bytes;
+  std::string error;
+  if (!module->storage_files->Read(module->storage_path, 4u * 1024u * 1024u, &bytes, &error))
+    return;
+  std::string text(bytes.begin(), bytes.end());
   if (text.empty()) return;
   std::vector<std::pair<std::string, std::string>> parsed;
   if (!LsParse(text, &parsed)) {
-    // ملف تالف — يُعاد تسميته ولا يُمحى أبدًا؛ التطبيق يبدأ فارغًا ويستمر
-    const std::string corrupt = module->storage_path + ".corrupt";
-    std::rename(module->storage_path.c_str(), corrupt.c_str());
-    ULTRA_LOG_ERROR("webrt", "localStorage file was corrupt — renamed to %s; starting empty", corrupt.c_str());
+    module->storage_corrupt = true;
+    return;
+  }  // preserve untrusted file unchanged
+  size_t count = 0;
+  for (const auto& kv : parsed) count += kv.first.size() + kv.second.size();
+  if (count > kStorageQuotaBytes) {
+    module->storage_corrupt = true;
     return;
   }
   module->storage_items = std::move(parsed);
-  module->storage_bytes = 0;
-  for (const auto& kv : module->storage_items) module->storage_bytes += kv.first.size() + kv.second.size();
+  module->storage_bytes = count;
 }
-static void StorageSaveToDisk(const std::shared_ptr<WebRuntime::Impl>& module) {
-  if (module->storage_path.empty()) return;   // تخزين جلسة فقط
-  const std::string tmp = module->storage_path + ".tmp";
-  {
-    std::ofstream f(tmp, std::ios::binary | std::ios::trunc);
-    f << LsSerialize(module->storage_items);
-  }
-  if (std::rename(tmp.c_str(), module->storage_path.c_str()) != 0) {
-    ULTRA_LOG_ERROR("webrt", "localStorage save failed (rename %s -> %s)", tmp.c_str(), module->storage_path.c_str());
-  }
+static bool StorageSaveToDisk(const std::shared_ptr<WebRuntime::Impl>& module) {
+  if (module->storage_path.empty()) return true;
+  if (module->storage_corrupt) return false;
+  auto data = LsSerialize(module->storage_items);
+  if (data.size() > 4u * 1024u * 1024u) return false;
+  std::string error;
+  return module->storage_files->Write(module->storage_path,
+                                      std::vector<uint8_t>(data.begin(), data.end()), &error);
 }
 
 // ------------------- تسليم نتائج الشبكة إلى JS (عبر مهام الـ EventLoop) -------------------
 static bool CallGlobalVoid(const std::shared_ptr<WebRuntime::Impl>& module, const char* name,
                            const std::vector<ultra::js::Value>& args) {
-  if (!module || !module->ctx) return false;   // ~WebRuntime أوقف ctx — التسليم بلا محرك ممنوع
+  if (!module || !module->Alive()) return false;  // ~WebRuntime أوقف ctx — التسليم بلا محرك ممنوع
   ultra::js::Value fn;
   if (!module->ctx->GetProperty(module->ctx->GlobalObject(), name, &fn) || !fn.IsFunction())
     return false;
@@ -753,11 +829,12 @@ static bool CallGlobalVoid(const std::shared_ptr<WebRuntime::Impl>& module, cons
   ultra::js::Value out;
   const bool ok = module->ctx->Call(fn, module->ctx->GlobalObject(), args, &out, &err);
   if (!ok && !err.empty()) ULTRA_LOG_ERROR("webrt", "%s threw: %s", name, err.c_str());
-  module->ctx->PumpMicrotasks(1024);   // .then/.catch تُنفذ داخل نفس الدورة — حتمية
+  module->ctx->PumpMicrotasks(1024);  // .then/.catch تُنفذ داخل نفس الدورة — حتمية
   return ok;
 }
 static void DeliverFetch(const std::shared_ptr<WebRuntime::Impl>& module, uint64_t id,
                          const std::string& payload) {
+  if (!module->Alive()) return;
   ultra::js::Value v_id, v_payload;
   if (!module->ctx->CreateNumber(static_cast<double>(id), &v_id)) return;
   if (!module->ctx->CreateString(payload, &v_payload)) return;
@@ -765,6 +842,7 @@ static void DeliverFetch(const std::shared_ptr<WebRuntime::Impl>& module, uint64
 }
 static void DeliverWsMessage(const std::shared_ptr<WebRuntime::Impl>& module, uint64_t id,
                              int opcode, const std::string& b64) {
+  if (!module->Alive()) return;
   ultra::js::Value v_id, v_op, v_b64;
   module->ctx->CreateNumber(static_cast<double>(id), &v_id);
   module->ctx->CreateNumber(static_cast<double>(opcode), &v_op);
@@ -773,6 +851,7 @@ static void DeliverWsMessage(const std::shared_ptr<WebRuntime::Impl>& module, ui
 }
 static void DeliverWsClosed(const std::shared_ptr<WebRuntime::Impl>& module, uint64_t id,
                             uint16_t code) {
+  if (!module->Alive()) return;
   {
     std::lock_guard<std::mutex> lock(module->ws_mu);
     module->ws_conns.erase(std::remove_if(module->ws_conns.begin(), module->ws_conns.end(),
@@ -786,6 +865,7 @@ static void DeliverWsClosed(const std::shared_ptr<WebRuntime::Impl>& module, uin
 }
 static void DeliverWsError(const std::shared_ptr<WebRuntime::Impl>& module, uint64_t id,
                            const std::string& message) {
+  if (!module->Alive()) return;
   ultra::js::Value v_id, v_msg;
   module->ctx->CreateNumber(static_cast<double>(id), &v_id);
   module->ctx->CreateString(message, &v_msg);
@@ -793,9 +873,10 @@ static void DeliverWsError(const std::shared_ptr<WebRuntime::Impl>& module, uint
 }
 // حربة تُبقي الـ loop حيًا أثناء وجود fetches معلّقة (Run يهدأ بعد ~100ms بلا مهام — هذا مقصود)
 static void ScheduleFetchGuard(const std::shared_ptr<WebRuntime::Impl>& module) {
-  if (!module->loop) return;
-  module->loop->PostDelayed(
+  if (module->loop_lifetime.expired() || module->stop_all.load() || module->fetch_guard_id) return;
+  module->fetch_guard_id = module->loop->Schedule(
       [module]() {
+        module->fetch_guard_id = 0;
         if (module->stop_all.load(std::memory_order_acquire)) return;
         if (module->inflight_fetches.load(std::memory_order_acquire) > 0)
           ScheduleFetchGuard(module);
@@ -809,11 +890,15 @@ static void WsWorkerLoop(const std::shared_ptr<WebRuntime::Impl>& module, uint64
   while (!module->stop_all.load(std::memory_order_acquire) &&
          !entry->stop.load(std::memory_order_acquire)) {
     if (!entry->ws->Recv(1000, &msg, &err)) {
-      if (err.rfind("Timeout", 0) == 0) continue;   // لا رسائل — إيقاظ دوري للفحص فقط
+      if (err.rfind("Timeout", 0) == 0) continue;  // لا رسائل — إيقاظ دوري للفحص فقط
       if (module->stop_all.load(std::memory_order_acquire) ||
-          entry->stop.load(std::memory_order_acquire)) break;
+          entry->stop.load(std::memory_order_acquire))
+        break;
       const std::string e = err;
-      module->loop->Post([module, id, e]() { DeliverWsError(module, id, e); DeliverWsClosed(module, id, 1006); });
+      module->post([module, id, e]() {
+        DeliverWsError(module, id, e);
+        DeliverWsClosed(module, id, 1006);
+      });
       break;
     }
     if (msg.opcode == ultra::net::WsOpcode::kClose) {
@@ -821,13 +906,20 @@ static void WsWorkerLoop(const std::shared_ptr<WebRuntime::Impl>& module, uint64
       if (msg.payload.size() >= 2)
         code = static_cast<uint16_t>((static_cast<unsigned char>(msg.payload[0]) << 8) |
                                      static_cast<unsigned char>(msg.payload[1]));
-      module->loop->Post([module, id, code]() { DeliverWsClosed(module, id, code); });
+      module->post([module, id, code]() { DeliverWsClosed(module, id, code); });
       break;
     }
     const int opcode = msg.opcode == ultra::net::WsOpcode::kText ? 1 : 2;
     const std::string b64 = Base64EncodeLocal(msg.payload);
-    module->loop->Post([module, id, opcode, b64]() { DeliverWsMessage(module, id, opcode, b64); });
+    module->post([module, id, opcode, b64]() { DeliverWsMessage(module, id, opcode, b64); });
   }
+}
+
+static uint64_t SafeId(double value) {
+  return std::isfinite(value) && value >= 1 && value <= 9007199254740991.0 &&
+                 value == std::floor(value)
+             ? static_cast<uint64_t>(value)
+             : 0;
 }
 
 static void FireTimer(const std::shared_ptr<WebRuntime::Impl>& impl, uint64_t id);  // fwd
@@ -842,18 +934,48 @@ std::unique_ptr<WebRuntime> WebRuntime::Install(ultra::js::Context* ctx, ultra::
     ULTRA_LOG_ERROR("webrt", "Install: Context من خيط أجنبي — مرفوض");
     return nullptr;
   }
+  if (options.cors_policy != CorsPolicy::kEnforce || !options.install_base64 ||
+      !options.install_textcodec || !options.install_url || !options.install_timers ||
+      options.network_workers == 0 || options.network_workers > 8 ||
+      options.max_pending_fetches == 0 || options.max_pending_fetches > 1024)
+    return nullptr;
+  ultra::net::Origin origin;
+  if (options.app_origin != "null" && !ultra::net::Origin::Parse(options.app_origin, &origin))
+    return nullptr;
   auto impl = std::make_shared<Impl>();
   impl->ctx = ctx;
+  impl->ctx_lifetime = ctx->Lifetime();
+  impl->loop_lifetime = loop.Lifetime();
+  impl->owner = std::this_thread::get_id();
+  impl->post = loop.Poster();
   impl->loop = &loop;
   impl->max_active_timers = options.max_active_timers ? options.max_active_timers : 1;
-  impl->permissions = options.permissions;
-  impl->app_origin = options.app_origin;
+  if (options.permissions) impl->permissions = *options.permissions;
+  impl->app_origin = options.app_origin == "null" ? "null" : origin.Serialize();
+  impl->allow_opaque_origin = options.allow_opaque_origin;
   impl->cors_policy = options.cors_policy;
   impl->storage_path = options.storage_path;
+  if (!options.storage_path.empty() && !ultra::FileService::ValidPath(options.storage_path))
+    return nullptr;
+  impl->storage_files =
+      std::make_shared<ultra::FileService>(options.storage_root, impl->permissions);
+  if (!options.storage_path.empty() && !impl->storage_files->Ready()) return nullptr;
+  impl->cors =
+      std::make_unique<ultra::net::CorsClient>(options.app_origin, options.allow_opaque_origin);
+  impl->network = std::make_shared<ultra::net::NetworkPolicy>();
+  impl->network->permissions = impl->permissions;
+  std::weak_ptr<Impl> weak = impl;
+  impl->network->cancelled = [weak] {
+    auto m = weak.lock();
+    return !m || m->stop_all.load();
+  };
+  impl->ws_workers.reserve(16);
+  impl->ws_conns.reserve(16);
+  impl->fetch_pool =
+      std::make_unique<ultra::ThreadPool>(options.network_workers, options.max_pending_fetches);
   StorageLoadFromDisk(impl);
   // تصريف الـ JS microtasks أثناء خمول الـ loop — بدونه: promise تُرفض خارج مسار native
   // (مثل fetch مرفوض بالسياسة) لا تُنفذ معالجاتها أبدًا والحلقة تخرج صامتة.
-  loop.SetMicrotaskHook([ctx]() { return ctx->PumpMicrotasks(1024); });
 
   // 1) المضمّن (base64/textcodec/URL) — مخطوط واحد؛ أي فشل يُسجَّل ويرفض التثبيت
   std::string eval_out, eval_err;
@@ -862,12 +984,20 @@ std::unique_ptr<WebRuntime> WebRuntime::Install(ultra::js::Context* ctx, ultra::
     return nullptr;
   }
 
+  impl->hook_registration = loop.SetMicrotaskHook([weak]() -> size_t {
+    auto m = weak.lock();
+    return m && m->Alive() ? m->ctx->PumpMicrotasks(1024) : 0;
+  });
+
   // 2) الأصليات C++ للمؤقتات — الدالة تستلم المقبض (ctx) من الـ engine عبر trampoline
   auto module = std::shared_ptr<Impl>(impl);  // نفس الكائن، ملكية مشتركة مع اللامبدات
 
   ctx->DefineNativeFunction(
       "__ultra_timer_schedule",
-      [module](const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+      [weak = std::weak_ptr<Impl>(module)](
+          const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+        auto module = weak.lock();
+        if (!module || !module->Alive()) return {};
         ultra::js::Value out;
         if (args.size() != 3 || !args[0].IsFunction()) {
           module->ctx->CreateNumber(-1, &out);
@@ -889,7 +1019,13 @@ std::unique_ptr<WebRuntime> WebRuntime::Install(ultra::js::Context* ctx, ultra::
         entry.fn = args[0];
         const uint64_t id = entry.id;
         module->timers.push_back(std::move(entry));
-        module->loop->PostDelayed([module, id]() { FireTimer(module, id); }, delay);
+        module->Find(id)->task_id =
+            module->loop->Schedule([module, id]() { FireTimer(module, id); }, delay);
+        if (!module->Find(id)->task_id) {
+          module->timers.pop_back();
+          module->ctx->CreateNumber(-1, &out);
+          return out;
+        }
         ultra::js::Value ret;
         module->ctx->CreateNumber(static_cast<double>(id), &ret);
         return ret;
@@ -898,177 +1034,160 @@ std::unique_ptr<WebRuntime> WebRuntime::Install(ultra::js::Context* ctx, ultra::
 
   ctx->DefineNativeFunction(
       "__ultra_timer_cancel",
-      [module](const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+      [weak = std::weak_ptr<Impl>(module)](
+          const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+        auto module = weak.lock();
+        if (!module || !module->Alive()) return {};
         bool found = false;
         if (args.size() == 1) {
           const double raw = args[0].AsNumber();
           if (std::isfinite(raw) && raw >= 1.0) {
-            const uint64_t id = static_cast<uint64_t>(raw);
+            const uint64_t id = SafeId(raw);
             if (auto* t = module->Find(id)) {
               t->cleared = true;
+              module->loop->CancelTimer(t->task_id);
               found = true;
             }
           }
         }
+        module->CompactCleared();
         ultra::js::Value ret;
         module->ctx->CreateBoolean(found, &ret);
         return ret;
       },
       /*arity=*/1);
 
-  // ===== fetch (شبكة حقيقية على خيط عامل — لا محاكاة) — مع CORS + cookies عند حدود C++ =====
+  // Bounded owned worker pool; policy and CORS are enforced in the native client.
   ctx->DefineNativeFunction(
       "__ultra_fetch_start",
-      [module](const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+      [weak = std::weak_ptr<Impl>(module)](
+          const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+        auto module = weak.lock();
+        if (!module || !module->Alive()) return {};
         ultra::js::Value out;
-        auto fail = [&]() { module->ctx->CreateNumber(-1, &out); return out; };
-        if (args.size() < 5) return fail();
-        if (module->permissions && !module->permissions->IsGranted(ultra::Permission::kNetwork)) {
-          ULTRA_LOG_ERROR("webrt", "fetch: Permission::kNetwork denied by attached policy");
+        auto fail = [&]() {
+          module->ctx->CreateNumber(-1, &out);
+          return out;
+        };
+        if (args.size() < 5 || module->permissions.Check(ultra::Permission::kNetwork) !=
+                                   ultra::PermissionDecision::kGranted)
           return fail();
-        }
-        const std::string url = args[0].AsString();
-        ultra::net::HttpMethod hm;
-        if (!ultra::net::ParseHttpMethod(args[1].AsString(), &hm)) {
-          ULTRA_LOG_ERROR("webrt", "fetch: unsupported method '%s'", args[1].AsString().c_str());
-          return fail();
-        }
-        std::vector<std::pair<std::string, std::string>> headers;
-        if (args[2].IsObject()) {  // Array<[k,v]>
-          ultra::js::Value len_v;
-          if (module->ctx->GetProperty(args[2], "length", &len_v)) {
-            const int len = static_cast<int>(len_v.AsNumber());
-            for (int i = 0; i < len && i < 256; ++i) {
-              ultra::js::Value item;
-              if (!module->ctx->GetProperty(args[2], std::to_string(i), &item) || !item.IsObject())
-                continue;
-              ultra::js::Value k_v, v_v;
-              if (!module->ctx->GetProperty(item, "0", &k_v)) continue;
-              if (!module->ctx->GetProperty(item, "1", &v_v)) continue;
-              headers.emplace_back(k_v.AsString(), v_v.AsString());
-            }
+        ultra::net::HttpRequest req;
+        req.policy = module->network;
+        req.url = args[0].AsString();
+        if (!ultra::net::ParseHttpMethod(args[1].AsString(), &req.method)) return fail();
+        if (args[2].IsObject()) {
+          ultra::js::Value len;
+          if (!module->ctx->GetProperty(args[2], "length", &len)) return fail();
+          double raw = len.AsNumber();
+          if (!std::isfinite(raw) || raw < 0 || raw > 256 || raw != std::floor(raw)) return fail();
+          for (int i = 0; i < static_cast<int>(raw); ++i) {
+            ultra::js::Value item, key, value;
+            if (!module->ctx->GetProperty(args[2], std::to_string(i), &item) || !item.IsObject() ||
+                !module->ctx->GetProperty(item, "0", &key) ||
+                !module->ctx->GetProperty(item, "1", &value))
+              return fail();
+            req.headers.emplace_back(key.AsString(), value.AsString());
           }
         }
-        std::string body;
-        if (!args[3].IsUndefined() && !args[3].IsNull()) body = args[3].AsString();
-        const double tmo = args[4].AsNumber();
-        uint32_t timeout =
-            (std::isfinite(tmo) && tmo > 0.0) ? static_cast<uint32_t>(std::min<double>(tmo, 120000.0))
-                                              : 30000u;
-        uint32_t max_redir = 5;
+        if (!ultra::net::ValidateFetchHeaders(req.headers)) return fail();
+        if (!args[3].IsUndefined() && !args[3].IsNull()) req.body = args[3].AsString();
+        if (req.body.size() > 16u * 1024u * 1024u) return fail();
+        double timeout = args[4].AsNumber();
+        req.timeout_ms = std::isfinite(timeout) && timeout > 0
+                             ? static_cast<uint32_t>(std::min(timeout, 120000.0))
+                             : 30000;
         if (args.size() >= 6) {
-          const double mr = args[5].AsNumber();
-          if (std::isfinite(mr) && mr >= 0.0) max_redir = static_cast<uint32_t>(std::min<double>(mr, 10.0));
+          double r = args[5].AsNumber();
+          if (!std::isfinite(r) || r < 0 || r > 10) return fail();
+          req.max_redirects = static_cast<uint32_t>(r);
         }
-        // credentials — الوضع الفعلي: الطلبات دائمًا cross-origin لأصل opaque ("null")،
-        // لذا 'same-origin' يعامل كـ omit. فقط 'include' يرسل/يستقبل الكوكيز.
-        std::string cred = "omit";
-        if (args.size() >= 7) cred = args[6].AsString();
-        const bool with_credentials = (cred == "include");
-        const bool cookies_allowed =
-            !module->permissions || module->permissions->IsGranted(ultra::Permission::kCookies);
-        // Origin — التطبيقات الأصلية opaque origin؛ يُضاف دائمًا (لا يُزوَّر من JS)
-        bool has_origin = false;
-        for (const auto& h : headers) {
-          std::string l = h.first;
-          std::transform(l.begin(), l.end(), l.begin(), [](unsigned char c) { return (char)std::tolower(c); });
-          if (l == "origin") { has_origin = true; break; }
+        auto credentials = ultra::net::Credentials::SameOrigin;
+        if (args.size() >= 7) {
+          auto c = args[6].AsString();
+          if (c == "include")
+            credentials = ultra::net::Credentials::Include;
+          else if (c == "omit")
+            credentials = ultra::net::Credentials::Omit;
+          else if (c != "same-origin")
+            return fail();
         }
-        if (!has_origin) headers.emplace_back("Origin", module->app_origin);
-        const uint64_t id = module->next_fetch_id++;
-        module->inflight_fetches.fetch_add(1, std::memory_order_acq_rel);
-        ScheduleFetchGuard(module);
-        // خيط عامل — العميل blocking بطبيعته؛ النتيجة تعود عبر loop->Post
-        std::thread([module, id, url, hm, headers = std::move(headers), body = std::move(body),
-                     timeout, max_redir, with_credentials, cookies_allowed]() {
-          auto deliver_blocked = [&](const std::string& reason) {
-            ultra::net::HttpResponse empty;
-            empty.transport_ok = true;
-            empty.status = 0;
-            empty.final_url = url;
-            empty.error = ultra::net::NetError::kCors;
-            empty.error_detail = reason;
-            std::string payload = BuildFetchPayload(empty, {}, "cors", reason);
-            module->loop->Post(
-                [module, id, payload = std::move(payload)]() { DeliverFetch(module, id, payload); });
-            module->inflight_fetches.fetch_sub(1, std::memory_order_acq_rel);
-          };
-          const bool cors_enforce = module->cors_policy == CorsPolicy::kEnforce;
-          const bool simple = CorsIsSimpleRequest(hm, headers);
-          if (cors_enforce && !simple) {
-            // preflight OPTIONS — يمر بنفس العميل blocking على الخيط نفسه
-            ultra::net::HttpRequest pre;
-            pre.url = url;
-            pre.method = ultra::net::HttpMethod::kOptions;
-            pre.timeout_ms = timeout;
-            pre.max_redirects = 0;
-            pre.headers.emplace_back("Origin", module->app_origin);
-            pre.headers.emplace_back("Access-Control-Request-Method", ultra::net::HttpMethodName(hm));
-            const std::string acrh = CorsNonSimpleHeadersCsv(headers);
-            if (!acrh.empty()) pre.headers.emplace_back("Access-Control-Request-Headers", acrh);
-            const ultra::net::HttpResponse pr = ultra::net::ExecuteRequest(pre);
-            const auto check = CorsCheckPreflight(module->app_origin, hm, acrh, pr, with_credentials);
-            if (!check.ok) {
-              ULTRA_LOG_ERROR("webrt", "fetch blocked by CORS preflight: %s", check.reason.c_str());
-              deliver_blocked(check.reason);
-              return;
-            }
-          }
-          ultra::net::HttpRequest req;
-          req.url = url;
-          req.method = hm;
-          req.headers = headers;   // نسخة — سنضيف Cookie أدناه
-          if (cookies_allowed && with_credentials) {
-            std::lock_guard<std::mutex> lock(module->cookies_mu);
-            const std::string cookie_hdr = BuildCookieHeader(module->cookies, url);
-            if (!cookie_hdr.empty()) req.headers.emplace_back("Cookie", cookie_hdr);
-          }
-          req.body = body;
-          req.timeout_ms = timeout;
-          req.max_redirects = max_redir;
-          const ultra::net::HttpResponse r = ultra::net::ExecuteRequest(req);
-          if (cors_enforce && r.transport_ok && r.error == ultra::net::NetError::kNone) {
-            // فحص ACAO على الاستجابة النهائية فقط — موثّق: كل قفزة redirect لا تُفحص على حدة
-            const std::string acao = HeaderGet(r.headers, "access-control-allow-origin");
-            bool ok = CorsOriginAllowed(module->app_origin, acao, /*with_credentials=*/false);
-            if (with_credentials) {
-              ok = CorsOriginAllowed(module->app_origin, acao, /*with_credentials=*/true) &&
-                   HeaderGet(r.headers, "access-control-allow-credentials") == "true";
-            }
-            if (!ok) {
-              ULTRA_LOG_ERROR("webrt", "fetch blocked by CORS: ACAO='%s' origin='%s'", acao.c_str(),
-                              module->app_origin.c_str());
-              deliver_blocked("response ACAO missing or mismatch (origin=" + module->app_origin + ")");
-              return;
-            }
-          }
-          // Cookies من الاستجابة (فقط عند include + مسموح بالسياسة) — تُخزن للـ final_url
-          if (cookies_allowed && with_credentials && r.error == ultra::net::NetError::kNone) {
-            const auto set_cookies = HeaderGetAll(r.headers, "set-cookie");
-            if (!set_cookies.empty()) {
+        auto id = module->next_fetch_id++;
+        module->inflight_fetches.fetch_add(1);
+        bool accepted = module->fetch_pool->Post([module, id, req = std::move(req),
+                                                  credentials]() mutable {
+          struct Done {
+            std::shared_ptr<Impl> m;
+            ~Done() { m->inflight_fetches.fetch_sub(1); }
+          } done{module};
+          if (module->stop_all.load()) return;
+          try {
+            std::string cookie;
+            if (module->permissions.IsGranted(ultra::Permission::kCookies) &&
+                credentials != ultra::net::Credentials::Omit) {
               std::lock_guard<std::mutex> lock(module->cookies_mu);
-              StoreCookies(module->cookies, r.final_url.empty() ? url : r.final_url, set_cookies);
+              cookie = BuildCookieHeader(module->cookies, req.url);
+            }
+            auto response = module->cors->Fetch(req, credentials, cookie);
+            if (module->stop_all.load()) return;
+            bool same = module->cors->SameOrigin(response.final_url);
+            bool with_credentials = credentials == ultra::net::Credentials::Include ||
+                                    (credentials == ultra::net::Credentials::SameOrigin && same);
+            if (with_credentials && module->permissions.IsGranted(ultra::Permission::kCookies) &&
+                response.error == ultra::net::NetError::kNone) {
+              std::lock_guard<std::mutex> lock(module->cookies_mu);
+              StoreCookies(module->cookies, response.final_url,
+                           HeaderGetAll(response.headers, "set-cookie"));
+            }
+            auto visible = ultra::net::CorsVisibleHeaders(response.headers, with_credentials, same);
+            auto payload = BuildFetchPayload(response, visible);
+            module->post(
+                [module, id, payload = std::move(payload)] { DeliverFetch(module, id, payload); });
+          } catch (...) {
+            ultra::net::HttpResponse failed;
+            failed.error = ultra::net::NetError::kIoError;
+            failed.error_detail = "fetch worker exception";
+            try {
+              auto payload = BuildFetchPayload(failed, {});
+              module->post([module, id, payload] { DeliverFetch(module, id, payload); });
+            } catch (...) {
             }
           }
-          // الترويسات المرئية للنص البرمجي: البسيطة + expose-headers فقط؛ set-cookie مخفي دائمًا
-          const auto visible = FilterResponseHeadersForJs(r.headers, with_credentials);
-          std::string payload = BuildFetchPayload(r, visible);
-          module->loop->Post(
-              [module, id, payload = std::move(payload)]() { DeliverFetch(module, id, payload); });
-          module->inflight_fetches.fetch_sub(1, std::memory_order_acq_rel);
-        }).detach();   // التسليم يحمل module حيًا؛ ctx يُلغى في ~WebRuntime (مُتحقَّق منه)
+        });
+        if (!accepted) {
+          module->inflight_fetches.fetch_sub(1);
+          return fail();
+        }
+        ScheduleFetchGuard(module);
         module->ctx->CreateNumber(static_cast<double>(id), &out);
         return out;
       },
-      /*arity=*/7);
+      7);
 
   // ===== localStorage — تخزين تطبيقي محلي (سياسة Permission::kLocalStorage) =====
-  auto ls_denied = [module]() { return module->permissions && !module->permissions->IsGranted(ultra::Permission::kLocalStorage); };
+  auto ls_denied = [weak = std::weak_ptr<Impl>(module)] {
+    auto module = weak.lock();
+    return !module || !module->permissions.IsGranted(ultra::Permission::kLocalStorage) ||
+           (!module->storage_path.empty() &&
+            !module->permissions.IsGranted(ultra::Permission::kFileSystemRead));
+  };
+  auto ls_write_denied = [weak = std::weak_ptr<Impl>(module), ls_denied] {
+    auto module = weak.lock();
+    return !module || ls_denied() || module->storage_corrupt ||
+           (!module->storage_path.empty() &&
+            !module->permissions.IsGranted(ultra::Permission::kFileSystemWrite));
+  };
   ctx->DefineNativeFunction(
       "__ultra_ls_len",
-      [module, ls_denied](const std::vector<ultra::js::Value>&) -> ultra::js::Value {
+      [weak = std::weak_ptr<Impl>(module),
+       ls_denied](const std::vector<ultra::js::Value>&) -> ultra::js::Value {
+        auto module = weak.lock();
+        if (!module || !module->Alive()) return {};
         ultra::js::Value out;
-        if (ls_denied()) { module->ctx->CreateNumber(-1, &out); return out; }
+        if (ls_denied()) {
+          module->ctx->CreateNumber(-1, &out);
+          return out;
+        }
         std::lock_guard<std::mutex> lock(module->storage_mu);
         module->ctx->CreateNumber(static_cast<double>(module->storage_items.size()), &out);
         return out;
@@ -1076,25 +1195,46 @@ std::unique_ptr<WebRuntime> WebRuntime::Install(ultra::js::Context* ctx, ultra::
       /*arity=*/0);
   ctx->DefineNativeFunction(
       "__ultra_ls_item",
-      [module, ls_denied](const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+      [weak = std::weak_ptr<Impl>(module),
+       ls_denied](const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+        auto module = weak.lock();
+        if (!module || !module->Alive()) return {};
         ultra::js::Value out;
-        if (ls_denied() || args.empty()) { module->ctx->CreateUndefined(&out); return out; }
-        const size_t idx = static_cast<size_t>(std::max(0.0, args[0].AsNumber()));
+        if (ls_denied() || args.empty()) {
+          module->ctx->CreateUndefined(&out);
+          return out;
+        }
+        const double raw = args[0].AsNumber();
+        const size_t idx =
+            std::isfinite(raw) && raw >= 0 && raw < 4096 ? static_cast<size_t>(raw) : SIZE_MAX;
         std::lock_guard<std::mutex> lock(module->storage_mu);
-        if (idx < module->storage_items.size()) module->ctx->CreateString(module->storage_items[idx].first, &out);
-        else module->ctx->CreateUndefined(&out);
+        if (idx < module->storage_items.size())
+          module->ctx->CreateString(module->storage_items[idx].first, &out);
+        else
+          module->ctx->CreateUndefined(&out);
         return out;
       },
       /*arity=*/1);
   ctx->DefineNativeFunction(
       "__ultra_ls_get",
-      [module, ls_denied](const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+      [weak = std::weak_ptr<Impl>(module),
+       ls_denied](const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+        auto module = weak.lock();
+        if (!module || !module->Alive()) return {};
         ultra::js::Value out;
-        if (ls_denied() || args.empty()) { module->ctx->CreateUndefined(&out); return out; }
+        if (ls_denied() || args.empty()) {
+          module->ctx->CreateUndefined(&out);
+          return out;
+        }
         const std::string key = args[0].AsString();
         std::lock_guard<std::mutex> lock(module->storage_mu);
         bool found = false;
-        for (const auto& kv : module->storage_items) if (kv.first == key) { module->ctx->CreateString(kv.second, &out); found = true; break; }
+        for (const auto& kv : module->storage_items)
+          if (kv.first == key) {
+            module->ctx->CreateString(kv.second, &out);
+            found = true;
+            break;
+          }
         if (!found) module->ctx->CreateUndefined(&out);
         return out;
       },
@@ -1102,47 +1242,84 @@ std::unique_ptr<WebRuntime> WebRuntime::Install(ultra::js::Context* ctx, ultra::
   // __ultra_ls_set → 0=denied, 1=quota, 2=ok
   ctx->DefineNativeFunction(
       "__ultra_ls_set",
-      [module, ls_denied](const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+      [weak = std::weak_ptr<Impl>(module),
+       ls_write_denied](const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+        auto module = weak.lock();
+        if (!module || !module->Alive()) return {};
         ultra::js::Value out;
-        if (ls_denied()) { module->ctx->CreateNumber(0, &out); return out; }
-        if (args.size() < 2) { module->ctx->CreateNumber(0, &out); return out; }
+        if (ls_write_denied()) {
+          module->ctx->CreateNumber(0, &out);
+          return out;
+        }
+        if (args.size() < 2) {
+          module->ctx->CreateNumber(0, &out);
+          return out;
+        }
         const std::string key = args[0].AsString();
         const std::string value = args[1].AsString();
         std::lock_guard<std::mutex> lock(module->storage_mu);
         size_t new_bytes = key.size() + value.size();
         size_t old_bytes = 0;
-        for (const auto& kv : module->storage_items) if (kv.first == key) old_bytes = kv.first.size() + kv.second.size();
+        for (const auto& kv : module->storage_items)
+          if (kv.first == key) old_bytes = kv.first.size() + kv.second.size();
         if (module->storage_bytes - old_bytes + new_bytes > kStorageQuotaBytes) {
           module->ctx->CreateNumber(1, &out);
           return out;
         }
+        auto previous = module->storage_items;
+        auto previous_bytes = module->storage_bytes;
         bool replaced = false;
         for (auto& kv : module->storage_items) {
-          if (kv.first == key) { kv.second = value; replaced = true; break; }
+          if (kv.first == key) {
+            kv.second = value;
+            replaced = true;
+            break;
+          }
         }
-        if (!replaced) module->storage_items.emplace_back(key, value);
+        if (!replaced) {
+          if (module->storage_items.size() >= 4096) {
+            module->ctx->CreateNumber(1, &out);
+            return out;
+          }
+          module->storage_items.emplace_back(key, value);
+        }
         module->storage_bytes = module->storage_bytes - old_bytes + new_bytes;
-        StorageSaveToDisk(module);
+        if (!StorageSaveToDisk(module)) {
+          module->storage_items = std::move(previous);
+          module->storage_bytes = previous_bytes;
+          module->ctx->CreateNumber(0, &out);
+          return out;
+        }
         module->ctx->CreateNumber(2, &out);
         return out;
       },
       /*arity=*/2);
   ctx->DefineNativeFunction(
       "__ultra_ls_remove",
-      [module, ls_denied](const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+      [weak = std::weak_ptr<Impl>(module),
+       ls_write_denied](const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+        auto module = weak.lock();
+        if (!module || !module->Alive()) return {};
         ultra::js::Value out;
         bool removed = false;
-        if (!ls_denied() && !args.empty()) {
+        if (!ls_write_denied() && !args.empty()) {
           const std::string key = args[0].AsString();
           std::lock_guard<std::mutex> lock(module->storage_mu);
+          auto previous = module->storage_items;
+          auto previous_bytes = module->storage_bytes;
           for (auto it = module->storage_items.begin(); it != module->storage_items.end();) {
             if (it->first == key) {
               module->storage_bytes -= it->first.size() + it->second.size();
               it = module->storage_items.erase(it);
               removed = true;
-            } else ++it;
+            } else
+              ++it;
           }
-          if (removed) StorageSaveToDisk(module);
+          if (removed && !StorageSaveToDisk(module)) {
+            module->storage_items = std::move(previous);
+            module->storage_bytes = previous_bytes;
+            removed = false;
+          }
         }
         module->ctx->CreateBoolean(removed, &out);
         return out;
@@ -1150,13 +1327,23 @@ std::unique_ptr<WebRuntime> WebRuntime::Install(ultra::js::Context* ctx, ultra::
       /*arity=*/1);
   ctx->DefineNativeFunction(
       "__ultra_ls_clear",
-      [module, ls_denied](const std::vector<ultra::js::Value>&) -> ultra::js::Value {
+      [weak = std::weak_ptr<Impl>(module),
+       ls_write_denied](const std::vector<ultra::js::Value>&) -> ultra::js::Value {
+        auto module = weak.lock();
+        if (!module || !module->Alive()) return {};
         ultra::js::Value out;
-        if (!ls_denied()) {
+        if (!ls_write_denied()) {
           std::lock_guard<std::mutex> lock(module->storage_mu);
+          auto previous = module->storage_items;
+          auto previous_bytes = module->storage_bytes;
           module->storage_items.clear();
           module->storage_bytes = 0;
-          StorageSaveToDisk(module);
+          if (!StorageSaveToDisk(module)) {
+            module->storage_items = std::move(previous);
+            module->storage_bytes = previous_bytes;
+            module->ctx->CreateBoolean(false, &out);
+            return out;
+          }
         }
         module->ctx->CreateBoolean(true, &out);
         return out;
@@ -1166,19 +1353,39 @@ std::unique_ptr<WebRuntime> WebRuntime::Install(ultra::js::Context* ctx, ultra::
   // ===== WebSocket (مصافحة متزامنة؛ الرسائل تصل عبر عامل + EventLoop) =====
   ctx->DefineNativeFunction(
       "__ultra_ws_open",
-      [module](const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+      [weak = std::weak_ptr<Impl>(module)](
+          const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+        auto module = weak.lock();
+        if (!module || !module->Alive()) return {};
         ultra::js::Value out;
-        if (args.size() < 1) { module->ctx->CreateNumber(-1, &out); return out; }
-        if (module->permissions && !module->permissions->IsGranted(ultra::Permission::kNetwork)) {
+        if (args.size() < 1) {
+          module->ctx->CreateNumber(-1, &out);
+          return out;
+        }
+        if (!module->permissions.IsGranted(ultra::Permission::kNetwork) ||
+            (module->app_origin == "null" && !module->allow_opaque_origin)) {
           ULTRA_LOG_ERROR("webrt", "ws: Permission::kNetwork denied by attached policy");
-          module->ctx->CreateNumber(-1, &out); return out;
+          module->ctx->CreateNumber(-1, &out);
+          return out;
         }
         const std::string url = args[0].AsString();
         double tmo = args.size() >= 2 ? args[1].AsNumber() : 15000.0;
-        uint32_t timeout = (std::isfinite(tmo) && tmo > 0.0) ? static_cast<uint32_t>(std::min<double>(tmo, 120000.0)) : 15000u;
+        uint32_t timeout = (std::isfinite(tmo) && tmo > 0.0)
+                               ? static_cast<uint32_t>(std::min<double>(tmo, 120000.0))
+                               : 15000u;
         auto ws = std::make_shared<ultra::net::WebSocket>();
         std::string err;
-        if (!ws->Connect(url, timeout, &err)) {
+        module->ReapWorkers();
+        if (module->ws_workers.size() >= 16) {
+          module->ctx->CreateNumber(-1, &out);
+          return out;
+        }
+        ultra::net::Url parsed;
+        if (!ultra::net::ParseUrl(url, &parsed, &err) || !parsed.userinfo.empty()) {
+          module->ctx->CreateNumber(-1, &out);
+          return out;
+        }
+        if (!ws->Connect(url, timeout, &err, "", module->network, module->app_origin)) {
           ULTRA_LOG_ERROR("webrt", "WebSocket connect failed: %s", err.c_str());
           module->ctx->CreateNumber(-1, &out);
           return out;
@@ -1191,7 +1398,15 @@ std::unique_ptr<WebRuntime> WebRuntime::Install(ultra::js::Context* ctx, ultra::
           std::lock_guard<std::mutex> lock(module->ws_mu);
           module->ws_conns.push_back(entry);
         }
-        std::thread([module, id, entry]() { WsWorkerLoop(module, id, entry); }).detach();
+        auto done = std::make_shared<std::atomic<bool>>(false);
+        module->ws_workers.emplace_back(std::thread([module, id, entry, done] {
+                                          try {
+                                            WsWorkerLoop(module, id, entry);
+                                          } catch (...) {
+                                          }
+                                          done->store(true);
+                                        }),
+                                        done);
         module->ctx->CreateNumber(static_cast<double>(id), &out);
         return out;
       },
@@ -1199,17 +1414,24 @@ std::unique_ptr<WebRuntime> WebRuntime::Install(ultra::js::Context* ctx, ultra::
 
   ctx->DefineNativeFunction(
       "__ultra_ws_send",
-      [module](const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+      [weak = std::weak_ptr<Impl>(module)](
+          const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+        auto module = weak.lock();
+        if (!module || !module->Alive()) return {};
         ultra::js::Value out;
         bool ok = false;
         if (args.size() >= 3) {
-          const uint64_t id = static_cast<uint64_t>(args[0].AsNumber());
+          const uint64_t id = SafeId(args[0].AsNumber());
           std::string bytes;
           if (Base64DecodeLocal(args[1].AsString(), &bytes)) {
             std::shared_ptr<Impl::WsEntry> entry;
             {
               std::lock_guard<std::mutex> lock(module->ws_mu);
-              for (auto& e : module->ws_conns) if (e->id == id) { entry = e; break; }
+              for (auto& e : module->ws_conns)
+                if (e->id == id) {
+                  entry = e;
+                  break;
+                }
             }
             if (entry && entry->ws) {
               std::string err;
@@ -1226,12 +1448,18 @@ std::unique_ptr<WebRuntime> WebRuntime::Install(ultra::js::Context* ctx, ultra::
 
   ctx->DefineNativeFunction(
       "__ultra_ws_close",
-      [module](const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+      [weak = std::weak_ptr<Impl>(module)](
+          const std::vector<ultra::js::Value>& args) -> ultra::js::Value {
+        auto module = weak.lock();
+        if (!module || !module->Alive()) return {};
         if (args.size() >= 1) {
-          const uint64_t id = static_cast<uint64_t>(args[0].AsNumber());
+          const uint64_t id = SafeId(args[0].AsNumber());
           std::lock_guard<std::mutex> lock(module->ws_mu);
           for (auto& e : module->ws_conns)
-            if (e->id == id) { e->stop.store(true, std::memory_order_release); if (e->ws) e->ws->Close(); }
+            if (e->id == id) {
+              e->stop.store(true, std::memory_order_release);
+              if (e->ws) e->ws->Close();
+            }
         }
         ultra::js::Value out;
         module->ctx->CreateBoolean(true, &out);
@@ -1239,7 +1467,9 @@ std::unique_ptr<WebRuntime> WebRuntime::Install(ultra::js::Context* ctx, ultra::
       },
       /*arity=*/1);
 
-  ULTRA_LOG_INFO("webrt", "WebRuntime installed: atob/btoa, TextEncoder/TextDecoder, URL, timers (max %u), fetch, WebSocket",
+  ULTRA_LOG_INFO("webrt",
+                 "WebRuntime installed: atob/btoa, TextEncoder/TextDecoder, URL, timers (max %u), "
+                 "fetch, WebSocket",
                  options.max_active_timers);
   return std::unique_ptr<WebRuntime>(new WebRuntime(impl));
 }
@@ -1247,8 +1477,8 @@ std::unique_ptr<WebRuntime> WebRuntime::Install(ultra::js::Context* ctx, ultra::
 static void FireTimer(const std::shared_ptr<WebRuntime::Impl>& impl, uint64_t id) {
   if (!impl) return;
   auto* entry = impl->Find(id);
-  if (!entry || entry->cleared) return;   // أُلغي قبل الإطلاق
-  if (!impl->ctx) {                        // الـ Context أُلغي — تنظيف صامت
+  if (!entry || entry->cleared) return;  // أُلغي قبل الإطلاق
+  if (!impl->Alive()) {                  // الـ Context أُلغي — تنظيف صامت
     entry->cleared = true;
     impl->CompactCleared();
     return;
@@ -1263,21 +1493,30 @@ static void FireTimer(const std::shared_ptr<WebRuntime::Impl>& impl, uint64_t id
   std::string err;
   if (!impl->ctx->Call(fn_copy, impl->ctx->GlobalObject(), {}, &out, &err)) {
     if (!err.empty())
-      ULTRA_LOG_ERROR("webrt", "timer %llu callback error: %s", (unsigned long long)id, err.c_str());
+      ULTRA_LOG_ERROR("webrt", "timer %llu callback error: %s", (unsigned long long)id,
+                      err.c_str());
     else
-      ULTRA_LOG_ERROR("webrt", "timer %llu callback failed (no exception text)", (unsigned long long)id);
+      ULTRA_LOG_ERROR("webrt", "timer %llu callback failed (no exception text)",
+                      (unsigned long long)id);
   }
   // setInterval: أعد التسليح فقط إن لم يُلغِ الكولباك المؤقت نفسه
   if (repeat) {
     if (auto* after = impl->Find(id)) {
-      if (!after->cleared) impl->loop->PostDelayed([impl, id]() { FireTimer(impl, id); }, interval_ms);
+      if (!after->cleared) {
+        after->task_id = impl->loop->Schedule([impl, id]() { FireTimer(impl, id); }, interval_ms);
+        if (!after->task_id) after->cleared = true;
+      }
     }
   }
   impl->CompactCleared();
 }
 
 WebRuntime::~WebRuntime() {
-  if (impl_) impl_->ctx = nullptr;   // المؤقتات المعلّقة ترى null وتتنظف دون لمس Context
+  if (!impl_) return;
+  if (std::this_thread::get_id() != impl_->owner) std::terminate();
+  impl_->Stop();
+  if (!impl_->loop_lifetime.expired()) impl_->loop->ClearMicrotaskHook(impl_->hook_registration);
+  impl_->ctx = nullptr;
 }
 
 }  // namespace ultra::webrt

@@ -1,0 +1,21 @@
+{
+  "source_commit": "a1408eef1dbd16ac8b3c9b1a0c95f7c6bed04167",
+  "working_tree_dirty": false,
+  "renderer_commit": "28d1a809b2a1ee6ec9434d8b9c56c205c1c3ae48",
+  "measurement_utc": "2026-12-01T12:04:00.713712+00:00",
+  "source_date_epoch": 0,
+  "artifacts": [
+    {
+      "path": "build/sdk-repro-a/ultra-sdk-0.1.0-linux-x64.tar.gz",
+      "bytes": 12153384,
+      "sha256": "ef3bbed06e3d3ed3601031f90172e0c3f74563c489fbcb19fafb2956738a8f8f"
+    },
+    {
+      "path": "build/sdk-repro-b/ultra-sdk-0.1.0-linux-x64.tar.gz",
+      "bytes": 12153384,
+      "sha256": "ef3bbed06e3d3ed3601031f90172e0c3f74563c489fbcb19fafb2956738a8f8f"
+    }
+  ],
+  "byte_identical": true,
+  "scope": "Two independent full 494-object release rebuilds on one host; no cross-host or MSV guarantee"
+}
